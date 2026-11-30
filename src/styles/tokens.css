@@ -1,0 +1,19 @@
+:root {
+  --obsidian: #202321;
+  --deep-copper: #92502f;
+  --burnished-copper: #b66b42;
+  --warm-ivory: #f6f3ee;
+  --porcelain: #ffffff;
+  --warm-stone: #e5ded4;
+  --charcoal: #292b28;
+  --muted-stone: #716c65;
+  --success: #376b4d;
+  --warning: #98651d;
+  --danger: #b33d3d;
+  --focus: #92502f;
+  --sidebar-width: 248px;
+  --header-height: 64px;
+  --font-heading: 'Manrope', 'Segoe UI', sans-serif;
+  --font-body: 'DM Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, monospace;
+}

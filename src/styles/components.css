@@ -1,0 +1,101 @@
+.button {
+  min-height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 13px;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.button-primary {
+  background: var(--deep-copper);
+  color: var(--porcelain);
+}
+.button-primary:hover:not(:disabled) {
+  background: #763e24;
+}
+.button-secondary {
+  border-color: #b6a99b;
+  background: var(--porcelain);
+  color: var(--charcoal);
+}
+.button-secondary:hover:not(:disabled) {
+  background: var(--warm-ivory);
+}
+.button-destructive {
+  background: var(--danger);
+  color: var(--porcelain);
+}
+.button-destructive:hover:not(:disabled) {
+  background: #922f2f;
+}
+.button-ghost {
+  background: transparent;
+  color: var(--deep-copper);
+}
+.button:disabled {
+  opacity: 0.48;
+}
+.field {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #aca49b;
+  border-radius: 4px;
+  background: var(--porcelain);
+  color: var(--charcoal);
+  outline: none;
+}
+.field:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.field::placeholder {
+  color: var(--muted-stone);
+}
+.field:disabled {
+  background: var(--warm-ivory);
+  opacity: 0.8;
+}
+.field[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+.select-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+}
+.select-content {
+  z-index: 100;
+  min-width: var(--radix-select-trigger-width);
+  background: var(--porcelain);
+  border: 1px solid var(--warm-stone);
+  border-radius: 4px;
+  padding: 4px;
+  box-shadow: 0 10px 26px rgba(32, 35, 33, 0.12);
+}
+.select-item {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 9px;
+  border-radius: 3px;
+  outline: none;
+}
+.select-item[data-highlighted] {
+  background: var(--warm-ivory);
+  color: var(--deep-copper);
+}

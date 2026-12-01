@@ -1,12 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { AppProviders } from '@/app/providers/AppProviders';
-import {
-  AuthorizationPendingPage,
-  ForgotPasswordPage,
-  LoginPage,
-  useAuth,
-} from '@/features/auth';
+import { ForgotPasswordPage, LoginPage, useAuth } from '@/features/auth';
 import { AuthLayout } from '@/layouts/AuthLayout';
+import { AuthorizationGate } from './AuthorizationGate';
 
 export function StagingAuthRoutes() {
   const { session } = useAuth();
@@ -33,27 +29,12 @@ export function StagingAuthRoutes() {
         </button>
       </AuthLayout>
     );
+  if (session.status === 'authorization-pending') return <AuthorizationGate />;
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route
-        path="/authorization-pending"
-        element={<AuthorizationPendingPage />}
-      />
-      <Route
-        path="*"
-        element={
-          <Navigate
-            to={
-              session.status === 'authorization-pending'
-                ? '/authorization-pending'
-                : '/login'
-            }
-            replace
-          />
-        }
-      />
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
 }

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/feedback/states';
-import { previewRoutes } from '@/routes/navigation';
+import { previewRoutes } from '@/config/navigation';
 
 export default function OverviewPage() {
   return (

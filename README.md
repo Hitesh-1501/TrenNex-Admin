@@ -1,6 +1,6 @@
 # TrenNex Admin Studio
 
-In **local** mode, TrenNex Admin remains the disconnected C1 design preview. The ignored `.env.local` currently selects **staging** following the owner's live tests. C2.2 adds a staging-only email/password sign-in, password reset and secure session foundation. The owner reports successful live staging tests and has **functionally accepted C2.2**. Staging authentication confirms identity only: every dashboard and management route stays closed until server authorization arrives in C2.3.
+In **local** mode, TrenNex Admin remains the disconnected C1 design preview. The ignored `.env.local` currently selects **staging**. C2.2 authentication is functionally accepted on owner-reported live tests. C2.3 is locally implemented: staging now requires a trusted `getAdminSession` response before mounting the administrator workspace. The backend callable and hardened rules are local source only; live staging authorization is not yet accepted or deployed.
 
 ## Requirements and local development
 
@@ -25,7 +25,13 @@ npm run build
 git diff --check
 ```
 
-The C1 preview tests expect local mode. When the ignored `.env.local` selects staging, set a process-only `VITE_PREVIEW_MODE=local` override for `npm test`; the saved file does not need to change. The plain test command currently inherits staging mode and fails those preview assertions.
+The C1 preview tests expect local mode. When the ignored `.env.local` selects staging, set a process-only `VITE_PREVIEW_MODE=local` override for `npm test`; the saved file does not need to change. The plain test command inherits staging mode and fails those preview assertions.
+
+## C2.3 local authorization
+
+The web app calls `getAdminSession` in `asia-south1` after Auth identity restoration. The callable accepts `{}` only and returns schema version 1, UID, role `admin`, exact scopes, positive grant version, and verification time. The browser validates the response with Zod and retains it in memory. Routes and sidebar entries use the verified scopes; direct URLs are checked separately. Verification repeats on meaningful token changes, after a hidden tab returns (15-second throttle), and every 45 seconds while active. A check temporarily unmounts protected content. Denial, expiry, malformed response and service outage fail closed; retry and sign-out are available. Revocation detection can take up to the 45-second polling interval while the tab is active; every future privileged backend mutation must check the current grant independently.
+
+Staging overview and management routes are empty, scoped placeholders, with no business data or actions. Local C1 preview routes remain disconnected. The backend rules now deny direct client mutation of admin-managed catalog, inventory, promotions, reviews, banners, orders and catalog media while preserving public catalog reads and customer-owned operations. These local rule changes must be deployed before the web app is used for live staging authorization. See [ADMIN_AUTHORIZATION_C23.md](ADMIN_AUTHORIZATION_C23.md) in the backend repository for the callable contract and operator runbook.
 
 ## Architecture
 
@@ -33,9 +39,9 @@ The application uses React, strict TypeScript, Vite, React Router, Tailwind CSS,
 
 Before adding a feature, inspect the source tree and follow the layer and dependency contract in `ARCHITECTURE.md`. Add folders only for real responsibilities and report any deviation.
 
-The local Git repository and npm lockfile are independent of the Android repository. The supplied visual references and architecture SVG remain in the root. The original TN logo is copied from the Android app into `public/brand` and adapted by CSS for the approved palette. No Android file was changed.
+The local Git repository and npm lockfile are independent of the Android repository. The supplied visual references and architecture SVG remain in the root. The original TN logo is copied from the Android app into `public/brand` and adapted by CSS for the approved palette. C2.3 changed only the authorized backend Functions, rules, emulator tests and documentation; Android application source was not changed.
 
-## C2.2 authentication modes
+## C2.2 authentication modes (historical checkpoint)
 
 The ignored `.env.local` contains the owner-supplied staging Web app identity and currently selects `VITE_PREVIEW_MODE=staging`. Local mode renders the unchanged C1 routes and never initializes Firebase. Staging mode validates the Web identity first, then lazily initializes only Firebase Auth with browser-session persistence. Invalid configuration fails closed. The staging route tree contains only sign-in, forgot-password and authorization-pending screens; direct URLs to the dashboard, management areas and component library redirect away. A successful sign-in never grants administrator access. No ID or refresh token is managed by application storage, and no other Firebase service is initialized.
 
@@ -62,7 +68,7 @@ Forms use React Hook Form and Zod. Sign-in errors use generic language so they d
 
 Vite exposes every `VITE_` value to browser code. A Firebase Web API key is a public project identifier, not a secret or permission grant; never put an Admin SDK credential, service-account key, debug token or private account data in a `VITE_` variable. Do not use the Android `google-services.json` as Web app configuration.
 
-C2.2 authenticates identity only; C2.3 requires separate authorization: the existing backend has the B5 helper but no exported administrator session endpoint. The model requires a verified, nonrevoked ID token with server-issued `trennexRole=admin`, an active successful versioned `adminRoleGrants/{uid}` record, and an exact permission scope. A client-side role check is only a usability hint. Privileged writes need trusted validation and audit records. See `ARCHITECTURE.md` for the proposed endpoint and direct-rule hardening findings. Android App Check setup and enforcement remain unchanged.
+C2.2 authenticated identity only. C2.3 now adds a local, undeployed backend endpoint and separate authorization. The model requires a verified, nonrevoked ID token with server-issued `trennexRole=admin`, an active successful versioned `adminRoleGrants/{uid}` record, and exact scopes. A client-side route check is only a usability control. Future privileged writes need current backend validation and audit records. Android App Check setup and enforcement remain unchanged.
 
 ## Staging Firebase Authentication status
 
@@ -79,6 +85,6 @@ For later Web App Check approval, register the **separate Web app** in App Check
 
 ## Current limits
 
-All sample table rows are illustrative. No live sales, order, customer or inventory figures appear. C2.2 is functionally accepted on owner-reported live staging tests, but Codex did not independently repeat them. The trusted administrator session endpoint does not exist yet, so staging management content remains unavailable. API-key restrictions and the project-wide account-creation security policy still need review. No deployment, Android edit, commit or push is part of this work.
+All sample table rows are illustrative. No live sales, order, customer or inventory figures appear. C2.2 is functionally accepted on owner-reported live staging tests, but Codex did not independently repeat them. The trusted administrator session endpoint and rule changes exist locally but are not deployed, so live staging management remains unavailable. API-key restrictions and the project-wide account-creation security policy still need review. No deployment, Android application source edit, commit or push is part of this work.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [PLAN.md](PLAN.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), and [TRENNEX_FEATURE_ROADMAP.md](TRENNEX_FEATURE_ROADMAP.md).

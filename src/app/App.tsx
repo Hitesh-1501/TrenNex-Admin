@@ -10,7 +10,7 @@ import {
 } from '@/features/preview/PreviewPages';
 import ComponentShowcase from '@/features/showcase/ComponentShowcase';
 import AdminLayout from '@/layouts/AdminLayout';
-import { previewRoutes } from '@/routes/navigation';
+import { previewRoutes } from '@/config/navigation';
 
 const AuthenticationGate = lazy(() => import('@/routes/AuthenticationGate'));
 

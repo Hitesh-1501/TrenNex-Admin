@@ -7,7 +7,7 @@ import { useAuth } from '../hooks/useAuth';
 export function ForgotPasswordPage() {
   const { session } = useAuth();
   if (session.status === 'authorization-pending')
-    return <Navigate to="/authorization-pending" replace />;
+    return <Navigate to="/" replace />;
   return (
     <AuthLayout>
       <span className="eyebrow">SECURE ADMIN ACCESS</span>

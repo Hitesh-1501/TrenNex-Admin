@@ -1,0 +1,114 @@
+import {
+  Boxes,
+  ChartNoAxesCombined,
+  ClipboardList,
+  FolderOpen,
+  GalleryVerticalEnd,
+  LayoutDashboard,
+  Package,
+  ShieldCheck,
+  Tags,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { Permission } from '@/types/permission';
+
+export type NavigationItem = {
+  label: string;
+  path: string;
+  icon: LucideIcon;
+  milestone: string;
+  permission?: Permission;
+};
+export type NavigationGroup = { label: string; items: NavigationItem[] };
+
+export const navigation: NavigationGroup[] = [
+  {
+    label: 'Workspace',
+    items: [
+      { label: 'Overview', path: '/', icon: LayoutDashboard, milestone: 'C1' },
+    ],
+  },
+  {
+    label: 'Catalog',
+    items: [
+      {
+        label: 'Products',
+        path: '/products',
+        icon: Package,
+        milestone: 'C4',
+        permission: 'catalog',
+      },
+      {
+        label: 'Categories',
+        path: '/categories',
+        icon: Boxes,
+        milestone: 'C4',
+        permission: 'catalog',
+      },
+      {
+        label: 'Brands',
+        path: '/brands',
+        icon: Tags,
+        milestone: 'C4',
+        permission: 'catalog',
+      },
+      {
+        label: 'Inventory',
+        path: '/inventory',
+        icon: ChartNoAxesCombined,
+        milestone: 'C5',
+        permission: 'inventory',
+      },
+      {
+        label: 'Media library',
+        path: '/media',
+        icon: FolderOpen,
+        milestone: 'C5',
+        permission: 'media',
+      },
+    ],
+  },
+  {
+    label: 'Operations',
+    items: [
+      {
+        label: 'Orders',
+        path: '/orders',
+        icon: ClipboardList,
+        milestone: 'C7',
+        permission: 'orders',
+      },
+      {
+        label: 'Promotions',
+        path: '/promotions',
+        icon: GalleryVerticalEnd,
+        milestone: 'C6',
+        permission: 'promotions',
+      },
+      {
+        label: 'Audit logs',
+        path: '/audit',
+        icon: ShieldCheck,
+        milestone: 'C8',
+        permission: 'audit',
+      },
+    ],
+  },
+];
+
+export const previewRoutes: NavigationItem[] = navigation.flatMap(
+  (group) => group.items,
+);
+
+export function permittedNavigation(
+  scopes: readonly Permission[],
+): NavigationGroup[] {
+  return navigation
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => !item.permission || scopes.includes(item.permission),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+}

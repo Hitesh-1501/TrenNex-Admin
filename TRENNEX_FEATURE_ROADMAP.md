@@ -1,5 +1,7 @@
 # TrenNex Admin milestone roadmap
 
+> 2026-12-01: C2.3 is locally implemented and emulator tested; live staging authorization acceptance is pending deployment and owner tests. C2.4 Web App Check remains separate. The later historical "unstarted" statement records the C2.2 checkpoint.
+
 This web roadmap refines Milestone C in the Android project's larger A–K roadmap. It does not replace the original 17 customer-app requirements or waive A+B deferrals. The owner approved those deferrals for progression on 2026-11-30; they remain open for later verification and production readiness.
 
 | Milestone | Scope                                                                                              | Boundary                                             |

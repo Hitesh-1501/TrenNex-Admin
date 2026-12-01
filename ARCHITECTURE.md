@@ -1,5 +1,7 @@
 # TrenNex Admin architecture
 
+> C2.3 update (2026-12-01): The implementation described near the end of this document supersedes historical C2.2 statements that the administrator endpoint is unimplemented. Live staging acceptance remains pending.
+
 ## Overview and status
 
 TrenNex Admin is a standalone React, TypeScript and Vite application at `D:\web projects\TrenNex-Admin`. It is independent of the existing Android and Firebase backend repository at `D:\AndroidStudioProjects\TrenNex`. C1 remains available only in explicit local-preview mode. C2.1 added validated staging Web configuration; C2.2 adds a staging-only Firebase Authentication flow that cannot authorize administrator access. The owner reports successful live staging tests and functionally accepts C2.2; the ignored `.env.local` currently selects staging. This document distinguishes implemented code from C2.3–C9 plans.
@@ -202,3 +204,11 @@ Use Vitest and React Testing Library for meaningful component and route behavior
 5. Add accessible loading, empty, error, offline and denied states; use the approved tokens and components.
 6. Add meaningful tests and run the verification commands. Record exact evidence and limits in `DEVELOPMENT_STATUS.md`.
 7. Do not deploy, modify production, or treat deferred A+B checks as passed without their own verification and owner authorization.
+
+## C2.3 implemented authorization flow
+
+The populated C2.3 web tree adds `features/authorization/{pages,components,context,hooks,services,schemas,types,utils,index.ts}`, `lib/firebase/functions.ts`, `routes/{AuthorizationGate,PermissionGate}.tsx`, `config/navigation.ts`, `types/permission.ts`, `features/overview/StagingOverviewPage.tsx` and authorization tests. `ProtectedPlaceholderPage` is an extra authorization-feature page so unbuilt business routes reveal no data. The shared permission type keeps navigation config independent of feature internals. `AppProviders` composes independent Auth and authorization providers. The old Auth pending page was removed. The import-graph test checks cycles, private cross-feature imports and single SDK initializer locations.
+
+Auth identity → authorization service → lazy validated staging Functions app (`asia-south1`) → `getAdminSession` → strict Zod response → in-memory provider → staging route gate → permission gate and filtered navigation. The backend derives UID and exact scopes from verified token, server claim and B5 grant. UI state is not a backend permission. The server returns schema version 1, UID, role `admin`, scopes, positive grant version and verification time; it accepts no caller data. A changed version/scope remounts the workspace. C1 local route tree never initializes Firebase.
+
+The provider checks immediately, on meaningful token change, when a hidden tab becomes visible after 15 seconds, and every 45 seconds while active. Protected routes unmount while checking. Stale responses are ignored, concurrent checks deduplicate, and denial, expiry or outage fails closed. Frontend revocation can lag up to its polling window; every future backend mutation must check the current grant in its own operation. Direct privileged client writes are now locally denied by Firestore/Storage rules, leaving customer-owned operations intact. No business management feature or live data is implemented in C2.3.

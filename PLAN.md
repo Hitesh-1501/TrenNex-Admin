@@ -1,5 +1,9 @@
 # TrenNex Admin plan
 
+## C2.3 checkpoint, 2026-12-01
+
+Trusted authorization is locally implemented in both repositories. The staging callable and hardened rules are not deployed; live acceptance requires owner-approved rollout and tests. The ignored `.env.local` selects staging; explicit local mode remains disconnected C1. C2.2 is functionally accepted on owner-reported tests, and all A+B deferrals remain deferred. No Android application source, live Firebase settings, role grants or accounts changed. C2.4, C3 and later work remain unstarted. The older C2.2 sections below are retained as dated history.
+
 ## Current focus
 
 Milestone C2.2 is **functionally accepted** based on the owner's six completed live staging Authentication tests. C1 and C2.1 are also accepted. The ignored `.env.local` currently selects staging following those tests; local-preview mode remains disconnected whenever selected. This repository lives directly at `D:\web projects\TrenNex-Admin`; the Android/backend repository at `D:\AndroidStudioProjects\TrenNex` is strictly read only.

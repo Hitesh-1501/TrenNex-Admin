@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { StagingAuthRoutes } from '@/routes/AuthenticationGate';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { AuthProvider } from '@/features/auth/context/AuthProvider';
+import { AuthorizationProvider } from '@/features/authorization/context/AuthorizationProvider';
+import { AuthorizationFailure } from '@/features/authorization/services/authorization.service';
+import type { AuthorizationClient } from '@/features/authorization/types/authorization.types';
 import type {
   AuthClient,
   SessionIdentity,
@@ -42,17 +45,27 @@ function fixture(path = '/login') {
     signOut: vi.fn(async () => undefined),
   };
   const createClient = vi.fn(async () => client);
+  const authorizationClient: AuthorizationClient = {
+    verify: vi.fn(async () => {
+      throw new AuthorizationFailure('denied');
+    }),
+    subscribeTokenChanges: vi.fn(() => vi.fn()),
+  };
+  const createAuthorizationClient = vi.fn(async () => authorizationClient);
   const view = render(
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider createClient={createClient}>
-        <StagingAuthRoutes />
-        <SessionProbe />
+        <AuthorizationProvider createClient={createAuthorizationClient}>
+          <StagingAuthRoutes />
+          <SessionProbe />
+        </AuthorizationProvider>
       </AuthProvider>
     </MemoryRouter>,
   );
   return {
     client,
     createClient,
+    authorizationClient,
     unsubscribe,
     view,
     emit: (user: SessionIdentity | null) => act(() => listener?.(user)),
@@ -80,10 +93,12 @@ describe('staging authentication boundary', () => {
     await waitFor(() => expect(auth.client.subscribe).toHaveBeenCalled());
     auth.emit({ uid: 'user-a', email: 'staff@example.test' });
     expect(
-      await screen.findByRole('heading', { name: 'Authorization pending.' }),
+      await screen.findByRole('heading', {
+        name: 'Administrator access is unavailable.',
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/administrator access has not yet been verified/i),
+      screen.getByText(/an active administrator grant was not verified/i),
     ).toBeInTheDocument();
     expect(
       screen.queryByText(/made for clear decisions/i),
@@ -97,14 +112,16 @@ describe('staging authentication boundary', () => {
     auth.emit({ uid: 'user-a', email: 'staff@example.test' });
     await userEvent
       .setup()
-      .click(screen.getByRole('button', { name: 'Sign out' }));
+      .click(await screen.findByRole('button', { name: 'Sign out' }));
     expect(auth.client.signOut).toHaveBeenCalledTimes(1);
     expect(
       await screen.findByRole('heading', { name: 'Welcome to the studio.' }),
     ).toBeInTheDocument();
     auth.emit({ uid: 'user-a', email: 'staff@example.test' });
     expect(
-      screen.queryByRole('heading', { name: 'Authorization pending.' }),
+      screen.queryByRole('heading', {
+        name: 'Administrator access is unavailable.',
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -122,7 +139,7 @@ describe('staging authentication boundary', () => {
     await user.type(screen.getByLabelText('Password'), 'passphrase');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     auth.emit({ uid: 'user-a', email: 'staff@example.test' });
-    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
     await act(async () =>
       pending.resolve({ uid: 'user-a', email: 'staff@example.test' }),
     );
@@ -130,7 +147,9 @@ describe('staging authentication boundary', () => {
       screen.getByRole('heading', { name: 'Welcome to the studio.' }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: 'Authorization pending.' }),
+      screen.queryByRole('heading', {
+        name: 'Administrator access is unavailable.',
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -140,7 +159,9 @@ describe('staging authentication boundary', () => {
     auth.emit({ uid: 'user-a', email: 'first@example.test' });
     auth.emit({ uid: 'user-b', email: 'second@example.test' });
     expect(
-      await screen.findByRole('heading', { name: 'Authorization pending.' }),
+      await screen.findByRole('heading', {
+        name: 'Administrator access is unavailable.',
+      }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/good work starts/i)).not.toBeInTheDocument();
   });
@@ -163,7 +184,9 @@ describe('staging authentication boundary', () => {
       pending.resolve({ uid: 'user-a', email: 'first@example.test' }),
     );
     expect(
-      screen.getByRole('heading', { name: 'Authorization pending.' }),
+      await screen.findByRole('heading', {
+        name: 'Administrator access is unavailable.',
+      }),
     ).toBeInTheDocument();
     expect(screen.getByTestId('session-uid')).toHaveTextContent('user-b');
     expect(auth.client.signOut).not.toHaveBeenCalled();
@@ -195,7 +218,9 @@ describe('staging authentication boundary', () => {
       pending.resolve({ uid: 'user-a', email: 'staff@example.test' }),
     );
     expect(
-      await screen.findByRole('heading', { name: 'Authorization pending.' }),
+      await screen.findByRole('heading', {
+        name: 'Administrator access is unavailable.',
+      }),
     ).toBeInTheDocument();
   });
 

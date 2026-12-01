@@ -109,6 +109,11 @@
   .topbar-right {
     gap: 0;
   }
+  .topbar-signout {
+    margin-left: 8px;
+    padding: 6px 0;
+    font-size: 11px;
+  }
   .preview-identity {
     display: none;
   }

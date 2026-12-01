@@ -90,5 +90,11 @@ describe('architecture boundaries', () => {
     expect(initializers.map((file) => path.relative(root, file))).toEqual([
       path.join('lib', 'firebase', 'auth.ts'),
     ]);
+    const functionsInitializers = files.filter((file) =>
+      /\bgetFunctions\s*\(/.test(readFileSync(file, 'utf8')),
+    );
+    expect(
+      functionsInitializers.map((file) => path.relative(root, file)),
+    ).toEqual([path.join('lib', 'firebase', 'functions.ts')]);
   });
 });

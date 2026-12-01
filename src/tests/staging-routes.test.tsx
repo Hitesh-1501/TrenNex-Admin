@@ -1,14 +1,35 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/app/App';
 import { createStagingAuthClient } from '@/features/auth/services/auth.service';
 import type { AuthClient } from '@/features/auth/types/auth.types';
+import {
+  AuthorizationFailure,
+  createAuthorizationClient,
+} from '@/features/authorization/services/authorization.service';
 
 vi.mock('@/features/auth/services/auth.service', () => ({
   createStagingAuthClient: vi.fn(),
 }));
+vi.mock(
+  '@/features/authorization/services/authorization.service',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('@/features/authorization/services/authorization.service')
+    >()),
+    createAuthorizationClient: vi.fn(),
+  }),
+);
 afterEach(() => vi.unstubAllEnvs());
+beforeEach(() => {
+  vi.mocked(createAuthorizationClient).mockResolvedValue({
+    verify: async () => {
+      throw new AuthorizationFailure('denied');
+    },
+    subscribeTokenChanges: () => vi.fn(),
+  });
+});
 
 const staging = () => {
   vi.stubEnv('VITE_PREVIEW_MODE', 'staging');
@@ -41,7 +62,11 @@ describe('application environment routing', () => {
       </MemoryRouter>,
     );
     expect(
-      await screen.findByRole('heading', { name: 'Authorization pending.' }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Administrator access is unavailable.' },
+        { timeout: 3000 },
+      ),
     ).toBeInTheDocument();
     expect(
       screen.queryByText(/made for clear decisions/i),

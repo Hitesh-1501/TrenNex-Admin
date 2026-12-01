@@ -2,11 +2,34 @@
 
 ## Overview and status
 
-TrenNex Admin is a standalone React, TypeScript and Vite application at `D:\web projects\TrenNex-Admin`. It is independent of the existing Android and Firebase backend repository at `D:\AndroidStudioProjects\TrenNex`. C1 remains a disconnected, unauthenticated design preview. C2.1 adds a dormant, staging-only Firebase Web foundation; it does not connect the rendered application to Firebase. This document distinguishes implemented code from the architecture intended for C2.2–C9.
+TrenNex Admin is a standalone React, TypeScript and Vite application at `D:\web projects\TrenNex-Admin`. It is independent of the existing Android and Firebase backend repository at `D:\AndroidStudioProjects\TrenNex`. C1 remains available only in explicit local-preview mode. C2.1 added validated staging Web configuration; C2.2 adds a staging-only Firebase Authentication flow that cannot authorize administrator access. The owner reports successful live staging tests and functionally accepts C2.2; the ignored `.env.local` currently selects staging. This document distinguishes implemented code from C2.3–C9 plans.
 
 The design goal is feature-based modularity with pragmatic Clean Architecture boundaries: presentation depends on feature contracts, feature behavior depends on explicit infrastructure interfaces, and pure domain rules stay independent of React and Firebase. Do not create a layer just to fill out a template.
 
-## Actual C1 and C2.1 directory tree
+## Actual populated C2.2 authentication structure
+
+The C1/C2.1 tree below remains in place. After architecture refinement, the affected files are:
+
+```text
+src/
+├── app/providers/AppProviders.tsx
+├── features/auth/
+│   ├── pages/{LoginPage,ForgotPasswordPage,AuthorizationPendingPage}.tsx
+│   ├── components/{LoginForm,ForgotPasswordForm}.tsx
+│   ├── context/{AuthContext.ts,AuthProvider.tsx}
+│   ├── hooks/useAuth.ts
+│   ├── services/auth.service.ts
+│   ├── schemas/auth.schema.ts
+│   ├── types/auth.types.ts
+│   ├── utils/auth.errors.ts
+│   └── index.ts
+├── lib/firebase/{app,auth}.ts
+├── layouts/AuthLayout.tsx
+├── routes/AuthenticationGate.tsx
+└── tests/{architecture,auth-service,authentication,staging-routes}.test.*
+```
+
+The earlier C1/C2.1 tree is retained below as historical context.
 
 The following is the populated project tree after C1 architecture finalization. Generated `node_modules/`, `dist/`, and TypeScript build-info files are omitted. Supplied reference assets remain at the repository root.
 
@@ -61,7 +84,7 @@ Create these areas when real code or documentation needs them:
 
 | Location                       | Responsibility                                      | C1 status                                                       |
 | ------------------------------ | --------------------------------------------------- | --------------------------------------------------------------- |
-| `src/app/`                     | Bootstrap and genuinely shared providers            | Bootstrap and route composition exist; no auth provider yet     |
+| `src/app/`                     | Bootstrap and genuinely shared providers            | Bootstrap and staging Auth provider composition exist           |
 | `src/assets/`                  | Assets imported by the module graph                 | Not needed; TN mark is a public static asset                    |
 | `src/components/ui/`           | Generic primitives without business rules           | Buttons and dialog exist                                        |
 | `src/components/forms/`        | Generic form controls and validation presentation   | Field controls exist                                            |
@@ -71,9 +94,9 @@ Create these areas when real code or documentation needs them:
 | `src/config/`                  | Validated environment and application configuration | Disconnected preview plus staging-only Web config validation    |
 | `src/features/`                | Independent business modules                        | Overview preview and showcase exist; no backend feature modules |
 | `src/hooks/`                   | Shared non-business React hooks                     | Not needed yet                                                  |
-| `src/layouts/`                 | Admin and future authentication layouts             | AdminLayout exists; login remains preview-only                  |
-| `src/lib/`                     | Shared infrastructure integrations                  | Dormant, lazy Firebase app initializer; no live service calls   |
-| `src/routes/`                  | Route metadata and future client access controls    | Navigation metadata exists; no guard yet                        |
+| `src/layouts/`                 | Admin and authentication layouts                    | AdminLayout and AuthLayout exist                                |
+| `src/lib/`                     | Shared infrastructure integrations                  | Lazy staging Firebase app and Auth initialization exist         |
+| `src/routes/`                  | Route metadata and client access controls           | Navigation metadata and staging AuthenticationGate exist        |
 | `src/styles/`                  | Tokens, fonts, global and scoped CSS                | Implemented                                                     |
 | `src/types/`                   | Truly shared contracts                              | Not needed yet                                                  |
 | `src/utils/`                   | Pure, reusable helpers                              | Class-name helper exists                                        |
@@ -86,6 +109,8 @@ Potential C2–C9 business modules are `auth`, `dashboard`, `products`, `categor
 ## Feature module convention and responsibilities
 
 A simple feature can start with one page and a test. A complex feature may add `pages/`, `components/`, `hooks/`, `services/`, `repositories/`, `models/`, `schemas/`, `mappers/`, `utils/`, `tests/`, and a public `index.ts`. Add each folder only when it has a distinct responsibility:
+
+Before each implementation batch, read this contract, inspect the populated tree, declare the affected target structure, then place files in their responsible layers. Reuse current components and contracts. Explain necessary deviations and report the populated structure and import-boundary results afterward. The Auth module above is the current example: pages compose, forms own form interactions, context owns shared session state, the service owns feature operations, and `lib/firebase/auth.ts` alone initializes the external SDK. `AppProviders` composes the staging-only provider; `AuthenticationGate` owns the staging route boundary. No additional wrapper is required for a feature with one simple page.
 
 - **Pages and components** render a feature and collect user intent. They do not perform privileged Firebase operations directly.
 - **Hooks** coordinate React behavior and server-state hooks. Local display state remains local to the component when practical.
@@ -132,7 +157,15 @@ C1 review found no direct feature-to-feature import or import cycle. The brand u
 
 ## Firebase, errors and security
 
-C1 had no Firebase SDK or live calls. C2.1 installs Firebase Web SDK 13.4.0 and introduces `resolveEnvironment` plus a lazy, named singleton initializer under `src/lib/firebase/app.ts`. The application bootstrap does not call it: the dashboard, login preview and showcase remain disconnected. Local preview returns before SDK import. Explicit staging mode validates the project ID, Web API key shape, auth domain, Web app ID and matching messaging sender ID before loading the SDK. Missing, inconsistent or production staging configuration fails closed. Public `VITE_` values are browser-visible identifiers, never authorization or a place for secrets. No Auth, Firestore, Storage, Functions or App Check service is initialized in C2.1. Keep Firebase Admin SDK, Cloud Functions, Firestore and Storage rules, server-managed roles, and deployment workflows in the existing Android/backend repository.
+C1 had no Firebase SDK or live calls. C2.1 installed Firebase Web SDK 13.4.0 and introduced `resolveEnvironment` plus a lazy, named singleton initializer under `src/lib/firebase/app.ts`. Local preview returns before SDK import. Explicit staging mode validates the project ID, Web API key shape, auth domain, Web app ID and matching messaging sender ID before loading the SDK. Missing, inconsistent or production staging configuration fails closed. Public `VITE_` values are browser-visible identifiers, never authorization or a place for secrets. Keep Firebase Admin SDK, Cloud Functions, rules, server-managed roles and deployment workflows in the existing Android/backend repository.
+
+### C2.2 identity and route boundary
+
+`App.tsx` resolves the runtime environment. Local mode renders the unchanged disconnected C1 route tree. Invalid staging configuration renders a safe configuration error without creating an Auth client. Explicit staging mode lazily loads `AuthenticationGate`, which mounts `AppProviders` and the Auth-only routes: `/login`, `/forgot-password`, `/authorization-pending`, plus a catch-all redirect. There is no staging route to the dashboard, management placeholders or component showcase. This route boundary is a UI safety gate; it is not backend authorization.
+
+`lib/firebase/auth.ts` reuses the validated named Firebase app and lazily imports only `firebase/auth`. It initializes Auth with `browserSessionPersistence` before any sign-in. `features/auth/services/auth.service.ts` exposes subscription, email/password sign-in, Firebase password-reset email and sign-out without duplicating SDK initialization. The adapter stores no custom tokens or passwords. No Analytics, Firestore, Storage, Functions or App Check service is initialized. `App.tsx` loads `AuthenticationGate` only after selecting validated staging mode, so local preview does not load the Auth feature. The owner reports completing the live staging Auth checks; no administrator authorization is implemented.
+
+The context represents `initializing → signed-out → authenticating → authorization-pending`, with `failure` for initialization/sign-out failure. An Auth listener restores and replaces identity; its unsubscribe is called on provider cleanup. Logout immediately removes account identity from application state and invalidates in-flight sign-in generations. Late sign-in results cannot restore an earlier account view after logout or a newer identity. C2.2 has no account-specific data cache; future query caches must be cleared on account changes and logout. Authenticated users remain **not authorized** until the trusted C2.3 `getAdminSession` endpoint exists. No client claim, email or local flag grants management access.
 
 The existing B5 model combines a server-issued `trennexRole=admin` claim, an active `adminRoleGrants/{uid}` record, successful operation state, positive grant version and exact permission scope. The supported scopes are `catalog`, `inventory`, `orders`, `reviews`, `promotions`, `media` and `audit`. Backend operations must verify the nonrevoked ID token and recheck relevant grant/version state in the privileged write path. Route guards and client permission checks are usability controls only. Privileged mutations need trusted validation and immutable audit records. Do not create accounts or grants in frontend code.
 

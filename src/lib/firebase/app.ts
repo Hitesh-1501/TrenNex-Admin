@@ -21,7 +21,7 @@ function sameConfig(
   );
 }
 
-/** Prepared for C2.2. C2.1 never calls this from the application bootstrap. */
+/** Return a validated, named staging app; local preview loads no SDK. */
 export async function getStagingFirebaseApp(
   raw: Record<string, unknown>,
   loadSdk: () => Promise<FirebaseAppModule> = () => import('firebase/app'),

@@ -1,5 +1,7 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { UnauthorizedState } from '@/components/feedback/states';
+import { resolveEnvironment } from '@/config/environment';
 import OverviewPage from '@/features/overview/OverviewPage';
 import {
   FeaturePreview,
@@ -9,6 +11,8 @@ import {
 import ComponentShowcase from '@/features/showcase/ComponentShowcase';
 import AdminLayout from '@/layouts/AdminLayout';
 import { previewRoutes } from '@/routes/navigation';
+
+const AuthenticationGate = lazy(() => import('@/routes/AuthenticationGate'));
 
 const descriptions: Record<string, string> = {
   Products: 'A deliberate home for product information and variants.',
@@ -22,6 +26,32 @@ const descriptions: Record<string, string> = {
 };
 
 export default function App() {
+  let mode: 'local-preview' | 'staging-foundation';
+  try {
+    mode = resolveEnvironment(import.meta.env).mode;
+  } catch {
+    return (
+      <div className="auth-config-error" role="alert">
+        <h1>Configuration unavailable.</h1>
+        <p>
+          The staging Web configuration is invalid. Contact the administrator.
+        </p>
+      </div>
+    );
+  }
+  if (mode === 'staging-foundation') {
+    return (
+      <Suspense
+        fallback={
+          <div className="auth-config-error" role="status">
+            Loading secure access…
+          </div>
+        }
+      >
+        <AuthenticationGate />
+      </Suspense>
+    );
+  }
   return (
     <Routes>
       <Route path="/login" element={<LoginPreview />} />

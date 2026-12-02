@@ -1,5 +1,11 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { UnauthorizedState } from '@/components/feedback/states';
+import { resolveEnvironment } from '@/config/environment';
+import {
+  AppCheckSetupError,
+  resolveAppCheckConfig,
+} from '@/lib/firebase/app-check';
 import OverviewPage from '@/features/overview/OverviewPage';
 import {
   FeaturePreview,
@@ -8,7 +14,9 @@ import {
 } from '@/features/preview/PreviewPages';
 import ComponentShowcase from '@/features/showcase/ComponentShowcase';
 import AdminLayout from '@/layouts/AdminLayout';
-import { previewRoutes } from '@/routes/navigation';
+import { previewRoutes } from '@/config/navigation';
+
+const AuthenticationGate = lazy(() => import('@/routes/AuthenticationGate'));
 
 const descriptions: Record<string, string> = {
   Products: 'A deliberate home for product information and variants.',
@@ -22,6 +30,39 @@ const descriptions: Record<string, string> = {
 };
 
 export default function App() {
+  let mode: 'local-preview' | 'staging-foundation';
+  let setupMessage =
+    'The staging Web configuration is invalid. Contact the administrator.';
+  try {
+    mode = resolveEnvironment(import.meta.env).mode;
+    resolveAppCheckConfig(import.meta.env, {
+      isDev: import.meta.env.DEV,
+      origin: window.location.origin,
+    });
+  } catch (error) {
+    if (error instanceof AppCheckSetupError)
+      setupMessage =
+        'Staging App Check setup is invalid. Review its configuration.';
+    return (
+      <div className="auth-config-error" role="alert">
+        <h1>Configuration unavailable.</h1>
+        <p>{setupMessage}</p>
+      </div>
+    );
+  }
+  if (mode === 'staging-foundation') {
+    return (
+      <Suspense
+        fallback={
+          <div className="auth-config-error" role="status">
+            Loading secure access…
+          </div>
+        }
+      >
+        <AuthenticationGate />
+      </Suspense>
+    );
+  }
   return (
     <Routes>
       <Route path="/login" element={<LoginPreview />} />

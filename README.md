@@ -1,6 +1,6 @@
 # TrenNex Admin Studio
 
-Milestone C1 is a **local, disconnected web preview** of the future protected TrenNex admin application. It is not an authenticated administrator tool and cannot read or change Firebase data.
+In **local** mode, TrenNex Admin remains the disconnected C1 design preview. The ignored `.env.local` selects **staging**. C1 and C2.1–C2.3 are complete at their documented acceptance levels. **C2.4 and Milestone C2 are complete with conditional staging monitoring-mode acceptance.** The owner confirmed private local Web App Check debug verification, a valid App Check and Auth result for `getAdminSession`, and manual web/Android regressions. Genuine hosted browser attestation, genuine Android Play Integrity attestation, unverified-traffic investigation, billing review and enforcement readiness remain deferred. C3 is ready to start; this is not a production-readiness or comprehensive security claim.
 
 ## Requirements and local development
 
@@ -25,11 +25,27 @@ npm run build
 git diff --check
 ```
 
+The C1 preview tests expect local mode. When the ignored `.env.local` selects staging, set a process-only `VITE_PREVIEW_MODE=local` override for `npm test`; the saved file does not need to change. The plain test command inherits staging mode and fails those preview assertions.
+
+## C2.3 trusted authorization
+
+The web app calls `getAdminSession` in `asia-south1` after Auth identity restoration. The callable accepts `{}` only and returns schema version 1, UID, role `admin`, exact scopes, positive grant version, and verification time. The browser validates the response with Zod and retains it in memory. Routes and sidebar entries use the verified scopes; direct URLs are checked separately. Verification repeats on meaningful token changes, after a hidden tab returns (15-second throttle), and every 45 seconds while active. A check temporarily unmounts protected content. Denial, expiry, malformed response and service outage fail closed; retry and sign-out are available. Revocation detection can take up to the 45-second polling interval while the tab is active; every future privileged backend mutation must check the current grant independently.
+
+Staging overview and management routes are empty, scoped placeholders, with no business data or actions. Local C1 preview routes remain disconnected. The deployed backend rules deny direct client mutation of admin-managed catalog, inventory, promotions, reviews, banners, orders and catalog media while preserving public catalog reads and customer-owned operations. The owner verified a catalog-only grant, restricted navigation, revocation and later restoration of all seven scopes. See the backend repository's `ADMIN_AUTHORIZATION_C23.md` for the callable contract, provisioning model and acceptance record.
+
 ## Architecture
 
-The application uses React, strict TypeScript, Vite, React Router, Tailwind CSS, Lucide icons, selected Radix-backed UI primitives, and self-hosted fonts. `src/app` owns bootstrap and route composition; `src/layouts` holds the responsive shell; `src/routes` owns the navigation model; `src/features` contains the overview, placeholders, login preview, and component library. Shared controls live in `src/components/ui`, `forms`, `feedback`, and `navigation`. `src/styles` centralizes tokens, typography, and ordered presentation styles. `src/config/environment.ts` fixes C1 to a disconnected mode. Tests live in `src/tests`. Internal cross-directory imports use the `@/` alias.
+The application uses React, strict TypeScript, Vite, React Router, Tailwind CSS, Lucide icons, selected Radix-backed UI primitives, and self-hosted fonts. `src/app` owns bootstrap and staging-only provider composition. `src/routes/AuthenticationGate.tsx` and `AuthorizationGate.tsx` own the staging identity and permission boundaries after environment validation. `src/features/auth` and `src/features/authorization` are independent feature modules with narrow public exports. `src/lib/firebase/{app,auth,functions}.ts` own lazy SDK initialization. `src/config/navigation.ts` centralizes route permissions. Shared controls remain in `src/components`; `src/styles` centralizes tokens and ordered CSS. Tests live in `src/tests`, including an import-boundary and cycle check. Internal cross-directory imports use `@/`.
 
-The local Git repository and npm lockfile are independent of the Android repository. The supplied visual references and architecture SVG remain in the root. The original TN logo is copied from the Android app into `public/brand` and adapted by CSS for the approved palette. No Android file was changed.
+Before adding a feature, inspect the source tree and follow the layer and dependency contract in `ARCHITECTURE.md`. Add folders only for real responsibilities and report any deviation.
+
+The local Git repository and npm lockfile are independent of the Android repository. The supplied visual references and architecture SVG remain in the root. The original TN logo is copied from the Android app into `public/brand` and adapted by CSS for the approved palette. C2.3 changed the authorized web and backend source, rules, tests and documentation; Android application source was not changed.
+
+## C2.2 authentication modes (historical checkpoint)
+
+The ignored `.env.local` contains the owner-supplied staging Web app identity and currently selects `VITE_PREVIEW_MODE=staging`. Local mode renders the unchanged C1 routes and never initializes Firebase. Staging mode validates the Web identity first, then lazily initializes only Firebase Auth with browser-session persistence. Invalid configuration fails closed. The staging route tree contains only sign-in, forgot-password and authorization-pending screens; direct URLs to the dashboard, management areas and component library redirect away. A successful sign-in never grants administrator access. No ID or refresh token is managed by application storage, and no other Firebase service is initialized.
+
+Forms use React Hook Form and Zod. Sign-in errors use generic language so they do not reveal whether an email is registered. Password reset uses Firebase's standard email flow and gives the same confirmation for success and an unknown account. Automated tests mock Auth and send no real email. The local C1 `/login` remains a disabled preview; the functional page appears only under an approved staging mode switch.
 
 ## Preview routes
 
@@ -48,12 +64,41 @@ The local Git repository and npm lockfile are independent of the Android reposit
 
 ## Environment and security
 
-`.env.example` describes local preview mode only. C1 does not install or initialize the Firebase Web SDK, use Firebase project configuration, issue credentials, make privileged requests, grant roles, or guard routes as though authentication existed. The staging project `trennex-staging-ebbeb` is an **architectural future integration target**, not a C1 connection. Production `trennex-ebbeb` is out of scope.
+### C2.4 Web App Check — conditional monitoring acceptance
 
-C2 must register and validate a staging-only web app, implement real authentication, and coordinate server-side authorization. The existing backend requires a verified, nonrevoked ID token with server-issued `trennexRole=admin`, an active versioned `adminRoleGrants/{uid}` record, and an exact permission scope. A client-side role check is only a usability hint and cannot replace that boundary. Privileged writes need server-side validation and audit records. The Android App Check setup and enforcement state remain unchanged.
+The staging Web app integrates Firebase App Check with reCAPTCHA Enterprise, displayed in Console as Fraud Defense. The owner reports that the staging Web app is registered with a score-based Web key for `trennex-staging-ebbeb.web.app` and that a private local debug token was registered and verified. The Hosting domain is intended for a future staging deployment; **Hosting deployment and genuine hosted browser attestation are not verified**. App Check enforcement remains disabled. The default example configuration is disabled; this status does not disclose or assert the current private `.env.local` values. To enable a reviewed local session, set `VITE_FIREBASE_APP_CHECK_ENABLED=true`, `VITE_FIREBASE_APP_CHECK_PROVIDER=recaptcha-enterprise`, and `VITE_FIREBASE_APP_CHECK_SITE_KEY` to the genuine **public** Enterprise site key. Use `VITE_FIREBASE_APP_CHECK_DEBUG=false` outside private local debugging. Only literal lowercase `true` or `false` are accepted. Enabled mode requires the exact staging project and Web app ID; a missing key or contradictory settings show a setup error. Local preview stays disconnected regardless of these flags.
 
-## C1 limits
+App Check starts after the validated Firebase app and before Auth or Functions. The SDK manages callable token attachment and automatic refresh. The development-only status panel distinguishes disabled, initializing, initialized, token available and token unavailable; its deliberate probe checks availability without showing a token. Initialization alone does not prove token acquisition or server acceptance. A transient SDK or token failure reports unavailable and permits Auth and server RBAC to continue in monitoring mode. It never grants administrator access. A retry can occur on the next initialization; a configuration correction requires a page reload.
 
-All sample table rows are explicitly illustrative component patterns. No live sales, order, customer, or inventory figures appear. Buttons in the component library demonstrate only local state. The login preview has disabled fields and no sign-in action. No Firebase Hosting deployment, CI changes, Android edits, commit, or push are part of C1.
+For **private local debugging only**, run Vite on `localhost` or `127.0.0.1`, select staging, enable App Check with the genuine site key, and explicitly set `VITE_FIREBASE_APP_CHECK_DEBUG=true`. This is accepted only in a Vite development build on a loopback origin with the exact staging Web identity. The development-only module sets the SDK's boolean debug flag before App Check initializes. The owner registered the locally generated token privately for C2.4.3; never copy a token into a `VITE_` variable, repository file, screenshot or application log. Do not add loopback hosts to the real reCAPTCHA allowed domains. Deployable builds reject debug mode and omit the application's debug activation module.
+
+**Recorded staging configuration:** project `trennex-staging-ebbeb`; Web app **TrenNex Admin Staging** (`1:1022979690987:web:75d0db08dca9e46ebd49ae`); score-based Web key; allowed domain `trennex-staging-ebbeb.web.app`; domain verification enabled; CAPTCHA challenges, test key and WAF integration disabled; token TTL one hour; app risk threshold Medium (0.5). The owner reports private debug-token registration and a `getAdminSession` Logs Explorer entry at 12:28:21 IST on December 2, 2026 with App Check **VALID**, Auth **VALID** and “Callable request verification passed.” This verifies that local debug-backed callable request, not genuine hosted reCAPTCHA attestation. Project-wide monitoring showed Firestore 93% verified/7% unverified, Storage 33%/67%, and Authentication 21%/79%; the cause of unverified traffic is unknown. Enforcement stays off for these services and `getAdminSession`, `createOrder`, and `askShoppingAssistant`.
+
+The next review must measure genuine hosted reCAPTCHA attestation, investigate unverified traffic, review reCAPTCHA assessment usage and the staging billing budget, and assess enforcement separately for each service. Genuine Android Play Integrity attestation remains deferred. Do not infer that project-wide metrics are solely Web Admin traffic.
+
+**Rollback:** set `VITE_FIREBASE_APP_CHECK_ENABLED=false` in the ignored local environment and restart Vite. For a future deployed build, rebuild/release only through an approved workflow with the feature disabled. This does not alter Auth or C2.3 authorization. See `ARCHITECTURE.md` and `DEVELOPMENT_STATUS.md` for status and limitations.
+
+`.env.example` keeps `VITE_PREVIEW_MODE=local` and lists commented placeholders for the staging **Web** app: project ID, API key, auth domain, app ID and messaging sender ID. The staging project is `trennex-staging-ebbeb`; production `trennex-ebbeb` is rejected. Local mode never imports or initializes Firebase. The validator requires a consistent staging Web identity before Auth initializes; App Check additionally requires the exact registered Web app ID. The genuine Web API key and private local configuration are not tracked. `.env.local` and other local environment files are ignored.
+
+Vite exposes every `VITE_` value to browser code. A Firebase Web API key is a public project identifier, not a secret or permission grant; never put an Admin SDK credential, service-account key, debug token or private account data in a `VITE_` variable. Do not use the Android `google-services.json` as Web app configuration.
+
+C2.2 authenticated identity only. C2.3 added a deployed staging backend endpoint and separate authorization. The model requires a verified, nonrevoked ID token with server-issued `trennexRole=admin`, an active successful versioned `adminRoleGrants/{uid}` record, and exact scopes. A client-side route check is only a usability control. Future privileged writes need current backend validation and audit records. Android App Check setup and enforcement remain unchanged.
+
+## Staging Firebase Authentication status
+
+The owner registered the staging Web app and supplied its Web identity in ignored `.env.local`. To review it before an approved staging connection:
+
+1. Open Firebase Console and select **trennex-staging-ebbeb**. Confirm the project ID in **Project settings → General** before proceeding.
+2. Under **Your apps**, confirm the registered TrenNex Admin **Web** app and review its **SDK setup and configuration → Config** identity against the ignored `.env.local`. Do not copy the Android configuration or guess values.
+
+The owner reports that **Email/Password and Phone** providers are enabled in `trennex-staging-ebbeb`, and **localhost** and **127.0.0.1** are authorized domains. The password reset sender name is **TrenNex Staging**. Firebase rejected a custom reset subject, so the default subject remains; the default Firebase reset handler remains. The owner created a temporary non-admin Auth test account and completed invalid and valid login, Authorization Pending and direct dashboard denial, refresh restoration, logout, and reset followed by login. These are owner-reported live results, separate from mocked automated tests. This web application does not implement Phone sign-in.
+
+The owner should remove the temporary staging Auth test account when it is no longer needed and check for related test data. Enabling Email/Password and Phone is project-wide and affects the Android staging app. Hiding registration in the web UI does **not** prevent account creation through Firebase's public Auth API. Review account provisioning, email-enumeration protection, API-key restrictions, authorized domains and abuse controls before broader access. Session persistence remains browser-session scoped. No administrator grant is implied by a successful login.
+
+The separate Web app is now registered in staging App Check. Its private Web debug token is distinct from Android debug tokens. The C2.1 historical checkpoint changed no provider or enforcement setting.
+
+## Current limits
+
+All sample table rows are illustrative. No live sales, order, customer or inventory figures appear. C2.3 core staging access is owner-accepted, but exact automatic revocation detection time was not measured and a brief login-screen transition during restricted direct navigation needs investigation. No live business management operations exist. API-key restrictions and the project-wide account-creation security policy still need review. C2.4 is conditionally accepted for staging monitoring only; hosted attestation, genuine Play Integrity, unverified traffic and enforcement readiness remain open. The A+B deferrals remain open, and production readiness has not been established. This documentation update makes no source, Firebase, Android application, credential, permission, commit or push change.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [PLAN.md](PLAN.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), and [TRENNEX_FEATURE_ROADMAP.md](TRENNEX_FEATURE_ROADMAP.md).

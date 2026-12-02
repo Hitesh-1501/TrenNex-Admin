@@ -7,6 +7,22 @@
   }
 }
 @media (max-width: 850px) {
+  .auth-panel {
+    grid-template-columns: 1fr;
+  }
+  .auth-panel .login-art {
+    padding: 18px;
+  }
+  .auth-panel .login-art-inner {
+    min-height: 210px;
+    padding: 18px 24px;
+  }
+  .auth-panel .login-art-inner > div {
+    display: none;
+  }
+  .auth-panel .login-side {
+    min-height: 480px;
+  }
   .desktop-sidebar {
     display: none;
   }
@@ -57,6 +73,27 @@
   }
 }
 @media (max-width: 650px) {
+  .auth-shell {
+    padding: 0;
+    background: var(--porcelain);
+  }
+  .auth-panel {
+    min-height: 100vh;
+    border: 0;
+    border-radius: 0;
+  }
+  .auth-panel .login-art-inner {
+    min-height: 90px;
+  }
+  .auth-panel .login-art-inner > span:last-child {
+    display: none;
+  }
+  .auth-panel .login-side {
+    padding: 24px;
+  }
+  .auth-panel .login-form-preview {
+    padding: 48px 0;
+  }
   .topbar {
     padding: 0 16px;
     gap: 8px;
@@ -71,6 +108,11 @@
   }
   .topbar-right {
     gap: 0;
+  }
+  .topbar-signout {
+    margin-left: 8px;
+    padding: 6px 0;
+    font-size: 11px;
   }
   .preview-identity {
     display: none;

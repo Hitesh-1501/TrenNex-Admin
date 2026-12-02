@@ -150,6 +150,17 @@
   border-radius: 50%;
   background: var(--burnished-copper);
 }
+.sidebar-signout {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--porcelain);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.is-collapsed .sidebar-signout {
+  display: none;
+}
 .sidebar-collapse {
   min-height: 50px;
   padding: 0 21px;
@@ -235,6 +246,17 @@
   color: var(--charcoal);
   font-size: 12px;
   margin-top: 4px;
+}
+.topbar-signout {
+  border: 0;
+  background: transparent;
+  color: var(--deep-copper);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.topbar-signout:hover,
+.sidebar-signout:hover {
+  text-decoration: underline;
 }
 .page-content {
   width: 100%;
@@ -500,4 +522,26 @@
 }
 .mobile-menu.icon-button {
   display: none;
+}
+.app-check-diagnostic {
+  position: fixed;
+  inset: auto 12px 12px auto;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid var(--warm-stone);
+  border-radius: 4px;
+  background: var(--porcelain);
+  color: var(--charcoal);
+  font-size: 11px;
+}
+
+.app-check-diagnostic button {
+  border: 0;
+  background: none;
+  color: var(--deep-copper);
+  cursor: pointer;
+  text-decoration: underline;
 }

@@ -11,15 +11,21 @@ import {
 } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Brand } from '@/components/navigation/Brand';
-import { navigation, previewRoutes } from '@/routes/navigation';
+import { navigation, type NavigationGroup } from '@/config/navigation';
 import { cn } from '@/utils/cn';
 
 function SidebarContent({
   collapsed,
   onNavigate,
+  groups,
+  staging,
+  onSignOut,
 }: {
   collapsed: boolean;
   onNavigate?: () => void;
+  groups: NavigationGroup[];
+  staging: boolean;
+  onSignOut?: () => void;
 }) {
   return (
     <>
@@ -27,7 +33,7 @@ function SidebarContent({
         <Brand compact={collapsed} />
       </div>
       <nav aria-label="Main navigation" className="sidebar-nav">
-        {navigation.map((group) => (
+        {groups.map((group) => (
           <div className="nav-group" key={group.label}>
             <div className="nav-group-title">
               {collapsed ? (
@@ -53,45 +59,70 @@ function SidebarContent({
             ))}
           </div>
         ))}
-        <div className="nav-group">
-          <div className="nav-group-title">
-            {collapsed ? <span className="sr-only">Previews</span> : 'Previews'}
+        {!staging && (
+          <div className="nav-group">
+            <div className="nav-group-title">
+              {collapsed ? (
+                <span className="sr-only">Previews</span>
+              ) : (
+                'Previews'
+              )}
+            </div>
+            <NavLink
+              to="/components"
+              onClick={onNavigate}
+              title={collapsed ? 'Component library preview' : undefined}
+              className={({ isActive }) =>
+                cn('nav-link', isActive && 'nav-link-active')
+              }
+            >
+              <Shapes size={19} strokeWidth={1.8} aria-hidden="true" />
+              <span className={collapsed ? 'sr-only' : ''}>
+                Component library
+              </span>
+            </NavLink>
+            <NavLink
+              to="/login"
+              onClick={onNavigate}
+              title={collapsed ? 'Login screen preview' : undefined}
+              className={({ isActive }) =>
+                cn('nav-link', isActive && 'nav-link-active')
+              }
+            >
+              <Eye size={19} strokeWidth={1.8} aria-hidden="true" />
+              <span className={collapsed ? 'sr-only' : ''}>Login preview</span>
+            </NavLink>
           </div>
-          <NavLink
-            to="/components"
-            onClick={onNavigate}
-            title={collapsed ? 'Component library preview' : undefined}
-            className={({ isActive }) =>
-              cn('nav-link', isActive && 'nav-link-active')
-            }
-          >
-            <Shapes size={19} strokeWidth={1.8} aria-hidden="true" />
-            <span className={collapsed ? 'sr-only' : ''}>
-              Component library
-            </span>
-          </NavLink>
-          <NavLink
-            to="/login"
-            onClick={onNavigate}
-            title={collapsed ? 'Login screen preview' : undefined}
-            className={({ isActive }) =>
-              cn('nav-link', isActive && 'nav-link-active')
-            }
-          >
-            <Eye size={19} strokeWidth={1.8} aria-hidden="true" />
-            <span className={collapsed ? 'sr-only' : ''}>Login preview</span>
-          </NavLink>
-        </div>
+        )}
       </nav>
       <div className="sidebar-footer">
         <span className="sidebar-footer-dot" />
-        {!collapsed && <span>LOCAL · C1 PREVIEW</span>}
+        {!collapsed && (
+          <span>
+            {staging ? 'STAGING · VERIFIED SESSION' : 'LOCAL · C1 PREVIEW'}
+          </span>
+        )}
+        {staging && onSignOut && (
+          <button className="sidebar-signout" onClick={onSignOut}>
+            Sign out
+          </button>
+        )}
       </div>
     </>
   );
 }
 
-export default function AdminLayout() {
+export default function AdminLayout({
+  groups = navigation,
+  staging = false,
+  identityLabel,
+  onSignOut,
+}: {
+  groups?: NavigationGroup[];
+  staging?: boolean;
+  identityLabel?: string;
+  onSignOut?: () => void;
+}) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -99,7 +130,9 @@ export default function AdminLayout() {
   const desktopCollapse = useRef<HTMLButtonElement>(null);
   const drawerClose = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLElement>(null);
-  const current = previewRoutes.find((item) => item.path === location.pathname);
+  const current = groups
+    .flatMap((group) => group.items)
+    .find((item) => item.path === location.pathname);
 
   useEffect(() => {
     if (mobileOpen) drawerClose.current?.focus();
@@ -146,14 +179,19 @@ export default function AdminLayout() {
 
   const label =
     current?.label ??
-    (location.pathname === '/components' ? 'Component library' : 'Preview');
+    (location.pathname === '/components' ? 'Component library' : 'Access');
   return (
     <div className={cn('app-shell', collapsed && 'is-collapsed')}>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
       <aside className="desktop-sidebar" aria-label="Sidebar">
-        <SidebarContent collapsed={collapsed} />
+        <SidebarContent
+          collapsed={collapsed}
+          groups={groups}
+          staging={staging}
+          onSignOut={onSignOut}
+        />
         <button
           ref={desktopCollapse}
           className="sidebar-collapse"
@@ -197,6 +235,9 @@ export default function AdminLayout() {
         </button>
         <SidebarContent
           collapsed={false}
+          groups={groups}
+          staging={staging}
+          onSignOut={onSignOut}
           onNavigate={() => {
             setMobileOpen(false);
             mobileButton.current?.focus();
@@ -222,21 +263,33 @@ export default function AdminLayout() {
           <div className="topbar-right">
             <span className="env-pill">
               <span />
-              LOCAL PREVIEW
+              {staging ? 'STAGING' : 'LOCAL PREVIEW'}
             </span>
             <span className="preview-identity">
-              Preview identity <strong>Unassigned</strong>
+              {staging ? 'Signed in' : 'Preview identity'}{' '}
+              <strong>{staging ? identityLabel : 'Unassigned'}</strong>
             </span>
+            {staging && onSignOut && (
+              <button className="topbar-signout" onClick={onSignOut}>
+                Sign out
+              </button>
+            )}
           </div>
         </header>
         <main id="main-content" className="page-content">
           <Outlet />
         </main>
         <footer className="page-footer">
-          <span>TrenNex Admin Studio · Milestone C1</span>
-          <Link to="/components">
-            Component library <ChevronLeft className="footer-arrow" size={14} />
-          </Link>
+          <span>
+            TrenNex Admin Studio ·{' '}
+            {staging ? 'Staging administrator workspace' : 'Milestone C1'}
+          </span>
+          {!staging && (
+            <Link to="/components">
+              Component library{' '}
+              <ChevronLeft className="footer-arrow" size={14} />
+            </Link>
+          )}
         </footer>
       </div>
     </div>

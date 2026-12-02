@@ -4,12 +4,14 @@
 
 - **Current major milestone:** C (Protected Admin Dashboard).
 - **Current development phase:** C3 (real administrator dashboard).
-- **Current sub-phase:** C3.3, locally implemented and under local verification.
-- **Next sub-phase:** C3.4, staging deployment and integrated acceptance.
+- **Current sub-phase:** C3.4, pre-merge preparation.
+- **Current execution step:** C3.4.1, documentation and Web Admin CI readiness.
 - **Next development phase:** C4, after C3 acceptance.
 - **Next major milestone:** D, after Milestone C acceptance.
 
 A–K are major milestones. C1–C9 are development phases within Milestone C. C3.1–C3.4 are sub-phases within C3. The status above supersedes dated checkpoints below.
+
+C3.4.1 repository review conditionally passed. Documentation synchronization and validation-only Web Admin CI are prepared for PR review; backend staging deployment and combined acceptance remain later C3.4 work.
 
 C3.2 replaces the staging Overview placeholder with a scoped, Zod-validated `getAdminDashboard` client and responsive Obsidian & Copper UI. It is locally implemented and tested; the C3.1 callable/indexes still require separately approved staging deployment, followed by live verification. C3.3 charts/insights are locally implemented; C3.4 acceptance remains open. Do not mark C3 or Milestone C complete. C1 local preview, C2 conditional acceptance and A+B deferrals retain their documented status.
 

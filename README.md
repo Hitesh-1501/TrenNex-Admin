@@ -1,6 +1,8 @@
 # TrenNex Admin Studio
 
-**Project position:** Major milestone **C**; development phase **C3**; current sub-phase **C3.3**. Next sub-phase: **C3.4**. The next development phase is **C4** after C3 acceptance; the next major milestone is **D** after Milestone C acceptance. A–K name major milestones, C1–C9 name development phases within C, and C3.1–C3.4 name sub-phases within C3.
+**Project position:** Major milestone **C**; development phase **C3**; current sub-phase **C3.4**, execution step **C3.4.1**. The next development phase is **C4** after C3 acceptance; the next major milestone is **D** after Milestone C acceptance. A–K name major milestones, C1–C9 name development phases within C, and C3.1–C3.4 name sub-phases within C3.
+
+**Pre-merge preparation:** C3.1 backend, refined C3.2 frontend and C3.3 charts are locally implemented. The C3.4.1 repository review conditionally passed. The C3.1 callable and three indexes remain undeployed; live staging and combined browser verification are pending. C3 and Milestone C remain open.
 
 **C3.3 local implementation (2026-12-02):** Recharts visualizes authorized, validated order activity, exclusive inventory buckets, independent catalog counts and banner activation status. Deterministic insights use those same scoped sections. The chart chunk loads lazily and never fetches independently. Seven- and thirty-day activity is UTC-windowed; order totals and placed COD value remain all-time. Inventory categories reconcile to tracked variants. Text summaries and a daily order table provide alternatives to SVG. The last successful update and an age notice explain snapshot freshness. C3.1 remains undeployed; live verification belongs to C3.4.
 
@@ -30,10 +32,13 @@ npm run lint
 npm run format
 npm test
 npm run build
+npm audit --audit-level=low
 git diff --check
 ```
 
 Plain `npm test` uses isolated local-preview defaults and explicit staging fixtures. Vitest does not load `.env.local`, so the developer's private preview and App Check selections do not change test behavior. Production builds continue to use the validated runtime environment.
+
+Pull requests targeting `master` run [Web Admin PR validation](.github/workflows/pr-validation.yml) on Ubuntu with Node 22, `npm ci`, all checks above except the local Git diff check, and a disconnected local-preview build. The workflow sets no Firebase identity, private environment file or deployment credential. `npm run format` is a read-only Prettier check; `npm run format:write` is a separate developer command. The workflow has no deploy step. It has not passed on GitHub until a pull request runs it; hosted deployment remains C9 work.
 
 ## C2.3 trusted authorization
 

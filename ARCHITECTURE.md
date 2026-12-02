@@ -1,6 +1,6 @@
 # TrenNex Admin architecture
 
-**Current hierarchy:** Major milestone C → development phase C3 → sub-phase C3.3. C3.4 is the next sub-phase; C4 is the next development phase; D is the next major milestone. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3. Dated C1/C2 architecture snapshots below are historical and do not override this status.
+**Current hierarchy:** Major milestone C → development phase C3 → sub-phase C3.4, execution step C3.4.1. C4 is the next development phase; D is the next major milestone. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3. Dated C1/C2 architecture snapshots below are historical and do not override this status.
 
 ## C3.3 charts and insights — local implementation
 

@@ -168,8 +168,15 @@ export function AuthorizationProvider({
     else setRetryNonce((value) => value + 1);
   }, [verify]);
 
+  const failClosed = useCallback((kind: 'denied' | 'expired') => {
+    generation.current += 1;
+    queuedRef.current = false;
+    lastVerifiedRef.current = 0;
+    setState({ status: kind, session: null });
+  }, []);
+
   return (
-    <AuthorizationContext.Provider value={{ state, retry }}>
+    <AuthorizationContext.Provider value={{ state, retry, failClosed }}>
       {children}
     </AuthorizationContext.Provider>
   );

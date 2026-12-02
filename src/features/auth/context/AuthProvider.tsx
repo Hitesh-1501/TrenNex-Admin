@@ -40,8 +40,6 @@ export function AuthProvider({
           if (user && !acceptsUser.current) return;
           if (user?.uid !== identityRef.current) generation.current += 1;
           identityRef.current = user?.uid ?? null;
-          // No account-scoped data cache exists yet. Replacing the identity clears
-          // the only account-specific application state in C2.2.
           setSession(
             user
               ? { status: 'authorization-pending', user }

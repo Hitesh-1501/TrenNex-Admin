@@ -24,4 +24,5 @@ export type AuthorizationClient = {
 export type AuthorizationContextValue = {
   state: AuthorizationState;
   retry: () => void;
+  failClosed: (kind: 'denied' | 'expired') => void;
 };

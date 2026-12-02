@@ -26,7 +26,7 @@ Neutral is Muted Stone. Status labels include text and icons so color is not the
 
 - **Manrope:** brand, headings, emphasis.
 - **DM Sans:** body, controls, table labels.
-- **IBM Plex Mono:** technical IDs, milestone markers, numeric values.
+- **IBM Plex Mono:** technical IDs, development phase markers, numeric values.
 
 Fonts are installed from the open-source Fontsource packages and served from the web bundle. Fallback stacks are defined in the token file. Page headings are 28–34px, section headings 20px, component headings 16px, body 14px, table text 12–14px, and labels 12px.
 

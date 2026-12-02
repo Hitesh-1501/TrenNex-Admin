@@ -1,0 +1,129 @@
+.dashboard-page {
+  min-width: 0;
+}
+.dashboard-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dashboard-toolbar label {
+  display: grid;
+  gap: 5px;
+  color: var(--charcoal);
+  font-size: 12px;
+  font-weight: 700;
+}
+.dashboard-toolbar select {
+  min-width: 122px;
+  padding: 8px 28px 8px 10px;
+  border: 1px solid var(--warm-stone);
+  border-radius: 4px;
+  background: var(--porcelain);
+  color: var(--charcoal);
+}
+.dashboard-toolbar .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.dashboard-meta,
+.dashboard-note {
+  color: var(--muted-stone);
+  font-size: 12px;
+  margin: -12px 0 0;
+}
+.dashboard-section {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.dashboard-section .section-heading {
+  margin: 0;
+}
+.dashboard-metric {
+  min-width: 0;
+}
+.dashboard-metric strong {
+  overflow-wrap: anywhere;
+  font-size: clamp(24px, 2.4vw, 34px);
+}
+.dashboard-list {
+  padding: 20px;
+  min-width: 0;
+}
+.dashboard-list h3 {
+  margin: 0 0 12px;
+  font: 700 15px var(--font-heading);
+}
+.dashboard-list p {
+  color: var(--muted-stone);
+  margin: 0;
+}
+.dashboard-list ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.dashboard-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 10px 0;
+  border-top: 1px solid var(--warm-stone);
+}
+.dashboard-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.dashboard-warning {
+  color: var(--warning);
+}
+.dashboard-danger {
+  color: var(--danger);
+}
+.dashboard-notice {
+  padding: 10px 13px;
+  border-left: 3px solid var(--warning);
+  background: var(--porcelain);
+  font-size: 12px;
+}
+.dashboard-notice button {
+  color: var(--deep-copper);
+  text-decoration: underline;
+  border: 0;
+  background: none;
+}
+.dashboard-loading .skeleton {
+  min-height: 149px;
+}
+.dashboard-loading p {
+  color: var(--muted-stone);
+}
+.dashboard-state {
+  min-height: 260px;
+}
+.dashboard-state .button {
+  margin-top: 18px;
+}
+.dashboard-list .table-scroll {
+  max-width: 100%;
+}
+.dashboard-list table {
+  min-width: 620px;
+}
+@media (max-width: 650px) {
+  .dashboard-page .metric-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dashboard-page .metric-card {
+    min-height: 128px;
+  }
+}
+@media (max-width: 380px) {
+  .dashboard-page .metric-grid {
+    grid-template-columns: 1fr;
+  }
+}

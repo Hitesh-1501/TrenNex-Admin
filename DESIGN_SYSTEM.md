@@ -38,6 +38,8 @@ Reusable components include four button variants, input, textarea, accessible se
 
 ## Responsive behavior
 
+Dashboard charts use the same Porcelain surfaces and Warm Stone borders as metric cards. Burnished Copper marks order and catalog bars; inventory uses Success, Warning, Danger and Muted Stone for its exclusive stock buckets. Every status has a text count, and order activity has a keyboard-accessible daily table. Charts have fixed-height responsive plots and no animation; only authorized sections occupy space.
+
 The desktop layout targets wide and laptop viewports. Above 850px, only the desktop sidebar collapse control appears. At 850px and below, the sidebar becomes an overlay drawer opened from the header hamburger. At 650px, cards and showcase panels stack, controls reflow, and content uses 16px padding. The app avoids page-wide horizontal scrolling; the sample table may scroll inside its own region if needed.
 
 ## Reference use and brand

@@ -1,6 +1,39 @@
+import { lazy, Suspense } from 'react';
 import type { DashboardResponse } from '../schemas/dashboard.schema';
 import { formatRupees, formatUtcDate } from '../utils/dashboard';
 import { MetricCard } from './MetricCard';
+import { OperationalInsights } from './insights/OperationalInsights';
+
+const CatalogCompositionChart = lazy(() =>
+  import('./charts/DashboardCharts').then((module) => ({
+    default: module.CatalogCompositionChart,
+  })),
+);
+const InventoryHealthChart = lazy(() =>
+  import('./charts/DashboardCharts').then((module) => ({
+    default: module.InventoryHealthChart,
+  })),
+);
+const OrderActivityChart = lazy(() =>
+  import('./charts/DashboardCharts').then((module) => ({
+    default: module.OrderActivityChart,
+  })),
+);
+const PromotionStatusChart = lazy(() =>
+  import('./charts/DashboardCharts').then((module) => ({
+    default: module.PromotionStatusChart,
+  })),
+);
+function ChartLoading() {
+  return (
+    <div
+      className="surface dashboard-chart dashboard-chart-loading"
+      role="status"
+    >
+      Loading chart…
+    </div>
+  );
+}
 
 export function DashboardSections({ data }: { data: DashboardResponse }) {
   const { catalog, inventory, orders, promotions } = data.sections;
@@ -36,6 +69,9 @@ export function DashboardSections({ data }: { data: DashboardResponse }) {
               detail="Includes inactive variants"
             />
           </div>
+          <Suspense fallback={<ChartLoading />}>
+            <CatalogCompositionChart catalog={catalog} />
+          </Suspense>
         </section>
       )}
       {inventory && (
@@ -79,6 +115,9 @@ export function DashboardSections({ data }: { data: DashboardResponse }) {
               detail="Missing or invalid availability"
             />
           </div>
+          <Suspense fallback={<ChartLoading />}>
+            <InventoryHealthChart inventory={inventory} />
+          </Suspense>
           <div className="surface dashboard-list">
             <h3>Inventory alerts</h3>
             {inventory.alerts.length ? (
@@ -151,12 +190,12 @@ export function DashboardSections({ data }: { data: DashboardResponse }) {
               detail="No settlement ledger"
             />
           </div>
-          {orders.activity.length > 0 && (
-            <p className="dashboard-note">
-              Daily activity is validated for the selected UTC window. Trend
-              charts are planned for C3.3.
-            </p>
-          )}
+          <Suspense fallback={<ChartLoading />}>
+            <OrderActivityChart
+              orders={orders}
+              range={data.orderActivityRange}
+            />
+          </Suspense>
           <div className="surface dashboard-list">
             <h3>Recent confirmed orders</h3>
             {orders.recent.length ? (
@@ -220,8 +259,12 @@ export function DashboardSections({ data }: { data: DashboardResponse }) {
               detail="Currently disabled"
             />
           </div>
+          <Suspense fallback={<ChartLoading />}>
+            <PromotionStatusChart promotions={promotions} />
+          </Suspense>
         </section>
       )}
+      <OperationalInsights data={data} />
     </>
   );
 }

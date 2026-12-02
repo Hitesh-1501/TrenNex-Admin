@@ -4,15 +4,16 @@
 
 - **Current major milestone:** C (Protected Admin Dashboard).
 - **Current development phase:** C3 (real administrator dashboard).
-- **Current sub-phase:** C3.2, locally implemented and under quality review.
-- **Next development phase:** C4, after C3.3–C3.4 and C3 acceptance.
+- **Current sub-phase:** C3.3, locally implemented and under local verification.
+- **Next sub-phase:** C3.4, staging deployment and integrated acceptance.
+- **Next development phase:** C4, after C3 acceptance.
 - **Next major milestone:** D, after Milestone C acceptance.
 
 A–K are major milestones. C1–C9 are development phases within Milestone C. C3.1–C3.4 are sub-phases within C3. The status above supersedes dated checkpoints below.
 
-C3.2 replaces the staging Overview placeholder with a scoped, Zod-validated `getAdminDashboard` client and responsive Obsidian & Copper UI. It is locally implemented and tested; the C3.1 callable/indexes still require separately approved staging deployment, followed by live verification. C3.3 charts/insights and C3.4 acceptance remain open. Do not mark C3 or Milestone C complete. C1 local preview, C2 conditional acceptance and A+B deferrals retain their documented status.
+C3.2 replaces the staging Overview placeholder with a scoped, Zod-validated `getAdminDashboard` client and responsive Obsidian & Copper UI. It is locally implemented and tested; the C3.1 callable/indexes still require separately approved staging deployment, followed by live verification. C3.3 charts/insights are locally implemented; C3.4 acceptance remains open. Do not mark C3 or Milestone C complete. C1 local preview, C2 conditional acceptance and A+B deferrals retain their documented status.
 
-C1 and C2.1–C2.3 are complete at their documented acceptance levels. C2.4.1 SDK integration, C2.4.2 staging Console provider configuration, C2.4.3 private local debug-token registration/server verification and C2.4.4 manual regression/monitoring review are complete. **Sub-phase C2.4 and development phase C2 are conditionally accepted for staging monitoring only.** The owner reports App Check VALID and Auth VALID on `getAdminSession`, five manual web/Android regressions passed, and project-wide service monitoring percentages. Enforcement remains disabled. Genuine hosted reCAPTCHA browser attestation, genuine Android Play Integrity, unverified-traffic investigation, assessment costs/billing budget, production configuration and enforcement readiness remain deferred. C3.2 is locally implemented, while C3.3–C3.4, C4–C9 and major milestones D–K remain planned. A+B deferrals remain deferred, not passed.
+C1 and C2.1–C2.3 are complete at their documented acceptance levels. C2.4.1 SDK integration, C2.4.2 staging Console provider configuration, C2.4.3 private local debug-token registration/server verification and C2.4.4 manual regression/monitoring review are complete. **Sub-phase C2.4 and development phase C2 are conditionally accepted for staging monitoring only.** The owner reports App Check VALID and Auth VALID on `getAdminSession`, five manual web/Android regressions passed, and project-wide service monitoring percentages. Enforcement remains disabled. Genuine hosted reCAPTCHA browser attestation, genuine Android Play Integrity, unverified-traffic investigation, assessment costs/billing budget, production configuration and enforcement readiness remain deferred. C3.3 is locally implemented, while C3.4, C4–C9 and major milestones D–K remain planned. A+B deferrals remain deferred, not passed.
 
 **C2.3 completed — staging core acceptance passed, documented limitations retained.** The backend callable and hardened rules were deployed to `trennex-staging-ebbeb` after PR #17 and successful gated CI. The owner verified non-admin denial, a catalog-only grant, protected routes, revocation, full-scope restoration and five Android customer regressions. The ignored `.env.local` selects staging; explicit local mode remains disconnected C1. Exact automatic revocation timing and a brief login-screen transition on restricted direct navigation remain open. The older C2.2 sections below are dated history.
 

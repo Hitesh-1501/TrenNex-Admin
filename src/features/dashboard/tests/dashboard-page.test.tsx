@@ -50,6 +50,24 @@ vi.mock('@/features/authorization', () => ({
 vi.mock('../services/dashboard.service', () => ({
   fetchAdminDashboard: vi.fn(),
 }));
+vi.mock('recharts', () => {
+  const Container = ({ children }: { children?: React.ReactNode }) => (
+    <div>{children}</div>
+  );
+  const Empty = () => null;
+  return {
+    ResponsiveContainer: Container,
+    BarChart: Container,
+    PieChart: Container,
+    Pie: Container,
+    Bar: Empty,
+    Cell: Empty,
+    CartesianGrid: Empty,
+    XAxis: Empty,
+    YAxis: Empty,
+    Tooltip: Empty,
+  };
+});
 
 function tree() {
   return (
@@ -103,6 +121,24 @@ describe('trusted dashboard presentation and lifecycle', () => {
     expect(screen.getByText('Unclassified')).toBeInTheDocument();
     expect(screen.getAllByText('₹123.45')).toHaveLength(2);
     expect(fetchAdminDashboard).toHaveBeenCalledTimes(1);
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Confirmed order activity (UTC)',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Inventory health' }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Catalog counts' }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Banner activation status' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Operational insights' }),
+    ).toBeInTheDocument();
+    expect(fetchAdminDashboard).toHaveBeenCalledTimes(1);
   });
 
   it('renders catalog-only empty data without unauthorized controls', async () => {
@@ -123,6 +159,15 @@ describe('trusted dashboard presentation and lifecycle', () => {
       screen.queryByLabelText('Low-stock threshold'),
     ).not.toBeInTheDocument();
     expect(screen.queryByText('Confirmed orders')).not.toBeInTheDocument();
+    expect(
+      await screen.findByText('No catalog records in these categories.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Inventory health' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Banner activation status' }),
+    ).not.toBeInTheDocument();
   });
 
   it.each(['inventory', 'orders'] as const)(
@@ -135,9 +180,9 @@ describe('trusted dashboard presentation and lifecycle', () => {
       });
       show();
       expect(
-        await screen.findByText(
-          scope === 'inventory' ? 'Stock position' : 'Confirmed orders',
-        ),
+        await screen.findByRole('heading', {
+          name: scope === 'inventory' ? 'Stock position' : 'Confirmed orders',
+        }),
       ).toBeInTheDocument();
       expect(screen.queryByText('Catalog overview')).not.toBeInTheDocument();
       expect(screen.queryByText('Banner status')).not.toBeInTheDocument();
@@ -329,7 +374,9 @@ describe('trusted dashboard presentation and lifecycle', () => {
     });
     view.rerender(tree());
     expect(cacheClient().getQueryData(oldKey)).toBeUndefined();
-    expect(await screen.findByText('Confirmed orders')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Confirmed orders' }),
+    ).toBeInTheDocument();
     expect(screen.queryByText('Catalog overview')).not.toBeInTheDocument();
   });
 

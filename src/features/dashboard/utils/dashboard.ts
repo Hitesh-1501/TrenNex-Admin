@@ -4,6 +4,7 @@ import type {
   DashboardSection,
 } from '../types/dashboard.types';
 import type { DashboardResponse } from '../schemas/dashboard.schema';
+import { orderActivitySeries } from './chart-data';
 
 export const dashboardScopes = [
   'catalog',
@@ -53,6 +54,11 @@ export function validateDashboardSections(
   if (
     response.sections.orders?.activity.length !== undefined &&
     response.sections.orders.activity.length !== options.days
+  )
+    return false;
+  if (
+    response.sections.orders &&
+    !orderActivitySeries(response.sections.orders, response.orderActivityRange)
   )
     return false;
   if (

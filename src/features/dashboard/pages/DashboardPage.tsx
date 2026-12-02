@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAdminDashboard } from '../hooks/useAdminDashboard';
@@ -8,6 +9,11 @@ import { DashboardSections } from '../components/DashboardSections';
 import { DashboardState } from '../components/DashboardState';
 
 export function DashboardPage() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const { options, setOptions } = useDashboardFilters();
   const dashboard = useAdminDashboard(options);
   const scopes = dashboard.session?.scopes ?? [];
@@ -92,6 +98,14 @@ export function DashboardPage() {
           ? `Last successful update: ${formatUtcTimestamp(visibleData.generatedAt)} UTC.`
           : 'No successful update yet.'}
       </p>
+      {visibleData &&
+        dashboard.dataUpdatedAt > 0 &&
+        now - dashboard.dataUpdatedAt > 60_000 && (
+          <p className="dashboard-notice dashboard-warning" role="status">
+            This snapshot is over one minute old. Use Refresh to request current
+            data.
+          </p>
+        )}
       {!dashboard.hasMetrics ? (
         <DashboardState kind="no-scopes" />
       ) : dashboard.isPending ? (

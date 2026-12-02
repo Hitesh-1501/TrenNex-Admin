@@ -1,8 +1,8 @@
 # TrenNex Admin — Milestone C development roadmap
 
-**Current hierarchy:** Major milestone **C** → development phase **C3** → sub-phase **C3.2**. The next development phase is **C4** after C3.3–C3.4 and C3 acceptance; the next major milestone is **D** after Milestone C acceptance. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3.
+**Current hierarchy:** Major milestone **C** → development phase **C3** → sub-phase **C3.3**. The next sub-phase is **C3.4**; the next development phase is **C4** after C3 acceptance; the next major milestone is **D** after Milestone C acceptance. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3.
 
-> C3.2 locally implemented on 2026-12-02: permission-aware dashboard frontend and trusted callable client are verified with isolated tests. C3.1 staging deployment, live verification, C3.3 visual analysis and C3.4 acceptance remain open. C3 and Milestone C are not complete; earlier A+B and C2 conditional limitations remain unchanged.
+> C3.3 locally implemented on 2026-12-02: scoped charts and deterministic insights use the C3.2 validated dashboard response. C3.1 staging deployment, live verification and C3.4 acceptance remain open. C3 and Milestone C are not complete; earlier A+B and C2 conditional limitations remain unchanged.
 
 > **Historical C2 checkpoint, 2026-12-02 (superseded status):** C1 and C2.1–C2.3 were completed; C2.4 and development phase C2 reached conditional staging monitoring-mode acceptance. Private local debug verification and manual regressions passed by owner report. Genuine hosted reCAPTCHA and Android Play Integrity attestation, unverified-traffic investigation, cost review and enforcement readiness remain deferred. C3 was ready to start at that checkpoint; current status is above.
 
@@ -18,7 +18,7 @@ This web roadmap refines Milestone C in the Android project's larger A–K roadm
 | C3                             | Overview with authorized real statistics                                                           | No fabricated metrics                                           |
 | C3.1                           | Trusted dashboard backend contract and API                                                         | Locally implemented; staging deployment pending                 |
 | C3.2                           | Permission-aware dashboard frontend                                                                | Locally implemented; live verification pending                  |
-| C3.3                           | Reviewed analysis and visualizations                                                               | Not started                                                     |
+| C3.3                           | Reviewed analysis and visualizations                                                               | Locally implemented; live verification pending                  |
 | C3.4                           | Integrated C3 acceptance                                                                           | Not started                                                     |
 | C4                             | Products, variants, categories and brands                                                          | Server-validated catalog operations                             |
 | C5                             | Media and inventory management                                                                     | Scoped writes and audit trail                                   |

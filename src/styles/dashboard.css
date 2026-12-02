@@ -114,6 +114,111 @@
 .dashboard-list table {
   min-width: 620px;
 }
+.dashboard-chart {
+  min-width: 0;
+  padding: 20px;
+}
+.dashboard-chart h3 {
+  margin: 0 0 8px;
+  font: 700 15px var(--font-heading);
+}
+.dashboard-chart-summary,
+.dashboard-chart-footnote,
+.dashboard-chart-state {
+  color: var(--muted-stone);
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+.dashboard-chart-plot {
+  width: 100%;
+  min-width: 0;
+  height: 240px;
+}
+.dashboard-chart-compact {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(210px, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.dashboard-chart-short {
+  height: 100px;
+}
+.dashboard-chart-legend {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 12px;
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+}
+.dashboard-chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dashboard-chart-legend strong {
+  margin-left: auto;
+  font-family: var(--font-mono);
+}
+.dashboard-chart-swatch {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 2px;
+}
+.dashboard-chart-data summary {
+  color: var(--deep-copper);
+  cursor: pointer;
+  font-size: 12px;
+}
+.dashboard-chart-data .table-scroll {
+  max-height: 260px;
+  margin-top: 10px;
+}
+.dashboard-chart-data table {
+  width: 100%;
+}
+.dashboard-chart-data th,
+.dashboard-chart-data td {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--warm-stone);
+}
+.dashboard-chart-loading {
+  min-height: 180px;
+  color: var(--muted-stone);
+}
+.dashboard-insights {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.dashboard-insight {
+  padding: 16px;
+  border-left: 3px solid var(--muted-stone);
+}
+.dashboard-insight-danger {
+  border-left-color: var(--danger);
+}
+.dashboard-insight-warning {
+  border-left-color: var(--warning);
+}
+.dashboard-insight strong {
+  font: 700 14px var(--font-heading);
+}
+.dashboard-insight p {
+  margin: 6px 0 0;
+  color: var(--muted-stone);
+  font-size: 12px;
+}
+@media (max-width: 650px) {
+  .dashboard-chart-compact {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 650px) {
   .dashboard-page .metric-grid {
     grid-template-columns: 1fr 1fr;

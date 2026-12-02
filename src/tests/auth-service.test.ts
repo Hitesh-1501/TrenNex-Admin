@@ -1,9 +1,13 @@
 import type { FirebaseApp } from 'firebase/app';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getStagingFirebaseApp } from '@/lib/firebase/app';
+import { initializeStagingAppCheck } from '@/lib/firebase/app-check';
 import { createStagingAuthClient } from '@/features/auth/services/auth.service';
 
 vi.mock('@/lib/firebase/app', () => ({ getStagingFirebaseApp: vi.fn() }));
+vi.mock('@/lib/firebase/app-check', () => ({
+  initializeStagingAppCheck: vi.fn(async () => null),
+}));
 vi.mock('firebase/auth', () => ({
   browserSessionPersistence: { type: 'SESSION' },
   initializeAuth: vi.fn(() => ({ name: 'staging-auth' })),
@@ -28,6 +32,7 @@ describe('Firebase Auth service initialization', () => {
     ).rejects.toThrow('Authentication is unavailable in local preview.');
     const sdk = await import('firebase/auth');
     expect(sdk.initializeAuth).not.toHaveBeenCalled();
+    expect(initializeStagingAppCheck).toHaveBeenCalled();
   });
 
   it('uses session persistence and delegates only approved Auth operations', async () => {

@@ -2,6 +2,10 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { UnauthorizedState } from '@/components/feedback/states';
 import { resolveEnvironment } from '@/config/environment';
+import {
+  AppCheckSetupError,
+  resolveAppCheckConfig,
+} from '@/lib/firebase/app-check';
 import OverviewPage from '@/features/overview/OverviewPage';
 import {
   FeaturePreview,
@@ -27,15 +31,22 @@ const descriptions: Record<string, string> = {
 
 export default function App() {
   let mode: 'local-preview' | 'staging-foundation';
+  let setupMessage =
+    'The staging Web configuration is invalid. Contact the administrator.';
   try {
     mode = resolveEnvironment(import.meta.env).mode;
-  } catch {
+    resolveAppCheckConfig(import.meta.env, {
+      isDev: import.meta.env.DEV,
+      origin: window.location.origin,
+    });
+  } catch (error) {
+    if (error instanceof AppCheckSetupError)
+      setupMessage =
+        'Staging App Check setup is invalid. Review its configuration.';
     return (
       <div className="auth-config-error" role="alert">
         <h1>Configuration unavailable.</h1>
-        <p>
-          The staging Web configuration is invalid. Contact the administrator.
-        </p>
+        <p>{setupMessage}</p>
       </div>
     );
   }

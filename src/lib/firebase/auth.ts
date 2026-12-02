@@ -1,4 +1,5 @@
 import type { Auth } from 'firebase/auth';
+import { initializeStagingAppCheck } from './app-check';
 import { getStagingFirebaseApp } from './app';
 
 export type FirebaseAuthModule = typeof import('firebase/auth');
@@ -9,6 +10,7 @@ let pendingAuth: Promise<StagingAuth> | null = null;
 export async function getStagingFirebaseAuth(
   raw: Record<string, unknown>,
 ): Promise<StagingAuth> {
+  await initializeStagingAppCheck(raw);
   const app = await getStagingFirebaseApp(raw);
   if (!app) throw new Error('Authentication is unavailable in local preview.');
   if (!pendingAuth) {

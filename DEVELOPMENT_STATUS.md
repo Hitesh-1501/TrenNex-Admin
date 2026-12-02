@@ -1,5 +1,23 @@
 # TrenNex Admin development status
 
+## C2.4 conditional staging monitoring acceptance, 2026-12-02
+
+**C1 and C2.1–C2.3 are complete at their documented acceptance levels. C2.4.1–C2.4.4 and Milestone C2 are complete with conditional staging monitoring-mode acceptance; C3 is ready to start.** This is limited to the implemented SDK foundation, owner-controlled staging Console setup, private local debug-token verification, manual regressions and monitoring review. It does not establish genuine hosted browser reCAPTCHA attestation, genuine Android Play Integrity attestation, App Check enforcement readiness or production readiness. The C2.4.1 local implementation record below is a dated checkpoint, not a current pending status.
+
+**Existing implementation:** staging project and exact Web app ID validation, Enterprise provider selection, explicit enablement, strict flags, automatic refresh, app-keyed initialization deduplication, development-only loopback debug activation, deployable-build exclusion of the application debug path and sanitized availability diagnostics remain as recorded below. App Check initializes after the validated Firebase app and before Auth/Functions; Firebase SDK-managed callable token attachment is used. Authentication and trusted C2.3 RBAC remain independently mandatory. No source or environment configuration changed in this finalization.
+
+**Owner-reported Console configuration:** project `trennex-staging-ebbeb`; Web application **TrenNex Admin Staging**; reCAPTCHA Enterprise provider (displayed as Fraud Defense); score-based Web key; allowed domain `trennex-staging-ebbeb.web.app`; domain verification enabled; CAPTCHA challenges disabled; test key disabled; WAF integration disabled; token TTL one hour; app risk threshold Medium (0.5); private local debug token registered. The selected Hosting domain is intended for future staging deployment. Hosting has **not** been reported deployed or verified. App Check enforcement is disabled for Firestore, Storage, Authentication and `getAdminSession`, `createOrder`, `askShoppingAssistant`. No private token or key material is recorded here.
+
+**Previously run automated checks:** the C2.4.1 run passed **79/79 web tests across 11 files**, TypeScript, ESLint, Prettier, Vite production build, Git diff validation and application debug-path bundle isolation. These checks were **not rerun** in this documentation batch.
+
+**Owner-supplied Console/Logs Explorer evidence:** the owner reports a Google Cloud Logs Explorer entry on **December 2, 2026 at 12:28:21 IST** for `getAdminSession`: App Check verification **VALID**, Authentication verification **VALID**, message “Callable request verification passed.” This supports server-side verification for the private local debug-backed call, not a hosted reCAPTCHA attestation; this documentation batch did not independently inspect the live log.
+
+**Owner-reported manual tests:** administrator login/dashboard, refresh/session restoration, scope-based permissions, logout/protected routes, and Android staging Home/product loading passed. These tests were not independently repeated here.
+
+**Project-wide monitoring snapshot, December 2, 2026:** Firestore **93% verified / 7% unverified**; Storage **33% / 67%**; Authentication **21% / 79%**. These percentages are not exclusively Web Admin traffic. Their unverified causes are unknown; a valid `getAdminSession` callable log does not classify other callable or service traffic. Enforcement stays off.
+
+**Deferred:** genuine hosted reCAPTCHA Enterprise browser attestation; genuine Android Play Integrity attestation from B6; investigation of unverified traffic before any enforcement proposal; reCAPTCHA assessment usage and staging billing budget review; per-service enforcement readiness; production App Check configuration; prior C2.3 revocation/route-transition limits, account-creation security review and all named A+B acceptance deferrals. None is marked passed. This batch changes documentation only, with no source, Firebase Console, security-rule, credential, grant, deployment, commit or push change.
+
 ## C2.4.1 local Web App Check foundation, 2026-12-02
 
 Implemented the web-only, monitoring-first Firebase App Check foundation using the modular SDK and reCAPTCHA Enterprise. Pure configuration validation requires explicit enablement, the exact staging project and registered Web app ID, Enterprise provider and a genuine public site key. The ignored `.env.local` still selects staging and contains **none** of the App Check flags, so App Check remains disabled by default. Local preview returns without Firebase contact. Auth and Functions await App Check initialization after the validated Firebase app and before their own SDK access. A global app-keyed registry handles concurrent/repeated initialization and development reload; auto-refresh is enabled. The Firebase SDK owns callable token attachment.
@@ -12,7 +30,7 @@ The development-only diagnostic distinguishes disabled, initializing, initialize
 
 **Browser limitation:** Vite reported the local preview at `http://127.0.0.1:5173/`, but the in-app browser timed out, Chrome browser automation was unavailable, and a shell HTTP request was blocked by local socket permissions. No browser visual verification or screenshot is claimed for this batch.
 
-## C2.3 final acceptance, 2026-12-01
+## Historical C2.3 final acceptance, 2026-12-01
 
 **Completed — staging core acceptance passed, documented limitations retained.** This is owner-reported live acceptance plus separately verified repository and workflow evidence, not a comprehensive security certification or production-readiness claim. C2.4 Web App Check is next; enforcement remains disabled and unapproved. The earlier C2.3 local checkpoint below is historical. All A+B verification deferrals remain deferred, not passed.
 

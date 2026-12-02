@@ -1,14 +1,14 @@
 # TrenNex Admin architecture
 
-> C2.3 update (2026-12-01): The implementation described near the end of this document supersedes historical C2.2 statements that the administrator endpoint is unimplemented. Live staging acceptance remains pending.
+> C2.4.1 local implementation (2026-12-02): App Check infrastructure and monitoring diagnostics are added below. C2.3 owner-reported staging core acceptance remains intact. Live App Check attestation and enforcement are pending.
 
 ## Overview and status
 
-TrenNex Admin is a standalone React, TypeScript and Vite application at `D:\web projects\TrenNex-Admin`. It is independent of the existing Android and Firebase backend repository at `D:\AndroidStudioProjects\TrenNex`. C1 remains available only in explicit local-preview mode. C2.1 added validated staging Web configuration; C2.2 adds a staging-only Firebase Authentication flow that cannot authorize administrator access. The owner reports successful live staging tests and functionally accepts C2.2; the ignored `.env.local` currently selects staging. This document distinguishes implemented code from C2.3–C9 plans.
+TrenNex Admin is a standalone React, TypeScript and Vite application at `D:\web projects\TrenNex-Admin`. It is independent of the existing Android and Firebase backend repository at `D:\AndroidStudioProjects\TrenNex`. C1 remains available in explicit local-preview mode. C2.1 added validated staging Web configuration; C2.2 added staging Firebase Authentication; C2.3 added independent trusted authorization and reached owner-reported staging core acceptance. The ignored `.env.local` currently selects staging. C2.4 Web App Check is next; C3–C9 remain planned.
 
 The design goal is feature-based modularity with pragmatic Clean Architecture boundaries: presentation depends on feature contracts, feature behavior depends on explicit infrastructure interfaces, and pure domain rules stay independent of React and Firebase. Do not create a layer just to fill out a template.
 
-## Actual populated C2.2 authentication structure
+## Historical populated C2.2 authentication structure
 
 The C1/C2.1 tree below remains in place. After architecture refinement, the affected files are:
 
@@ -161,7 +161,7 @@ C1 review found no direct feature-to-feature import or import cycle. The brand u
 
 C1 had no Firebase SDK or live calls. C2.1 installed Firebase Web SDK 13.4.0 and introduced `resolveEnvironment` plus a lazy, named singleton initializer under `src/lib/firebase/app.ts`. Local preview returns before SDK import. Explicit staging mode validates the project ID, Web API key shape, auth domain, Web app ID and matching messaging sender ID before loading the SDK. Missing, inconsistent or production staging configuration fails closed. Public `VITE_` values are browser-visible identifiers, never authorization or a place for secrets. Keep Firebase Admin SDK, Cloud Functions, rules, server-managed roles and deployment workflows in the existing Android/backend repository.
 
-### C2.2 identity and route boundary
+### Historical C2.2 identity and route boundary
 
 `App.tsx` resolves the runtime environment. Local mode renders the unchanged disconnected C1 route tree. Invalid staging configuration renders a safe configuration error without creating an Auth client. Explicit staging mode lazily loads `AuthenticationGate`, which mounts `AppProviders` and the Auth-only routes: `/login`, `/forgot-password`, `/authorization-pending`, plus a catch-all redirect. There is no staging route to the dashboard, management placeholders or component showcase. This route boundary is a UI safety gate; it is not backend authorization.
 
@@ -175,7 +175,7 @@ Normalize infrastructure failures into feature-level, user-safe errors. Show rec
 
 App Check enforcement, the Android provider setup, backend rules and IAM remain unchanged. A+B verification deferrals were approved only for progression and remain open. Genuine Play Integrity, per-service classifications, enforcement readiness and the Shopping Assistant token status are not established by C1.
 
-### Read-only backend review for C2.1
+### Historical read-only backend review for C2.1
 
 The staging/backend repository exports `askShoppingAssistant` and `createOrder` as v2 callable functions in `asia-south1`. It does **not** export a trusted admin session authorization endpoint. Its `requireAdminScope` helper verifies a nonrevoked ID token, matching authenticated UID, server-issued `trennexRole=admin` claim, a matching `adminRoleGrants/{uid}` document with `operationState='SUCCEEDED'`, a positive safe-integer grant `version`, and the exact requested scope. Supported scopes are `catalog`, `inventory`, `orders`, `reviews`, `promotions`, `media` and `audit`. Grant/revoke is staging-only CLI work in the backend; revocation removes the claim and revokes refresh tokens. The helper and its tests are a foundation for later backend work, not evidence that an admin endpoint already exists.
 
@@ -205,10 +205,18 @@ Use Vitest and React Testing Library for meaningful component and route behavior
 6. Add meaningful tests and run the verification commands. Record exact evidence and limits in `DEVELOPMENT_STATUS.md`.
 7. Do not deploy, modify production, or treat deferred A+B checks as passed without their own verification and owner authorization.
 
+## C2.4.1 Web App Check foundation
+
+`src/lib/firebase/app-check/` owns pure configuration validation, types, development-only debug activation and the SDK runtime. `src/lib/firebase/{auth,functions}.ts` await its initializer before importing or using their respective service SDKs. The initializer obtains the single validated Firebase app, then starts `ReCaptchaEnterpriseProvider` with automatic token refresh. A global app-keyed registry deduplicates concurrent calls and survives development module reload; a changed configuration for an initialized app is rejected. The local preview returns before app or SDK acquisition.
+
+Configuration validation requires explicit enablement, the exact `trennex-staging-ebbeb` project and registered Web app ID, Enterprise provider, a public site key, and strict boolean flags. Setup errors surface in app composition. A transient SDK failure is sanitized, reports unavailable and allows monitoring-mode Auth/RBAC to proceed; a later call may retry. Firebase SDK token attachment is used for callable requests. No presentation component initializes Firebase. `src/app/providers/AppCheckDiagnostic.tsx` observes status and offers an explicit development-only token availability probe; it never renders token text. The debug activation module is dynamically imported only in Vite development when all loopback and opt-in checks pass, before SDK initialization. Deployable builds exclude this application path. The SDK's own debug support is outside the application's bundle-isolation claim.
+
+`initialized` means the client SDK started, not that a token was acquired or verified. `token-available` means the explicit local probe received a nonempty token, not that a backend accepted it. Disabled or unavailable states are not verified states. App Check is independent of Firebase Authentication and the server-side C2.3 grant check; no valid attestation grants an administrator scope. Enforcement remains off for Firestore, Storage, Authentication and all three existing callables. This web-only milestone changes no backend or Android code. See README for local debug procedure, Console preparation and rollback. Live attestation and monitoring metrics remain C2.4.2/C2.4.3 work.
+
 ## C2.3 implemented authorization flow
 
 The populated C2.3 web tree adds `features/authorization/{pages,components,context,hooks,services,schemas,types,utils,index.ts}`, `lib/firebase/functions.ts`, `routes/{AuthorizationGate,PermissionGate}.tsx`, `config/navigation.ts`, `types/permission.ts`, `features/overview/StagingOverviewPage.tsx` and authorization tests. `ProtectedPlaceholderPage` is an extra authorization-feature page so unbuilt business routes reveal no data. The shared permission type keeps navigation config independent of feature internals. `AppProviders` composes independent Auth and authorization providers. The old Auth pending page was removed. The import-graph test checks cycles, private cross-feature imports and single SDK initializer locations.
 
 Auth identity → authorization service → lazy validated staging Functions app (`asia-south1`) → `getAdminSession` → strict Zod response → in-memory provider → staging route gate → permission gate and filtered navigation. The backend derives UID and exact scopes from verified token, server claim and B5 grant. UI state is not a backend permission. The server returns schema version 1, UID, role `admin`, scopes, positive grant version and verification time; it accepts no caller data. A changed version/scope remounts the workspace. C1 local route tree never initializes Firebase.
 
-The provider checks immediately, on meaningful token change, when a hidden tab becomes visible after 15 seconds, and every 45 seconds while active. Protected routes unmount while checking. Stale responses are ignored, concurrent checks deduplicate, and denial, expiry or outage fails closed. Frontend revocation can lag up to its polling window; every future backend mutation must check the current grant in its own operation. Direct privileged client writes are now locally denied by Firestore/Storage rules, leaving customer-owned operations intact. No business management feature or live data is implemented in C2.3.
+The provider checks immediately, on meaningful token change, when a hidden tab becomes visible after 15 seconds, and every 45 seconds while active. Protected routes unmount while checking. Stale responses are ignored, concurrent checks deduplicate, and denial, expiry or outage fails closed. Frontend revocation can lag up to its polling window; the owner did not measure the exact live detection time. Every future backend mutation must check the current grant in its own operation. Deployed staging Firestore/Storage rules deny direct privileged client writes while leaving customer-owned operations intact. No business management feature or live data is implemented in C2.3. The owner observed a brief login-screen transition when directly navigating to a restricted route; protected content was not exposed, and the transition needs investigation.

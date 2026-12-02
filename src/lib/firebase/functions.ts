@@ -1,4 +1,5 @@
 import type { Functions } from 'firebase/functions';
+import { initializeStagingAppCheck } from './app-check';
 import { getStagingFirebaseApp } from './app';
 
 export type FunctionsModule = typeof import('firebase/functions');
@@ -9,6 +10,7 @@ let pendingFunctions: Promise<StagingFunctions> | null = null;
 export async function getStagingFirebaseFunctions(
   raw: Record<string, unknown>,
 ): Promise<StagingFunctions> {
+  await initializeStagingAppCheck(raw);
   const app = await getStagingFirebaseApp(raw);
   if (!app) throw new Error('Functions are unavailable in local preview.');
   if (!pendingFunctions) {

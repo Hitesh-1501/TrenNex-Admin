@@ -1,19 +1,21 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-02
+## Current project position — 2026-12-03
 
 - **Current major milestone:** C (Protected Admin Dashboard).
 - **Current development phase:** C3 (real administrator dashboard).
-- **Current sub-phase:** C3.4, pre-merge preparation.
-- **Current execution step:** C3.4.1, documentation and Web Admin CI readiness.
-- **Next development phase:** C4, after C3 acceptance.
+- **Current sub-phase:** C3.4, final documentation and acceptance.
+- **Current execution step:** C3.4.4.
+- **Next development phase:** C4, Catalog Management.
 - **Next major milestone:** D, after Milestone C acceptance.
 
 A–K are major milestones. C1–C9 are development phases within Milestone C. C3.1–C3.4 are sub-phases within C3. The status above supersedes dated checkpoints below.
 
-C3.4.1 repository review conditionally passed. Documentation synchronization and validation-only Web Admin CI are prepared for PR review; backend staging deployment and combined acceptance remain later C3.4 work.
+C3 is **conditionally accepted for the current staging scope** on the owner-reported nine live checks and the automated/deployment evidence recorded in `DEVELOPMENT_STATUS.md`. Backend PR #18 merged as `7437332`; the approved staging deployment completed with the callable and three indexes. Web Admin PR #2 passed hosted validation; its merge status has not been independently confirmed. Milestone C remains open; C4 is next. Query latency and billing, larger-scale behavior, hosted Web App Check, settlement data, prior A+B deferrals and C2 limits remain open.
 
-C3.2 replaces the staging Overview placeholder with a scoped, Zod-validated `getAdminDashboard` client and responsive Obsidian & Copper UI. It is locally implemented and tested; the C3.1 callable/indexes still require separately approved staging deployment, followed by live verification. C3.3 charts/insights are locally implemented; C3.4 acceptance remains open. Do not mark C3 or Milestone C complete. C1 local preview, C2 conditional acceptance and A+B deferrals retain their documented status.
+## Historical C3.4.1 planning checkpoint — superseded
+
+C3.2 replaced the staging Overview placeholder with a scoped, Zod-validated `getAdminDashboard` client and responsive Obsidian & Copper UI. At this checkpoint, the C3.1 callable/indexes still required separately approved staging deployment and live verification. C3.3 charts/insights were locally implemented; C3.4 acceptance was open. C1 local preview, C2 conditional acceptance and A+B deferrals retained their documented status.
 
 C1 and C2.1–C2.3 are complete at their documented acceptance levels. C2.4.1 SDK integration, C2.4.2 staging Console provider configuration, C2.4.3 private local debug-token registration/server verification and C2.4.4 manual regression/monitoring review are complete. **Sub-phase C2.4 and development phase C2 are conditionally accepted for staging monitoring only.** The owner reports App Check VALID and Auth VALID on `getAdminSession`, five manual web/Android regressions passed, and project-wide service monitoring percentages. Enforcement remains disabled. Genuine hosted reCAPTCHA browser attestation, genuine Android Play Integrity, unverified-traffic investigation, assessment costs/billing budget, production configuration and enforcement readiness remain deferred. C3.3 is locally implemented, while C3.4, C4–C9 and major milestones D–K remain planned. A+B deferrals remain deferred, not passed.
 

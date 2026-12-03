@@ -1,8 +1,8 @@
 # TrenNex Admin — Milestone C development roadmap
 
-**Current hierarchy:** Major milestone **C** → development phase **C3** → sub-phase **C3.4** → execution step **C3.4.1**. The next development phase is **C4** after C3 acceptance; the next major milestone is **D** after Milestone C acceptance. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3.
+**Current hierarchy (2026-12-03):** Major milestone **C** → development phase **C3**, conditionally accepted for current staging scope → sub-phase **C3.4** → final execution step **C3.4.4**. **C4 — Catalog Management** is the next development phase; **D** is the next major milestone. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3. Milestone C remains open.
 
-> C3.1 backend, refined C3.2 frontend and C3.3 charts/insights are locally implemented. C3.4.1 review conditionally passed; validation-only Web Admin CI is prepared for PR review. C3.1 staging deployment, live verification and C3.4 acceptance remain open. C3 and Milestone C are not complete; earlier A+B and C2 conditional limitations remain unchanged.
+> C3.1–C3.3 are implemented; C3.4 source review, CI, approved staging deployment and owner-confirmed live verification support **conditional C3 acceptance**. Backend PR #18 merged as `7437332`, and the callable and three indexes are deployed to staging. Web Admin PR #2 hosted validation passed by owner report; merge status is unconfirmed. Query cost/latency, scale, settlement, hosted App Check and prior A+B/C2 limits remain open. See `DEVELOPMENT_STATUS.md` for evidence and the dated acceptance snapshot.
 
 > **Historical C2 checkpoint, 2026-12-02 (superseded status):** C1 and C2.1–C2.3 were completed; C2.4 and development phase C2 reached conditional staging monitoring-mode acceptance. Private local debug verification and manual regressions passed by owner report. Genuine hosted reCAPTCHA and Android Play Integrity attestation, unverified-traffic investigation, cost review and enforcement readiness remain deferred. C3 was ready to start at that checkpoint; current status is above.
 
@@ -16,10 +16,10 @@ This web roadmap refines Milestone C in the Android project's larger A–K roadm
 | C2.3                           | Trusted administrator session authorization and route integration                                  | Completed; staging core acceptance passed, limitations retained |
 | C2.4                           | Web App Check provider, staging attestation and monitored rollout                                  | Conditional monitoring acceptance; hosted attestation deferred  |
 | C3                             | Overview with authorized real statistics                                                           | No fabricated metrics                                           |
-| C3.1                           | Trusted dashboard backend contract and API                                                         | Locally implemented; staging deployment pending                 |
-| C3.2                           | Permission-aware dashboard frontend                                                                | Locally implemented; live verification pending                  |
-| C3.3                           | Reviewed analysis and visualizations                                                               | Locally implemented; live verification pending                  |
-| C3.4                           | Integrated C3 acceptance                                                                           | C3.4.1 pre-merge preparation; deployment pending                |
+| C3.1                           | Trusted dashboard backend contract and API                                                         | Implemented; staging callable and three indexes deployed        |
+| C3.2                           | Permission-aware dashboard frontend                                                                | Implemented; owner-confirmed staging checks                     |
+| C3.3                           | Reviewed analysis and visualizations                                                               | Implemented; owner-confirmed staging checks                     |
+| C3.4                           | Integrated C3 acceptance                                                                           | Conditionally accepted for current staging scope                |
 | C4                             | Products, variants, categories and brands                                                          | Server-validated catalog operations                             |
 | C5                             | Media and inventory management                                                                     | Scoped writes and audit trail                                   |
 | C6                             | Banners and promotions                                                                             | Scoped publishing                                               |

@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { AppProviders } from '@/app/providers/AppProviders';
+import { DashboardQueryProvider } from '@/app/providers/DashboardQueryProvider';
+import { DashboardFiltersProvider } from '@/features/dashboard';
 import { ForgotPasswordPage, LoginPage, useAuth } from '@/features/auth';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { AuthorizationGate } from './AuthorizationGate';
@@ -29,7 +31,14 @@ export function StagingAuthRoutes() {
         </button>
       </AuthLayout>
     );
-  if (session.status === 'authorization-pending') return <AuthorizationGate />;
+  if (session.status === 'authorization-pending')
+    return (
+      <DashboardFiltersProvider>
+        <DashboardQueryProvider>
+          <AuthorizationGate />
+        </DashboardQueryProvider>
+      </DashboardFiltersProvider>
+    );
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />

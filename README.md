@@ -1,6 +1,16 @@
 # TrenNex Admin Studio
 
-In **local** mode, TrenNex Admin remains the disconnected C1 design preview. The ignored `.env.local` selects **staging**. C1 and C2.1–C2.3 are complete at their documented acceptance levels. **C2.4 and Milestone C2 are complete with conditional staging monitoring-mode acceptance.** The owner confirmed private local Web App Check debug verification, a valid App Check and Auth result for `getAdminSession`, and manual web/Android regressions. Genuine hosted browser attestation, genuine Android Play Integrity attestation, unverified-traffic investigation, billing review and enforcement readiness remain deferred. C3 is ready to start; this is not a production-readiness or comprehensive security claim.
+**Project position:** Major milestone **C**; development phase **C3**; current sub-phase **C3.4**, execution step **C3.4.1**. The next development phase is **C4** after C3 acceptance; the next major milestone is **D** after Milestone C acceptance. A–K name major milestones, C1–C9 name development phases within C, and C3.1–C3.4 name sub-phases within C3.
+
+**Pre-merge preparation:** C3.1 backend, refined C3.2 frontend and C3.3 charts are locally implemented. The C3.4.1 repository review conditionally passed. The C3.1 callable and three indexes remain undeployed; live staging and combined browser verification are pending. C3 and Milestone C remain open.
+
+**C3.3 local implementation (2026-12-02):** Recharts visualizes authorized, validated order activity, exclusive inventory buckets, independent catalog counts and banner activation status. Deterministic insights use those same scoped sections. The chart chunk loads lazily and never fetches independently. Seven- and thirty-day activity is UTC-windowed; order totals and placed COD value remain all-time. Inventory categories reconcile to tracked variants. Text summaries and a daily order table provide alternatives to SVG. The last successful update and an age notice explain snapshot freshness. C3.1 remains undeployed; live verification belongs to C3.4.
+
+**Historical C3.2 local implementation (2026-12-02):** Staging Overview now requests the read-only `getAdminDashboard` callable after trusted C2.3 authorization and validates its versioned response. The C3.1 callable and indexes are **not deployed to staging**; until an approved deployment, the staging dashboard reports service unavailable rather than showing sample metrics. The disconnected C1 local preview remains separate. C3 and Milestone C remain open.
+
+The dashboard uses TanStack Query in memory only. Its key includes staging project, UID, grant version, canonical scopes and filters. It has a 60-second stale time, five-minute garbage collection, no focus or mount refetch or polling, at most one transient automatic retry, and manual refresh. Selected filters persist across routine authorization rechecks. Account changes, logout, denial and grant changes remove privileged cache. Confirmed placed COD order value is shown in INR, never as collected revenue; collected payment remains unavailable without a settlement ledger. See [ARCHITECTURE.md](ARCHITECTURE.md) and the backend `ADMIN_DASHBOARD_C31.md` contract.
+
+In **local** mode, TrenNex Admin remains the disconnected C1 design preview. The ignored `.env.local` selects **staging**. C1 and C2.1–C2.3 are complete at their documented acceptance levels. **C2.4 and development phase C2 are complete with conditional staging monitoring-mode acceptance.** The owner confirmed private local Web App Check debug verification, a valid App Check and Auth result for `getAdminSession`, and manual web/Android regressions. Genuine hosted browser attestation, genuine Android Play Integrity attestation, unverified-traffic investigation, billing review and enforcement readiness remain deferred. C3.3 is locally implemented; this is not a production-readiness or comprehensive security claim.
 
 ## Requirements and local development
 
@@ -22,16 +32,19 @@ npm run lint
 npm run format
 npm test
 npm run build
+npm audit --audit-level=low
 git diff --check
 ```
 
-The C1 preview tests expect local mode. When the ignored `.env.local` selects staging, set a process-only `VITE_PREVIEW_MODE=local` override for `npm test`; the saved file does not need to change. The plain test command inherits staging mode and fails those preview assertions.
+Plain `npm test` uses isolated local-preview defaults and explicit staging fixtures. Vitest does not load `.env.local`, so the developer's private preview and App Check selections do not change test behavior. Production builds continue to use the validated runtime environment.
+
+Pull requests targeting `master` run [Web Admin PR validation](.github/workflows/pr-validation.yml) on Ubuntu with Node 22, `npm ci`, all checks above except the local Git diff check, and a disconnected local-preview build. The workflow sets no Firebase identity, private environment file or deployment credential. `npm run format` is a read-only Prettier check; `npm run format:write` is a separate developer command. The workflow has no deploy step. It has not passed on GitHub until a pull request runs it; hosted deployment remains C9 work.
 
 ## C2.3 trusted authorization
 
 The web app calls `getAdminSession` in `asia-south1` after Auth identity restoration. The callable accepts `{}` only and returns schema version 1, UID, role `admin`, exact scopes, positive grant version, and verification time. The browser validates the response with Zod and retains it in memory. Routes and sidebar entries use the verified scopes; direct URLs are checked separately. Verification repeats on meaningful token changes, after a hidden tab returns (15-second throttle), and every 45 seconds while active. A check temporarily unmounts protected content. Denial, expiry, malformed response and service outage fail closed; retry and sign-out are available. Revocation detection can take up to the 45-second polling interval while the tab is active; every future privileged backend mutation must check the current grant independently.
 
-Staging overview and management routes are empty, scoped placeholders, with no business data or actions. Local C1 preview routes remain disconnected. The deployed backend rules deny direct client mutation of admin-managed catalog, inventory, promotions, reviews, banners, orders and catalog media while preserving public catalog reads and customer-owned operations. The owner verified a catalog-only grant, restricted navigation, revocation and later restoration of all seven scopes. See the backend repository's `ADMIN_AUTHORIZATION_C23.md` for the callable contract, provisioning model and acceptance record.
+Staging Overview has the locally implemented C3.2 dashboard integration and C3.3 charts; its C3.1 endpoint is not deployed. Management routes remain scoped placeholders with no business actions. Local C1 preview routes remain disconnected. The deployed backend rules deny direct client mutation of admin-managed catalog, inventory, promotions, reviews, banners, orders and catalog media while preserving public catalog reads and customer-owned operations. The owner verified a catalog-only grant, restricted navigation, revocation and later restoration of all seven scopes. See the backend repository's `ADMIN_AUTHORIZATION_C23.md` for authorization and `ADMIN_DASHBOARD_C31.md` for dashboard metrics.
 
 ## Architecture
 
@@ -49,18 +62,18 @@ Forms use React Hook Form and Zod. Sign-in errors use generic language so they d
 
 ## Preview routes
 
-| Route                                 | Purpose                                                        | Planned milestone |
-| ------------------------------------- | -------------------------------------------------------------- | ----------------- |
-| `/`                                   | Commerce Overview with unavailable metrics                     | C1; real data C3  |
-| `/products`, `/categories`, `/brands` | Catalog placeholders                                           | C4                |
-| `/inventory`, `/media`                | Inventory and media placeholders                               | C5                |
-| `/promotions`                         | Promotions placeholder                                         | C6                |
-| `/orders`                             | Orders placeholder                                             | C7                |
-| `/audit`                              | Audit placeholder                                              | C8                |
-| `/components`                         | Interactive component library; linked in sidebar Previews      | C1                |
-| `/login`                              | Nonfunctional visual login preview; linked in sidebar Previews | C2                |
-| `/unauthorized`                       | Authorization state preview                                    | C2                |
-| Any other path                        | Not-found page                                                 | C1                |
+| Route                                 | Purpose                                                        | Planned development phase |
+| ------------------------------------- | -------------------------------------------------------------- | ------------------------- |
+| `/`                                   | Commerce Overview with unavailable metrics                     | C1; real data C3          |
+| `/products`, `/categories`, `/brands` | Catalog placeholders                                           | C4                        |
+| `/inventory`, `/media`                | Inventory and media placeholders                               | C5                        |
+| `/promotions`                         | Promotions placeholder                                         | C6                        |
+| `/orders`                             | Orders placeholder                                             | C7                        |
+| `/audit`                              | Audit placeholder                                              | C8                        |
+| `/components`                         | Interactive component library; linked in sidebar Previews      | C1                        |
+| `/login`                              | Nonfunctional visual login preview; linked in sidebar Previews | C2                        |
+| `/unauthorized`                       | Authorization state preview                                    | C2                        |
+| Any other path                        | Not-found page                                                 | C1                        |
 
 ## Environment and security
 
@@ -99,6 +112,6 @@ The separate Web app is now registered in staging App Check. Its private Web deb
 
 ## Current limits
 
-All sample table rows are illustrative. No live sales, order, customer or inventory figures appear. C2.3 core staging access is owner-accepted, but exact automatic revocation detection time was not measured and a brief login-screen transition during restricted direct navigation needs investigation. No live business management operations exist. API-key restrictions and the project-wide account-creation security policy still need review. C2.4 is conditionally accepted for staging monitoring only; hosted attestation, genuine Play Integrity, unverified traffic and enforcement readiness remain open. The A+B deferrals remain open, and production readiness has not been established. This documentation update makes no source, Firebase, Android application, credential, permission, commit or push change.
+All local-preview sample table rows are illustrative. The staging dashboard displays only validated callable data and cannot show live metrics until separately approved backend deployment. C2.3 core staging access is owner-accepted, but exact automatic revocation detection time was not measured and a brief login-screen transition during restricted direct navigation needs investigation. No live business management operations exist. API-key restrictions and the project-wide account-creation security policy still need review. C2.4 is conditionally accepted for staging monitoring only; hosted attestation, genuine Play Integrity, unverified traffic and enforcement readiness remain open. The A+B deferrals remain open, and production readiness has not been established.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [PLAN.md](PLAN.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), and [TRENNEX_FEATURE_ROADMAP.md](TRENNEX_FEATURE_ROADMAP.md).

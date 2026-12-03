@@ -33,6 +33,8 @@ beforeEach(() => {
 
 const staging = () => {
   vi.stubEnv('VITE_PREVIEW_MODE', 'staging');
+  vi.stubEnv('VITE_FIREBASE_APP_CHECK_ENABLED', 'false');
+  vi.stubEnv('VITE_FIREBASE_APP_CHECK_DEBUG', 'false');
   vi.stubEnv('VITE_FIREBASE_PROJECT_ID', 'trennex-staging-ebbeb');
   vi.stubEnv('VITE_FIREBASE_API_KEY', 'AI' + 'za' + 'x'.repeat(25));
   vi.stubEnv(

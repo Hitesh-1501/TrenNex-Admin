@@ -7,7 +7,7 @@ import {
   ProtectedPlaceholderPage,
   useAuthorization,
 } from '@/features/authorization';
-import StagingOverviewPage from '@/features/overview/StagingOverviewPage';
+import { DashboardPage } from '@/features/dashboard';
 import { permittedNavigation, previewRoutes } from '@/config/navigation';
 import AdminLayout from '@/layouts/AdminLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
@@ -45,7 +45,7 @@ export function AuthorizationGate() {
           />
         }
       >
-        <Route index element={<StagingOverviewPage />} />
+        <Route index element={<DashboardPage />} />
         {previewRoutes
           .filter((item) => item.permission)
           .map((item) => (

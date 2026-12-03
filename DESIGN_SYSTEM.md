@@ -26,7 +26,7 @@ Neutral is Muted Stone. Status labels include text and icons so color is not the
 
 - **Manrope:** brand, headings, emphasis.
 - **DM Sans:** body, controls, table labels.
-- **IBM Plex Mono:** technical IDs, milestone markers, numeric values.
+- **IBM Plex Mono:** technical IDs, development phase markers, numeric values.
 
 Fonts are installed from the open-source Fontsource packages and served from the web bundle. Fallback stacks are defined in the token file. Page headings are 28–34px, section headings 20px, component headings 16px, body 14px, table text 12–14px, and labels 12px.
 
@@ -37,6 +37,8 @@ The desktop sidebar is 248px expanded and 72px collapsed; the header is 64px. Co
 Reusable components include four button variants, input, textarea, accessible select, accessible dialog, toast, statuses, empty/error/offline/loading states, and table/pagination presentation. The library at `/components` demonstrates them without business mutations. Radix handles dialog focus restoration, Escape, select keyboard behavior, and toast announcements. The sidebar uses active route indicators and a mobile drawer; reduced-motion preferences disable transitions and skeleton animation.
 
 ## Responsive behavior
+
+Dashboard charts use the same Porcelain surfaces and Warm Stone borders as metric cards. Burnished Copper marks order and catalog bars; inventory uses Success, Warning, Danger and Muted Stone for its exclusive stock buckets. Every status has a text count, and order activity has a keyboard-accessible daily table. Charts have fixed-height responsive plots and no animation; only authorized sections occupy space.
 
 The desktop layout targets wide and laptop viewports. Above 850px, only the desktop sidebar collapse control appears. At 850px and below, the sidebar becomes an overlay drawer opened from the header hamburger. At 650px, cards and showcase panels stack, controls reflow, and content uses 16px padding. The app avoids page-wide horizontal scrolling; the sample table may scroll inside its own region if needed.
 

@@ -1,10 +1,26 @@
 # TrenNex Admin architecture
 
-> C2.4 finalization (2026-12-02): C2.4.1–C2.4.4 and Milestone C2 are complete with conditional staging monitoring-mode acceptance. The owner confirmed private local debug-backed callable verification and manual regressions. Genuine hosted reCAPTCHA and Android Play Integrity attestation, unverified-traffic investigation and enforcement readiness remain deferred. C3 is ready to start.
+**Current hierarchy:** Major milestone C → development phase C3 → sub-phase C3.4, execution step C3.4.1. C4 is the next development phase; D is the next major milestone. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3. Dated C1/C2 architecture snapshots below are historical and do not override this status.
+
+## C3.3 charts and insights — local implementation
+
+DashboardSections renders only authorized, present sections. Its lazy charts/DashboardCharts chunk uses Recharts for presentation and never imports Firebase or services. Pure chart-data transforms exact chronological UTC 7/30-day order buckets, exclusive inventory buckets, independent catalog counts and banner status. Inventory counts must reconcile; inconsistent models show unavailable. Pure operational-insights generates priority-ordered factual observations only from present sections: out of stock, unclassified, low stock, no orders in the selected window, no active banners and unavailable settlement. A UI-only timer updates a snapshot age notice without backend polling. The trusted grant, Zod boundary, Query cache isolation and C2 security controls remain unchanged. C3.1 deployment and live visual acceptance belong to C3.4.
+
+## Historical C3.2 dashboard integration — local implementation
+
+The staging-only Overview route composes `src/features/dashboard/pages/DashboardPage.tsx`; `components` render scoped metrics and states, `context` owns selected filters, `hooks/useAdminDashboard.ts` owns TanStack Query lifecycle, `services/dashboard.service.ts` invokes the SDK-managed `getAdminDashboard` callable, `schemas/dashboard.schema.ts` validates the strict C3.1 wire contract, `types` defines failures/options, and `utils` holds pure permission/formatting rules. Tests live alongside the feature. `src/app/providers/DashboardQueryProvider.tsx` owns the in-memory Query client inside the staging authenticated route tree, under the existing Auth and authorization providers. Local C1 preview never mounts it or initializes Firebase.
+
+The query key includes staging environment, authenticated UID, grant version, sorted exact scopes, 7/30-day range and 1–20-unit threshold. It runs only when Auth UID equals a successful trusted C2.3 session and at least one dashboard scope exists. Stale time is 60 seconds; memory garbage collection is five minutes. No focus or mount refetch, interval polling or persistence. One retry is allowed only for transient `unavailable`; denial, expiry, invalid arguments, invalid response and offline errors do not auto-retry. Manual refresh deduplicates in-flight requests. A dashboard feature context retains selected filters across routine 45-second authorization rechecks; the existing gate hides protected content during verification, then remounts the page against the same cache without an automatic dashboard request. Account switch, logout, grant/scope change or final authorization loss cancels and removes dashboard cache. The service checks abort state after the SDK response; obsolete results cannot return as validated data. Backend permission/expiry errors trigger the existing fail-closed authorization gate.
+
+The callable accepts only `{ days, lowStockThreshold }`; Firebase Auth/App Check are attached by the SDK, never manually. Zod requires schema version 1, UTC, INR, bounded lists, exact supported statuses/fields and permitted sections. Missing authorized sections are contract errors; real zero counts are valid. Only catalog, inventory, orders and promotions sections are rendered when granted. Media/reviews/audit-only administrators see a no-metrics state. Order totals and COD value are all-time; order activity is UTC-windowed. COD value is placed order value, not revenue. Collected payment stays unavailable without an authoritative settlement ledger. C3.3 charts are locally implemented; C3.4 acceptance remains open.
+
+The C3.1 callable and three indexes are not deployed. Staging therefore shows a service-unavailable state until a separately approved backend-first staging deployment and live contract/cost/security check. The local frontend tests use isolated fixtures; they do not establish staging data behavior or hosted App Check attestation. Existing C2 and A+B limitations remain documented below.
+
+> **Historical C2.4 checkpoint (2026-12-02; superseded status):** C2.4.1–C2.4.4 and development phase C2 reached conditional staging monitoring-mode acceptance. The owner confirmed private local debug-backed callable verification and manual regressions. Genuine hosted reCAPTCHA and Android Play Integrity attestation, unverified-traffic investigation and enforcement readiness remain deferred. C3 was ready to start at that checkpoint; C3.2 is now locally implemented.
 
 ## Overview and status
 
-TrenNex Admin is a standalone React, TypeScript and Vite application at `D:\web projects\TrenNex-Admin`. It is independent of the existing Android and Firebase backend repository at `D:\AndroidStudioProjects\TrenNex`. C1 remains available in explicit local-preview mode. C2.1 added validated staging Web configuration; C2.2 added staging Firebase Authentication; C2.3 added independent trusted authorization and reached owner-reported staging core acceptance. C2.4 added monitoring-first Web App Check and is conditionally accepted on private local debug verification. The ignored `.env.local` selects staging. Milestone C2 is complete with documented limits; C3–C9 remain planned.
+TrenNex Admin is a standalone React, TypeScript and Vite application at `D:\web projects\TrenNex-Admin`. It is independent of the existing Android and Firebase backend repository at `D:\AndroidStudioProjects\TrenNex`. C1 remains available in explicit local-preview mode. C2.1 added validated staging Web configuration; C2.2 added staging Firebase Authentication; C2.3 added independent trusted authorization and reached owner-reported staging core acceptance. C2.4 added monitoring-first Web App Check and is conditionally accepted on private local debug verification. The ignored `.env.local` selects staging. Development phase C2 is complete with documented limits; C3.3 is locally implemented while C3.4 and C4–C9 remain planned.
 
 The design goal is feature-based modularity with pragmatic Clean Architecture boundaries: presentation depends on feature contracts, feature behavior depends on explicit infrastructure interfaces, and pure domain rules stay independent of React and Firebase. Do not create a layer just to fill out a template.
 
@@ -80,7 +96,7 @@ TrenNex-Admin/
 
 The C1 `overview` module is a preview of the future C3 dashboard. The `preview` module groups deliberately nonfunctional placeholders, login preview, unauthorized and not-found pages. Future real features should be introduced as separate modules; do not treat the preview grouping as a final feature boundary. The UI showcase is a development feature, not business functionality.
 
-## Target Milestone C architecture
+## Historical C1 target for Milestone C architecture
 
 Create these areas when real code or documentation needs them:
 
@@ -106,7 +122,7 @@ Create these areas when real code or documentation needs them:
 | `tests/e2e/`                   | Future browser end-to-end tests                     | Not created in C1                                               |
 | `docs/`                        | Longer technical records and design references      | Not needed yet; current documents and references are at root    |
 
-Potential C2–C9 business modules are `auth`, `dashboard`, `products`, `categories`, `brands`, `inventory`, `media`, `promotions`, `orders`, and `audit`. Create them in milestone order as working implementation requires. Do not prebuild empty directories or install future libraries solely to express this tree.
+Potential C2–C9 business modules are `auth`, `dashboard`, `products`, `categories`, `brands`, `inventory`, `media`, `promotions`, `orders`, and `audit`. Create them in development-phase order as working implementation requires. Do not prebuild empty directories or install future libraries solely to express this tree.
 
 ## Feature module convention and responsibilities
 
@@ -197,7 +213,7 @@ Use Vitest and React Testing Library for meaningful component and route behavior
 
 ## Introducing a future feature
 
-1. Read this document, `DESIGN_SYSTEM.md`, `PLAN.md`, `DEVELOPMENT_STATUS.md` and `TRENNEX_FEATURE_ROADMAP.md`; confirm the milestone and deferred gates.
+1. Read this document, `DESIGN_SYSTEM.md`, `PLAN.md`, `DEVELOPMENT_STATUS.md` and `TRENNEX_FEATURE_ROADMAP.md`; confirm the current development phase and deferred gates.
 2. Inspect the current backend contracts and staging rules read-only. Agree on required API/schema changes before coding either repository.
 3. Define a small domain contract and page boundary. Add only the folders and dependencies the implementation needs.
 4. Keep data access behind a service/repository seam that performs validation and mapping where useful. Keep pure rules React/Firebase independent.
@@ -215,7 +231,7 @@ Configuration validation requires explicit enablement, the exact `trennex-stagin
 
 ## C2.3 implemented authorization flow
 
-The populated C2.3 web tree adds `features/authorization/{pages,components,context,hooks,services,schemas,types,utils,index.ts}`, `lib/firebase/functions.ts`, `routes/{AuthorizationGate,PermissionGate}.tsx`, `config/navigation.ts`, `types/permission.ts`, `features/overview/StagingOverviewPage.tsx` and authorization tests. `ProtectedPlaceholderPage` is an extra authorization-feature page so unbuilt business routes reveal no data. The shared permission type keeps navigation config independent of feature internals. `AppProviders` composes independent Auth and authorization providers. The old Auth pending page was removed. The import-graph test checks cycles, private cross-feature imports and single SDK initializer locations.
+The C2.3 web tree added `features/authorization/{pages,components,context,hooks,services,schemas,types,utils,index.ts}`, `lib/firebase/functions.ts`, `routes/{AuthorizationGate,PermissionGate}.tsx`, `config/navigation.ts`, `types/permission.ts` and authorization tests. Its temporary `features/overview/StagingOverviewPage.tsx` placeholder was removed when C3.2 supplied the real staging dashboard route. `ProtectedPlaceholderPage` remains for unbuilt business routes. The shared permission type keeps navigation config independent of feature internals. `AppProviders` composes independent Auth and authorization providers. The import-graph test checks cycles, private cross-feature imports and single SDK initializer locations.
 
 Auth identity → authorization service → lazy validated staging Functions app (`asia-south1`) → `getAdminSession` → strict Zod response → in-memory provider → staging route gate → permission gate and filtered navigation. The backend derives UID and exact scopes from verified token, server claim and B5 grant. UI state is not a backend permission. The server returns schema version 1, UID, role `admin`, scopes, positive grant version and verification time; it accepts no caller data. A changed version/scope remounts the workspace. C1 local route tree never initializes Firebase.
 

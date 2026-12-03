@@ -1,15 +1,18 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-03
+## Current project position — 2026-12-03, C4.1 review
 
 - **Current major milestone:** C (Protected Admin Dashboard).
-- **Current development phase:** C3 (real administrator dashboard).
-- **Current sub-phase:** C3.4, final documentation and acceptance.
-- **Current execution step:** C3.4.4.
-- **Next development phase:** C4, Catalog Management.
+- **Current development phase:** C4 (Catalog Management).
+- **Current sub-phase:** C4.1 (architecture, schema review and API contracts), proposed pending owner approval.
+- **Next sub-phase:** C4.2 (trusted catalog backend), not started.
 - **Next major milestone:** D, after Milestone C acceptance.
 
-A–K are major milestones. C1–C9 are development phases within Milestone C. C3.1–C3.4 are sub-phases within C3. The status above supersedes dated checkpoints below.
+A–K are major milestones. C1–C9 are development phases within Milestone C. C4.1–C4.6 are proposed sub-phases within C4. C3 is conditionally accepted for its staging dashboard scope; Milestone C remains open. The status above supersedes dated checkpoints below. See `CATALOG_C41_UI_PLAN.md` and the backend `ADMIN_CATALOG_C41.md` for the C4.1 proposal and unresolved owner decisions.
+
+**Proposed sequence:** C4.2 trusted backend and migration gates; C4.3 category/brand UI; C4.4 product draft/list/detail UI; C4.5 variants and publish/archive UI; C4.6 one combined staging deployment and acceptance cycle. Active subcategories wait for Android hierarchy compatibility. C5 retains media uploads and stock adjustment. No C4 application code is implemented in C4.1.
+
+## Historical C3 final acceptance position — 2026-12-03
 
 C3 is **conditionally accepted for the current staging scope** on the owner-reported nine live checks and the automated/deployment evidence recorded in `DEVELOPMENT_STATUS.md`. Backend PR #18 merged as `7437332`; the approved staging deployment completed with the callable and three indexes. Web Admin PR #2 passed hosted validation; its merge status has not been independently confirmed. Milestone C remains open; C4 is next. Query latency and billing, larger-scale behavior, hosted Web App Check, settlement data, prior A+B deferrals and C2 limits remain open.
 

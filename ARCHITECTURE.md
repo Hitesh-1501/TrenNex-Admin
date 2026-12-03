@@ -1,6 +1,6 @@
 # TrenNex Admin architecture
 
-**Current hierarchy (2026-12-03):** Major milestone C remains open → development phase C3 conditionally accepted for current staging scope → sub-phase C3.4, final execution step C3.4.4. C4 is the next development phase; D is the next major milestone. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3. Dated architecture snapshots below are historical and do not override this status.
+**Current hierarchy (2026-12-03):** Major milestone C remains open → development phase C4 Catalog Management → sub-phase C4.1 architecture/API proposal pending owner approval. C4.2 trusted backend is next; D is the next major milestone. C3 retains conditional staging dashboard acceptance. A–K are major milestones and C1–C9 are phases within C. Dated architecture snapshots below are historical and do not override this status. See `CATALOG_C41_UI_PLAN.md` for the proposed feature tree; no C4 source has been added.
 
 **C3 deployment boundary:** Backend PR #18 merged and the trusted callable plus three indexes were deployed to staging. Owner-confirmed live checks cover the current dashboard, authorization, App Check monitoring and Android regression. The feature-first layout, strict Zod boundary, scoped Query cache and backend-authoritative authorization remain as described below. Hosted Web App Check, query cost/latency at scale and settlement metrics remain open. See `DEVELOPMENT_STATUS.md` for acceptance evidence.
 

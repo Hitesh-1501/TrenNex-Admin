@@ -1,6 +1,6 @@
 # TrenNex Admin — Milestone C development roadmap
 
-**Current hierarchy (2026-12-03):** Major milestone **C** → development phase **C3**, conditionally accepted for current staging scope → sub-phase **C3.4** → final execution step **C3.4.4**. **C4 — Catalog Management** is the next development phase; **D** is the next major milestone. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3. Milestone C remains open.
+**Current hierarchy (2026-12-03):** Major milestone **C** remains open → development phase **C4 — Catalog Management** → sub-phase **C4.1**, architecture/API proposal pending owner approval. **C4.2** trusted catalog backend is next; **D** is the next major milestone. A–K are major milestones and C1–C9 are phases within C. C3 remains conditionally accepted for its staging dashboard scope. See `CATALOG_C41_UI_PLAN.md` and backend `ADMIN_CATALOG_C41.md`; no C4 operations are implemented yet.
 
 > C3.1–C3.3 are implemented; C3.4 source review, CI, approved staging deployment and owner-confirmed live verification support **conditional C3 acceptance**. Backend PR #18 merged as `7437332`, and the callable and three indexes are deployed to staging. Web Admin PR #2 hosted validation passed by owner report; merge status is unconfirmed. Query cost/latency, scale, settlement, hosted App Check and prior A+B/C2 limits remain open. See `DEVELOPMENT_STATUS.md` for evidence and the dated acceptance snapshot.
 
@@ -20,7 +20,13 @@ This web roadmap refines Milestone C in the Android project's larger A–K roadm
 | C3.2                           | Permission-aware dashboard frontend                                                                | Implemented; owner-confirmed staging checks                     |
 | C3.3                           | Reviewed analysis and visualizations                                                               | Implemented; owner-confirmed staging checks                     |
 | C3.4                           | Integrated C3 acceptance                                                                           | Conditionally accepted for current staging scope                |
-| C4                             | Products, variants, categories and brands                                                          | Server-validated catalog operations                             |
+| C4                             | Products, variants, categories and brands                                                          | C4.1 proposal; no operations implemented                        |
+| C4.1                           | Existing schema, Android compatibility, lifecycle and API contracts                                | Reviewed proposal pending owner approval                        |
+| C4.2                           | Trusted, scoped and audited catalog backend                                                        | Next; backend implementation not started                        |
+| C4.3                           | Category and brand management UI                                                                   | Active hierarchy gated on Android compatibility                 |
+| C4.4                           | Product listing, detail and draft editing UI                                                       | Publishing waits for C4.5 variant contract                      |
+| C4.5                           | Variant UI and guarded product publishing/archival                                                 | Zero-stock initialization; C5 retains stock changes             |
+| C4.6                           | Combined staging deployment and acceptance                                                         | One owner-gated acceptance cycle                                |
 | C5                             | Media and inventory management                                                                     | Scoped writes and audit trail                                   |
 | C6                             | Banners and promotions                                                                             | Scoped publishing                                               |
 | C7                             | Order management                                                                                   | Protected customer records and auditable transitions            |

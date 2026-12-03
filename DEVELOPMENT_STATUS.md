@@ -1,6 +1,12 @@
 # TrenNex Admin development status
 
-**Current hierarchy (2026-12-03):** Major milestone **C**; development phase **C3**, conditionally accepted for the current staging scope; sub-phase **C3.4**; final execution step **C3.4.4**. Next development phase: **C4 — Catalog Management**. Next major milestone: **D**, after Milestone C acceptance. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3. Milestone C is open. Dated checkpoints below are historical and do not override this position.
+## Current C4.1 architecture review — 2026-12-03
+
+Major milestone **C** remains open. Current development phase **C4 — Catalog Management** is at **C4.1**, architecture/schema/API contract review. The proposed design in `CATALOG_C41_UI_PLAN.md` and backend `ADMIN_CATALOG_C41.md` awaits owner approval; C4.2 trusted backend has not started. C3 retains conditional acceptance for its staging dashboard scope; C4.1 is **reviewed/proposed, not accepted implementation**. The plan keeps variants within the product feature, limits C4.4 to drafts, and moves publish UI to C4.5 after variant/zero-stock contracts. Active subcategories are gated on Android compatibility. No source, rule, index, dependency, Firebase resource or grant was changed; application suites were not rerun in this documentation-only review. Web Admin PR #2 is verified merged to master as `a86b5eb`, while development commit `0dac697` (C3 documentation) is not in master. Temporary scoped test account/grant cleanup remains unconfirmed in available records.
+
+## Historical C3.4.4 acceptance position — 2026-12-03
+
+**Hierarchy at C3 closure (2026-12-03):** Major milestone **C**; development phase **C3**, conditionally accepted for the current staging scope; sub-phase **C3.4**; final execution step **C3.4.4**. C4 was next at that checkpoint; D remained the next major milestone. A–K are major milestones, C1–C9 are phases within C, and C3.1–C3.4 are sub-phases within C3. Milestone C was open. The current C4.1 status is above.
 
 ## C3.4.4 staging acceptance record — 2026-12-03
 

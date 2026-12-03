@@ -1,6 +1,6 @@
 # TrenNex Admin Studio
 
-**Project position (2026-12-03):** Major milestone **C** remains open. Development phase **C3** is conditionally accepted for current staging scope at sub-phase **C3.4**, final execution step **C3.4.4**. **C4 — Catalog Management** is the next development phase; **D** is the next major milestone. A–K name major milestones, C1–C9 name development phases within C, and C3.1–C3.4 name sub-phases within C3.
+**Project position (2026-12-03):** Major milestone **C** remains open. Current development phase **C4 — Catalog Management** is at **C4.1**, architecture/API proposal pending owner approval; C4.2 trusted backend is next. **D** is the next major milestone. C3 retains conditional staging dashboard acceptance. See `CATALOG_C41_UI_PLAN.md` and the backend `ADMIN_CATALOG_C41.md`. No C4 CRUD is implemented.
 
 **C3 acceptance:** The trusted dashboard callable and three indexes are deployed in staging. Backend PR #18 merged as `7437332`; its CI passed 4/4 and the staging workflow passed 5/5 jobs by owner report. Web Admin PR #2 hosted validation passed by owner report; its merge status is unconfirmed. The owner confirmed nine live dashboard/security/Android checks. See `DEVELOPMENT_STATUS.md` for the historical 3 December snapshot, evidence boundaries and remaining limits. Milestone C remains open.
 

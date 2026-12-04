@@ -1,6 +1,16 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-03, C4.1 review
+## Current project position — 2026-12-03, C4.3 local implementation
+
+- **Current major milestone:** C, still open.
+- **Current development phase:** C4, Catalog Management.
+- **Current sub-phase:** C4.3, category and brand UI locally implemented against the C4.2.1 contract.
+- **Next sub-phase:** C4.4, product management UI.
+- **Next major milestone:** D, after C acceptance.
+
+C4.1 is approved and C4.2 is locally complete but undeployed. C4.3 uses local mocked verification; no live C4 Firebase read or mutation is claimed. C4.6 remains the reviewed staging deployment and combined acceptance gate. See `CATALOG_C43_IMPLEMENTATION.md`. Earlier A+B deferrals and C2/C3 conditional limitations remain open.
+
+## Historical project position — 2026-12-03, C4.1 review
 
 - **Current major milestone:** C (Protected Admin Dashboard).
 - **Current development phase:** C4 (Catalog Management).

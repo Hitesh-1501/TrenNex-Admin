@@ -1,5 +1,7 @@
 # C4.1 Web Admin catalog UI architecture proposal
 
+> **Historical C4.1 proposal.** Approved and superseded for category/brand implementation by `CATALOG_C43_IMPLEMENTATION.md`. C4.2 is locally complete but undeployed; C4.3 is locally implemented; C4.4 is next. The original proposal and its earlier open decisions below are preserved as history.
+
 **Status, 2026-12-03: reviewed proposal pending owner approval; no UI implemented.** Major milestone C remains open. C4.1 plans the catalog experience; C4.2 trusted backend is next. The canonical existing schema, lifecycle, callable, security, index and acceptance proposal is `D:\AndroidStudioProjects\TrenNex\ADMIN_CATALOG_C41.md`. This document covers the Web Admin feature boundary and screens without duplicating that contract. C3 remains conditionally accepted for its staging dashboard scope.
 
 ## Existing structure and boundary

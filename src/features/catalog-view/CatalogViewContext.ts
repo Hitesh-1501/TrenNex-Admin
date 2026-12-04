@@ -4,16 +4,20 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import type { Brand, Category } from '@/lib/catalog/catalog';
+import type { Brand, Category, ProductDetail } from '@/lib/catalog/catalog';
 
 export type CatalogAttemptSlot =
-  'categorySave' | 'brandSave' | 'categoryActive' | 'brandActive';
+  | 'categorySave'
+  | 'brandSave'
+  | 'categoryActive'
+  | 'brandActive'
+  | 'productSave';
 export type CatalogAttempt = {
   owner: string;
   signature: string;
   operationId: string;
   request: object;
-  record: Category | Brand | null;
+  record: Category | Brand | ProductDetail | null;
   status: 'pending' | 'uncertain';
 };
 
@@ -25,6 +29,15 @@ export type CategoryView = {
   page: number;
 };
 export type BrandView = { active: Status; cursors: string[]; page: number };
+export type ProductView = {
+  status: 'all' | 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+  categoryId: string;
+  brandId: string;
+  order: 'updatedDesc' | 'nameAsc';
+  search: string;
+  cursors: string[];
+  page: number;
+};
 export const initialCategories: CategoryView = {
   active: 'all',
   parent: 'all',
@@ -36,11 +49,22 @@ export const initialBrands: BrandView = {
   cursors: [''],
   page: 0,
 };
+export const initialProducts: ProductView = {
+  status: 'all',
+  categoryId: '',
+  brandId: '',
+  order: 'updatedDesc',
+  search: '',
+  cursors: [''],
+  page: 0,
+};
 type Value = {
   categories: CategoryView;
   setCategories: Dispatch<SetStateAction<CategoryView>>;
   brands: BrandView;
   setBrands: Dispatch<SetStateAction<BrandView>>;
+  products: ProductView;
+  setProducts: Dispatch<SetStateAction<ProductView>>;
   attempts: Partial<Record<CatalogAttemptSlot, CatalogAttempt>>;
   recordAttempt: (slot: CatalogAttemptSlot, attempt: CatalogAttempt) => void;
   settleAttempt: (

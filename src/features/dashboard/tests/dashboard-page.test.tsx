@@ -11,6 +11,7 @@ import { DashboardFailure } from '../types/dashboard.types';
 import { fullResponse, fullSession } from './fixtures';
 import { dashboardDefaults, dashboardIdentity } from '../utils/dashboard';
 import { STAGING_PROJECT_ID } from '@/config/environment';
+import { catalogKey } from '@/lib/catalog/catalog';
 
 const cacheObserver = vi.fn<(client: QueryClient) => void>();
 function cacheClient(): QueryClient {
@@ -325,6 +326,13 @@ describe('trusted dashboard presentation and lifecycle', () => {
       dashboardDefaults,
     );
     expect(cacheClient().getQueryData(oldKey)).toBeDefined();
+    const catalogOldKey = catalogKey(
+      fullSession,
+      STAGING_PROJECT_ID,
+      'categories',
+      ['all', 'all', 'first'],
+    );
+    cacheClient().setQueryData(catalogOldKey, { items: [{ id: 'private' }] });
     context.uid = 'admin-two';
     context.session = {
       ...fullSession,
@@ -338,6 +346,7 @@ describe('trusted dashboard presentation and lifecycle', () => {
     });
     view.rerender(tree());
     expect(cacheClient().getQueryData(oldKey)).toBeUndefined();
+    expect(cacheClient().getQueryData(catalogOldKey)).toBeUndefined();
     await waitFor(() =>
       expect(fetchAdminDashboard).toHaveBeenCalledWith(
         context.session,

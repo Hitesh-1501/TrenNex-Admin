@@ -8,6 +8,8 @@ import {
   useAuthorization,
 } from '@/features/authorization';
 import { DashboardPage } from '@/features/dashboard';
+import { CategoriesPage } from '@/features/categories';
+import { BrandsPage } from '@/features/brands';
 import { permittedNavigation, previewRoutes } from '@/config/navigation';
 import AdminLayout from '@/layouts/AdminLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
@@ -46,8 +48,29 @@ export function AuthorizationGate() {
         }
       >
         <Route index element={<DashboardPage />} />
+        <Route
+          path="/categories"
+          element={
+            <PermissionGate permission="catalog">
+              <CategoriesPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/brands"
+          element={
+            <PermissionGate permission="catalog">
+              <BrandsPage />
+            </PermissionGate>
+          }
+        />
         {previewRoutes
-          .filter((item) => item.permission)
+          .filter(
+            (item) =>
+              item.permission &&
+              item.path !== '/categories' &&
+              item.path !== '/brands',
+          )
           .map((item) => (
             <Route
               key={item.path}

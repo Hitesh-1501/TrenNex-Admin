@@ -61,6 +61,57 @@ function result(items = [brand], nextCursor?: string) {
 }
 
 describe('catalog page controls', () => {
+  it('retains product filters through revalidation and clears them on a new grant', () => {
+    identity.uid = 'admin';
+    identity.grantVersion = 1;
+    identity.verifying = false;
+    function Probe() {
+      const { products, setProducts } = useCatalogView();
+      return (
+        <>
+          <span>
+            {products.status}:{products.page}
+          </span>
+          <button
+            onClick={() =>
+              setProducts((current) => ({
+                ...current,
+                status: 'DRAFT',
+                page: 2,
+              }))
+            }
+          >
+            Set product filters
+          </button>
+        </>
+      );
+    }
+    const view = render(
+      <CatalogViewProvider>
+        <Probe />
+      </CatalogViewProvider>,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Set product filters' }),
+    );
+    expect(screen.getByText('DRAFT:2')).toBeInTheDocument();
+    identity.verifying = true;
+    view.rerender(
+      <CatalogViewProvider>
+        <Probe />
+      </CatalogViewProvider>,
+    );
+    expect(screen.getByText('DRAFT:2')).toBeInTheDocument();
+    identity.verifying = false;
+    identity.grantVersion = 2;
+    view.rerender(
+      <CatalogViewProvider>
+        <Probe />
+      </CatalogViewProvider>,
+    );
+    expect(screen.getByText('all:0')).toBeInTheDocument();
+    identity.grantVersion = 1;
+  });
   it('retains an attempt during revalidation and clears it on a grant change', () => {
     identity.uid = 'admin';
     identity.grantVersion = 1;

@@ -235,5 +235,13 @@ describe('C4.2.1 category and brand contract', () => {
     expect(catalogKey(session, 'staging', 'categories', [])).not.toEqual(
       catalogKey({ ...session, grantVersion: 4 }, 'staging', 'categories', []),
     );
+    expect(
+      catalogKey(session, 'staging', 'products', ['detail', 'prd_one']),
+    ).not.toEqual(
+      catalogKey({ ...session, uid: 'other' }, 'staging', 'products', [
+        'detail',
+        'prd_one',
+      ]),
+    );
   });
 });

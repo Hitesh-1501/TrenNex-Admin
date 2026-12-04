@@ -70,6 +70,61 @@ export const brandMutationSchema = z.strictObject({
   schemaVersion: z.literal(1),
   result: z.strictObject({ brand: brandDetailSchema }),
 });
+export const productImageSchema = z.strictObject({
+  storagePath: z
+    .string()
+    .regex(/^catalog\/products\/[A-Za-z0-9_./-]+\.(?:jpe?g|png|webp)$/i)
+    .refine((value) =>
+      value.split('/').every((part) => part && part !== '.' && part !== '..'),
+    ),
+  url: z.url().startsWith('https://'),
+  altText: z.string().max(200),
+  sortOrder: z.number().int().optional(),
+});
+export const productSummarySchema = z.strictObject({
+  id: idSchema,
+  legacyId: z.number().int().positive().max(2147483647),
+  name: nameSchema,
+  status: z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']),
+  categoryId: idSchema.nullable(),
+  brandId: idSchema.nullable(),
+  minPriceMinor: z.number().int().positive().nullable(),
+  thumbnail: productImageSchema.nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+  revision: z.number().int().positive(),
+});
+export const productDetailSchema = productSummarySchema.extend({
+  slug: z.string(),
+  shortDescription: z.string().max(350),
+  description: descriptionSchema,
+  tags: z.array(z.string().max(40)).max(20),
+  specifications: z.record(z.string(), z.string()),
+  shippingInformation: z.string().max(500),
+  warrantyInformation: z.string().max(500),
+  returnPolicy: z.string().max(500),
+  images: z.array(productImageSchema).max(20),
+  featured: z.boolean(),
+  newArrival: z.boolean(),
+  sortOrder: sortOrderSchema,
+  maxPriceMinor: z.number().int().positive().nullable(),
+  minMrpMinor: z.number().int().positive().nullable(),
+  discountPercent: z.number().min(0).max(100),
+  availability: z.enum(['IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK']),
+  publishedAt: z.iso.datetime().nullable(),
+});
+export const productListSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  result: z.strictObject({
+    items: z.array(productSummarySchema).max(25),
+    nextCursor: z.string().min(1).max(2048).optional(),
+  }),
+});
+export const productDetailResponseSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  result: z.strictObject({ product: productDetailSchema }),
+});
+export type ProductSummary = z.infer<typeof productSummarySchema>;
+export type ProductDetail = z.infer<typeof productDetailSchema>;
 export type Category = z.infer<typeof categorySchema>;
 export type Brand = z.infer<typeof brandSchema>;
 
@@ -77,6 +132,7 @@ export type CatalogFailureKind =
   | 'expired'
   | 'denied'
   | 'duplicate'
+  | 'not-found'
   | 'conflict'
   | 'restricted'
   | 'invalid-response'
@@ -93,6 +149,7 @@ export function catalogMessage(error: unknown) {
     expired: 'Your session expired. Sign in again.',
     denied: 'Your catalog access is no longer available.',
     duplicate: 'That name or identifier is already reserved.',
+    'not-found': 'This record was not found or is no longer available.',
     conflict:
       'This record changed. Refresh and review your edits before trying again.',
     restricted:
@@ -116,6 +173,7 @@ function classify(error: unknown): CatalogFailure {
     return new CatalogFailure('denied');
   if (code === 'functions/already-exists')
     return new CatalogFailure('duplicate');
+  if (code === 'functions/not-found') return new CatalogFailure('not-found');
   if (code === 'functions/aborted') return new CatalogFailure('conflict');
   if (
     code === 'functions/failed-precondition' ||
@@ -154,7 +212,7 @@ export async function callCatalog<T>(
 export function catalogKey(
   session: { uid: string; grantVersion: number; scopes: readonly string[] },
   project: string,
-  feature: 'categories' | 'brands',
+  feature: 'categories' | 'brands' | 'products',
   filters: readonly unknown[],
 ) {
   return [

@@ -1,0 +1,376 @@
+import { useEffect, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { Button } from '@/components/ui/button';
+import { Input, Textarea } from '@/components/forms/fields';
+import { STAGING_PROJECT_ID } from '@/config/environment';
+import { listCategories } from '@/features/categories';
+import { listBrands } from '@/features/brands';
+import { useCatalogView } from '@/features/catalog-view';
+import { useAuthorization, type AdminSession } from '@/features/authorization';
+import {
+  CatalogFailure,
+  catalogKey,
+  catalogMessage,
+  catalogOwner,
+  type ProductDetail,
+} from '@/lib/catalog/catalog';
+import {
+  productFormSchema,
+  type ProductFormValues,
+} from '../schemas/product-form.schema';
+import { buildProductPatch } from '../utils/product-form';
+import type { SaveProduct } from '../services/products.service';
+
+export function ProductForm({
+  record,
+  session,
+  pending,
+  onSave,
+  onCancel,
+}: {
+  record: ProductDetail | null;
+  session: AdminSession;
+  pending: boolean;
+  onSave: (request: SaveProduct) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const { attempts, recordAttempt, settleAttempt } = useCatalogView();
+  const owner = catalogOwner(session);
+  const saved =
+    attempts.productSave?.owner === owner ? attempts.productSave : null;
+  const savedRequest = saved?.request as SaveProduct | undefined;
+  const { failClosed } = useAuthorization();
+  const [error, setError] = useState('');
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ProductFormValues>({
+    resolver: zodResolver(productFormSchema),
+    defaultValues: {
+      name: savedRequest?.patch.name ?? record?.name ?? '',
+      shortDescription:
+        savedRequest?.patch.shortDescription ?? record?.shortDescription ?? '',
+      description: savedRequest?.patch.description ?? record?.description ?? '',
+      categoryId: savedRequest?.patch.categoryId ?? record?.categoryId ?? '',
+      brandId: savedRequest?.patch.brandId ?? record?.brandId ?? '',
+      tagsText:
+        savedRequest?.patch.tags?.join(', ') ?? record?.tags.join(', ') ?? '',
+      specificationsText: savedRequest?.patch.specifications
+        ? Object.entries(savedRequest.patch.specifications)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join('\n')
+        : Object.entries(record?.specifications ?? {})
+            .map(([key, value]) => `${key}: ${value}`)
+            .join('\n'),
+      shippingInformation:
+        savedRequest?.patch.shippingInformation ??
+        record?.shippingInformation ??
+        '',
+      warrantyInformation:
+        savedRequest?.patch.warrantyInformation ??
+        record?.warrantyInformation ??
+        '',
+      returnPolicy:
+        savedRequest?.patch.returnPolicy ?? record?.returnPolicy ?? '',
+      featured: savedRequest?.patch.featured ?? record?.featured ?? false,
+      newArrival: savedRequest?.patch.newArrival ?? record?.newArrival ?? false,
+      sortOrder: savedRequest?.patch.sortOrder ?? record?.sortOrder ?? 0,
+      sourceProductId:
+        savedRequest?.patch.approvedMediaRef?.sourceProductId ?? '',
+    },
+  });
+  const categories = useInfiniteQuery({
+    queryKey: catalogKey(session, STAGING_PROJECT_ID, 'categories', [
+      'product-selector',
+    ]),
+    initialPageParam: '' as string,
+    queryFn: ({ pageParam, signal }) =>
+      listCategories(
+        { limit: 25, ...(pageParam ? { cursor: pageParam } : {}) },
+        signal,
+      ),
+    getNextPageParam: (page) => page.result.nextCursor,
+    retry: false,
+    refetchOnMount: false,
+  });
+  const brands = useInfiniteQuery({
+    queryKey: catalogKey(session, STAGING_PROJECT_ID, 'brands', [
+      'product-selector',
+    ]),
+    initialPageParam: '' as string,
+    queryFn: ({ pageParam, signal }) =>
+      listBrands(
+        { limit: 25, ...(pageParam ? { cursor: pageParam } : {}) },
+        signal,
+      ),
+    getNextPageParam: (page) => page.result.nextCursor,
+    retry: false,
+    refetchOnMount: false,
+  });
+  useEffect(() => {
+    for (const result of [categories.error, brands.error])
+      if (
+        result instanceof CatalogFailure &&
+        (result.kind === 'denied' || result.kind === 'expired')
+      )
+        failClosed(result.kind);
+  }, [categories.error, brands.error, failClosed]);
+  const categoryItems =
+    categories.data?.pages.flatMap((page) => page.result.items) ?? [];
+  const brandItems =
+    brands.data?.pages.flatMap((page) => page.result.items) ?? [];
+  const submit = handleSubmit(async (values) => {
+    let patch;
+    try {
+      patch = buildProductPatch(values, record);
+    } catch (failure) {
+      setError(
+        failure instanceof Error ? failure.message : 'Review product fields.',
+      );
+      return;
+    }
+    if (record && Object.keys(patch).length === 0) {
+      setError('No changes to save.');
+      return;
+    }
+    const signature = JSON.stringify({
+      id: record?.id,
+      revision: record?.revision,
+      patch,
+    });
+    if (saved && saved.signature !== signature) {
+      setError(
+        'Retry the unconfirmed request with its original details before starting a different change.',
+      );
+      return;
+    }
+    if (pending || saved?.status === 'pending') return;
+    const request: SaveProduct = saved
+      ? savedRequest!
+      : {
+          ...(record
+            ? { productId: record.id, expectedRevision: record.revision }
+            : {}),
+          operationId: crypto.randomUUID(),
+          patch,
+        };
+    recordAttempt('productSave', {
+      owner,
+      signature,
+      operationId: request.operationId,
+      request,
+      record,
+      status: 'pending',
+    });
+    setError('');
+    try {
+      await onSave(request);
+      settleAttempt('productSave', request.operationId, null);
+    } catch (failure) {
+      const uncertain =
+        !(failure instanceof CatalogFailure) ||
+        ['uncertain', 'offline', 'invalid-response'].includes(failure.kind);
+      settleAttempt(
+        'productSave',
+        request.operationId,
+        uncertain ? 'uncertain' : null,
+      );
+      setError(catalogMessage(failure));
+    }
+  });
+  return (
+    <form
+      className="catalog-form product-form"
+      onSubmit={(event) => void submit(event)}
+    >
+      <section className="product-form-section">
+        <h2>Identity</h2>
+        <label>
+          Name{' '}
+          <Input {...register('name')} aria-invalid={Boolean(errors.name)} />
+        </label>
+        {errors.name && (
+          <span role="alert" className="field-error">
+            {errors.name.message}
+          </span>
+        )}
+        <div className="product-form-grid">
+          <label>
+            Category{' '}
+            <select className="field" {...register('categoryId')}>
+              <option value="">Not selected</option>
+              {record?.categoryId &&
+                !categoryItems.some(
+                  (item) => item.id === record.categoryId,
+                ) && (
+                  <option value={record.categoryId}>
+                    Current category ({record.categoryId})
+                  </option>
+                )}
+              {categoryItems.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                  {item.active ? '' : ' · inactive'}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Brand{' '}
+            <select className="field" {...register('brandId')}>
+              <option value="">Not selected</option>
+              {record?.brandId &&
+                !brandItems.some((item) => item.id === record.brandId) && (
+                  <option value={record.brandId}>
+                    Current brand ({record.brandId})
+                  </option>
+                )}
+              {brandItems.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                  {item.active ? '' : ' · inactive'}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p className="catalog-note">
+          References are optional for drafts. Existing selected references
+          remain if unchanged. Active products require the backend's active root
+          category and brand rules.
+        </p>
+        {categories.hasNextPage && (
+          <Button
+            variant="secondary"
+            disabled={categories.isFetchingNextPage}
+            onClick={() => void categories.fetchNextPage()}
+          >
+            More categories
+          </Button>
+        )}
+        {brands.hasNextPage && (
+          <Button
+            variant="secondary"
+            disabled={brands.isFetchingNextPage}
+            onClick={() => void brands.fetchNextPage()}
+          >
+            More brands
+          </Button>
+        )}
+        {(categories.isError || brands.isError) && (
+          <p role="alert" className="catalog-error">
+            Some selector choices are unavailable. Retry after refreshing.
+          </p>
+        )}
+      </section>
+      <section className="product-form-section">
+        <h2>Descriptions</h2>
+        <label>
+          Short description{' '}
+          <Textarea
+            rows={2}
+            {...register('shortDescription')}
+            aria-invalid={Boolean(errors.shortDescription)}
+          />
+        </label>
+        <label>
+          Detailed description{' '}
+          <Textarea
+            rows={5}
+            {...register('description')}
+            aria-invalid={Boolean(errors.description)}
+          />
+        </label>
+        {(errors.shortDescription || errors.description) && (
+          <p role="alert" className="field-error">
+            Review description lengths.
+          </p>
+        )}
+        <p className="catalog-note">Empty text clears a description on save.</p>
+      </section>
+      <section className="product-form-section">
+        <h2>Attributes</h2>
+        <label>
+          Tags, comma separated <Input {...register('tagsText')} />
+        </label>
+        <label>
+          Specifications, one “Name: value” per line{' '}
+          <Textarea rows={4} {...register('specificationsText')} />
+        </label>
+        <label>
+          Sort order{' '}
+          <Input
+            type="number"
+            min="0"
+            max="1000000"
+            {...register('sortOrder', { valueAsNumber: true })}
+          />
+        </label>
+        <div className="product-form-grid">
+          <label className="catalog-check">
+            <input type="checkbox" {...register('featured')} /> Featured
+          </label>
+          <label className="catalog-check">
+            <input type="checkbox" {...register('newArrival')} /> New arrival
+          </label>
+        </div>
+      </section>
+      <section className="product-form-section">
+        <h2>Fulfilment information</h2>
+        <label>
+          Shipping information{' '}
+          <Textarea rows={2} {...register('shippingInformation')} />
+        </label>
+        <label>
+          Warranty information{' '}
+          <Textarea rows={2} {...register('warrantyInformation')} />
+        </label>
+        <label>
+          Return policy <Textarea rows={2} {...register('returnPolicy')} />
+        </label>
+      </section>
+      <section className="product-form-section">
+        <h2>Existing approved media</h2>
+        <label>
+          Copy from known product ID{' '}
+          <Input
+            {...register('sourceProductId')}
+            aria-invalid={Boolean(errors.sourceProductId)}
+          />
+        </label>
+        <p className="catalog-note">
+          Only a known existing product ID is accepted. The backend checks its
+          approved media. There is no media browser or upload API in C4.4.
+        </p>
+        {record?.thumbnail && (
+          <img
+            className="product-detail-image"
+            src={record.thumbnail.url}
+            alt={record.thumbnail.altText}
+          />
+        )}
+      </section>
+      {error && (
+        <p role="alert" className="catalog-error">
+          {error}
+        </p>
+      )}
+      <div className="catalog-form-actions">
+        <Button variant="secondary" onClick={onCancel} disabled={pending}>
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          disabled={
+            pending || (typeof navigator !== 'undefined' && !navigator.onLine)
+          }
+        >
+          {pending ? 'Saving…' : record ? 'Save changes' : 'Create draft'}
+        </Button>
+      </div>
+    </form>
+  );
+}

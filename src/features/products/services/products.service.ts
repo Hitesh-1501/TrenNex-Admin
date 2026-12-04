@@ -1,0 +1,48 @@
+import {
+  callCatalog,
+  productDetailResponseSchema,
+  productListSchema,
+} from '@/lib/catalog/catalog';
+
+export type ProductFilters = {
+  limit?: number;
+  cursor?: string;
+  status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+  categoryId?: string;
+  brandId?: string;
+  order?: 'updatedDesc' | 'nameAsc';
+  searchPrefix?: string;
+};
+export type ProductPatch = {
+  name?: string;
+  shortDescription?: string;
+  description?: string;
+  categoryId?: string;
+  brandId?: string;
+  tags?: string[];
+  shippingInformation?: string;
+  warrantyInformation?: string;
+  returnPolicy?: string;
+  specifications?: Record<string, string>;
+  featured?: boolean;
+  newArrival?: boolean;
+  sortOrder?: number;
+  approvedMediaRef?: { sourceProductId: string };
+};
+export type SaveProduct = {
+  productId?: string;
+  expectedRevision?: number;
+  operationId: string;
+  patch: ProductPatch;
+};
+export const listProducts = (request: ProductFilters, signal?: AbortSignal) =>
+  callCatalog('listAdminProducts', request, productListSchema, signal);
+export const getProduct = (productId: string, signal?: AbortSignal) =>
+  callCatalog(
+    'getAdminProduct',
+    { productId },
+    productDetailResponseSchema,
+    signal,
+  );
+export const saveProduct = (request: SaveProduct) =>
+  callCatalog('saveAdminProduct', request, productDetailResponseSchema);

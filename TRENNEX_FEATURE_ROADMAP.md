@@ -1,6 +1,8 @@
 # TrenNex Admin — Milestone C development roadmap
 
-**Current hierarchy (2026-12-03):** Major milestone **C** remains open → development phase **C4 — Catalog Management** → sub-phase **C4.1**, architecture/API proposal pending owner approval. **C4.2** trusted catalog backend is next; **D** is the next major milestone. A–K are major milestones and C1–C9 are phases within C. C3 remains conditionally accepted for its staging dashboard scope. See `CATALOG_C41_UI_PLAN.md` and backend `ADMIN_CATALOG_C41.md`; no C4 operations are implemented yet.
+**Current hierarchy (2026-12-04):** Major milestone **C** remains open → development phase **C4 — Catalog Management** → sub-phase **C4.3** locally refined. C4.1 is approved; C4.2 trusted catalog backend is locally complete and undeployed. **C4.4 product UI is next**; C4.6 remains the combined staging deployment and acceptance gate. D is the next major milestone. The enriched category/brand list contract and local verification are recorded in `CATALOG_C43_IMPLEMENTATION.md`.
+
+**Historical C4.1 hierarchy (2026-12-03):** Major milestone **C** remained open → development phase **C4** → sub-phase **C4.1**, architecture/API proposal. C4.2 was next; **D** remained the next major milestone. A–K are major milestones and C1–C9 are phases within C. C3 remains conditionally accepted for its staging dashboard scope. See `CATALOG_C41_UI_PLAN.md` and backend `ADMIN_CATALOG_C41.md`.
 
 > C3.1–C3.3 are implemented; C3.4 source review, CI, approved staging deployment and owner-confirmed live verification support **conditional C3 acceptance**. Backend PR #18 merged as `7437332`, and the callable and three indexes are deployed to staging. Web Admin PR #2 hosted validation passed by owner report; merge status is unconfirmed. Query cost/latency, scale, settlement, hosted App Check and prior A+B/C2 limits remain open. See `DEVELOPMENT_STATUS.md` for evidence and the dated acceptance snapshot.
 
@@ -20,11 +22,11 @@ This web roadmap refines Milestone C in the Android project's larger A–K roadm
 | C3.2                           | Permission-aware dashboard frontend                                                                | Implemented; owner-confirmed staging checks                     |
 | C3.3                           | Reviewed analysis and visualizations                                                               | Implemented; owner-confirmed staging checks                     |
 | C3.4                           | Integrated C3 acceptance                                                                           | Conditionally accepted for current staging scope                |
-| C4                             | Products, variants, categories and brands                                                          | C4.1 proposal; no operations implemented                        |
-| C4.1                           | Existing schema, Android compatibility, lifecycle and API contracts                                | Reviewed proposal pending owner approval                        |
-| C4.2                           | Trusted, scoped and audited catalog backend                                                        | Next; backend implementation not started                        |
-| C4.3                           | Category and brand management UI                                                                   | Active hierarchy gated on Android compatibility                 |
-| C4.4                           | Product listing, detail and draft editing UI                                                       | Publishing waits for C4.5 variant contract                      |
+| C4                             | Products, variants, categories and brands                                                          | In progress; not live accepted                                  |
+| C4.1                           | Existing schema, Android compatibility, lifecycle and API contracts                                | Approved                                                        |
+| C4.2                           | Trusted, scoped and audited catalog backend                                                        | Locally complete; undeployed                                    |
+| C4.3                           | Category and brand management UI                                                                   | Locally implemented; live acceptance C4.6                       |
+| C4.4                           | Product listing, detail and draft editing UI                                                       | Next; publishing UI remains C4.5                                |
 | C4.5                           | Variant UI and guarded product publishing/archival                                                 | Zero-stock initialization; C5 retains stock changes             |
 | C4.6                           | Combined staging deployment and acceptance                                                         | One owner-gated acceptance cycle                                |
 | C5                             | Media and inventory management                                                                     | Scoped writes and audit trail                                   |

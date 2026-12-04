@@ -38,6 +38,8 @@ export function DashboardQueryProvider({ children }: { children: ReactNode }) {
     ) {
       void client.cancelQueries({ queryKey: ['adminDashboard'] });
       client.removeQueries({ queryKey: ['adminDashboard'] });
+      void client.cancelQueries({ queryKey: ['adminCatalog'] });
+      client.removeQueries({ queryKey: ['adminCatalog'] });
     }
     previous.current = {
       uid: current,

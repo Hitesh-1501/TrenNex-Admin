@@ -1,6 +1,16 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-03, C4.3 local implementation
+## Current project position — 2026-12-04, C4.4 local implementation
+
+- **Current major milestone:** C, still open.
+- **Current development phase:** C4, Catalog Management.
+- **Current sub-phase:** C4.4, product listing, detail and draft metadata management locally implemented.
+- **Next sub-phase:** C4.5, variants and guarded publication/archival UI.
+- **Next major milestone:** D, after C acceptance.
+
+C4.1–C4.3 are locally accepted; C4.2 remains undeployed. C4.4 consumes the existing product callables with isolated mocked verification. C4.6 remains the reviewed staging deployment and combined live/browser acceptance gate. See `CATALOG_C44_IMPLEMENTATION.md`. Earlier A+B deferrals and C2/C3 conditional limitations remain open.
+
+## Historical project position — 2026-12-03, C4.3 local implementation
 
 - **Current major milestone:** C, still open.
 - **Current development phase:** C4, Catalog Management.

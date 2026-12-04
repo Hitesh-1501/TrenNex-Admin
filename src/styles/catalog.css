@@ -324,6 +324,52 @@
 .product-form .catalog-check {
   align-self: center;
 }
+.product-variants,
+.product-lifecycle {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 30px);
+}
+.product-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.product-section-heading h2,
+.product-lifecycle h2 {
+  margin: 0 0 8px;
+}
+.variant-table {
+  min-width: 820px;
+}
+.variant-attributes {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--warm-stone);
+  padding: 14px;
+  min-width: 0;
+}
+.variant-attribute-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 8px;
+}
+.readiness-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding-left: 22px;
+}
+.product-lifecycle > .button {
+  margin: 12px 8px 0 0;
+}
+@media (max-width: 390px) {
+  .variant-attribute-row {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 390px) {
   .product-toolbar label,
   .product-toolbar .field {

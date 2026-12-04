@@ -1,6 +1,6 @@
 # TrenNex Admin — Milestone C development roadmap
 
-**Current hierarchy (2026-12-04):** Major milestone **C** remains open → development phase **C4 — Catalog Management** → sub-phase **C4.4** locally implemented. C4.1–C4.3 are locally accepted; C4.2 trusted catalog backend remains undeployed. **C4.5 variant and lifecycle UI is next**; C4.6 remains the combined staging deployment and acceptance gate. D is the next major milestone. Product contracts and local verification are recorded in `CATALOG_C44_IMPLEMENTATION.md`.
+**Current hierarchy (2026-12-04):** Major milestone **C** remains open → development phase **C4 — Catalog Management** → sub-phase **C4.5** locally implemented. C4.1–C4.4 are locally accepted; C4.2 trusted catalog backend remains undeployed. **C4.6 is next**, the combined staging deployment and acceptance gate. D is the next major milestone. Variant/lifecycle contracts and local verification are recorded in `CATALOG_C45_IMPLEMENTATION.md`.
 
 **Historical C4.1 hierarchy (2026-12-03):** Major milestone **C** remained open → development phase **C4** → sub-phase **C4.1**, architecture/API proposal. C4.2 was next; **D** remained the next major milestone. A–K are major milestones and C1–C9 are phases within C. C3 remains conditionally accepted for its staging dashboard scope. See `CATALOG_C41_UI_PLAN.md` and backend `ADMIN_CATALOG_C41.md`.
 
@@ -27,7 +27,7 @@ This web roadmap refines Milestone C in the Android project's larger A–K roadm
 | C4.2                           | Trusted, scoped and audited catalog backend                                                        | Locally complete; undeployed                                    |
 | C4.3                           | Category and brand management UI                                                                   | Locally implemented; live acceptance C4.6                       |
 | C4.4                           | Product listing, detail and draft editing UI                                                       | Locally implemented; live acceptance C4.6                       |
-| C4.5                           | Variant UI and guarded product publishing/archival                                                 | Zero-stock initialization; C5 retains stock changes             |
+| C4.5                           | Variant UI and guarded product publishing/archival                                                 | Locally implemented; live acceptance C4.6                       |
 | C4.6                           | Combined staging deployment and acceptance                                                         | One owner-gated acceptance cycle                                |
 | C5                             | Media and inventory management                                                                     | Scoped writes and audit trail                                   |
 | C6                             | Banners and promotions                                                                             | Scoped publishing                                               |

@@ -4,20 +4,31 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import type { Brand, Category, ProductDetail } from '@/lib/catalog/catalog';
+import type {
+  Brand,
+  Category,
+  ProductDetail,
+  VariantDetail,
+  VariantSummary,
+} from '@/lib/catalog/catalog';
 
 export type CatalogAttemptSlot =
   | 'categorySave'
   | 'brandSave'
   | 'categoryActive'
   | 'brandActive'
-  | 'productSave';
+  | 'productSave'
+  | 'variantSave'
+  | 'variantActive'
+  | 'productPublish'
+  | 'productArchive';
 export type CatalogAttempt = {
   owner: string;
   signature: string;
   operationId: string;
   request: object;
-  record: Category | Brand | ProductDetail | null;
+  record:
+    Category | Brand | ProductDetail | VariantDetail | VariantSummary | null;
   status: 'pending' | 'uncertain';
 };
 
@@ -38,6 +49,7 @@ export type ProductView = {
   cursors: string[];
   page: number;
 };
+export type VariantView = { active: Status; cursors: string[]; page: number };
 export const initialCategories: CategoryView = {
   active: 'all',
   parent: 'all',
@@ -65,6 +77,8 @@ type Value = {
   setBrands: Dispatch<SetStateAction<BrandView>>;
   products: ProductView;
   setProducts: Dispatch<SetStateAction<ProductView>>;
+  variantViews: Record<string, VariantView>;
+  setVariantViews: Dispatch<SetStateAction<Record<string, VariantView>>>;
   attempts: Partial<Record<CatalogAttemptSlot, CatalogAttempt>>;
   recordAttempt: (slot: CatalogAttemptSlot, attempt: CatalogAttempt) => void;
   settleAttempt: (

@@ -20,6 +20,7 @@ export function CatalogViewProvider({ children }: { children: ReactNode }) {
   const [categories, setCategories] = useState(initialCategories);
   const [brands, setBrands] = useState(initialBrands);
   const [products, setProducts] = useState(initialProducts);
+  const [variantViews, setVariantViews] = useState({});
   const [attempts, setAttempts] = useState<
     Partial<Record<CatalogAttemptSlot, CatalogAttempt>>
   >({});
@@ -57,6 +58,7 @@ export function CatalogViewProvider({ children }: { children: ReactNode }) {
       setCategories(initialCategories);
       setBrands(initialBrands);
       setProducts(initialProducts);
+      setVariantViews({});
       setAttempts({});
     }
     if (fingerprint) previous.current = fingerprint;
@@ -70,6 +72,8 @@ export function CatalogViewProvider({ children }: { children: ReactNode }) {
         setBrands,
         products,
         setProducts,
+        variantViews,
+        setVariantViews,
         attempts,
         recordAttempt,
         settleAttempt,

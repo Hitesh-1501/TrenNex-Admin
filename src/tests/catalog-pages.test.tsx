@@ -61,6 +61,67 @@ function result(items = [brand], nextCursor?: string) {
 }
 
 describe('catalog page controls', () => {
+  it('retains variant cursor and operation ID through routine verification, then isolates a new grant', () => {
+    identity.uid = 'admin';
+    identity.grantVersion = 1;
+    identity.verifying = false;
+    function Probe() {
+      const { variantViews, setVariantViews, attempts, recordAttempt } =
+        useCatalogView();
+      return (
+        <>
+          <button
+            onClick={() => {
+              setVariantViews({
+                prd_abc: { active: 'active', cursors: ['', 'cursor'], page: 1 },
+              });
+              recordAttempt('variantSave', {
+                owner: catalogOwner({
+                  uid: 'admin',
+                  grantVersion: 1,
+                  scopes: ['catalog'],
+                }),
+                signature: 'draft',
+                operationId: 'same-operation',
+                request: { productId: 'prd_abc' },
+                record: null,
+                status: 'uncertain',
+              });
+            }}
+          >
+            Set variant state
+          </button>
+          <span>{variantViews.prd_abc?.cursors[1] ?? 'no cursor'}</span>
+          <span>{attempts.variantSave?.operationId ?? 'no attempt'}</span>
+        </>
+      );
+    }
+    const view = render(
+      <CatalogViewProvider>
+        <Probe />
+      </CatalogViewProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Set variant state' }));
+    expect(screen.getByText('cursor')).toBeInTheDocument();
+    expect(screen.getByText('same-operation')).toBeInTheDocument();
+    identity.verifying = true;
+    view.rerender(
+      <CatalogViewProvider>
+        <Probe />
+      </CatalogViewProvider>,
+    );
+    expect(screen.getByText('cursor')).toBeInTheDocument();
+    identity.verifying = false;
+    identity.grantVersion = 2;
+    view.rerender(
+      <CatalogViewProvider>
+        <Probe />
+      </CatalogViewProvider>,
+    );
+    expect(screen.getByText('no cursor')).toBeInTheDocument();
+    expect(screen.getByText('no attempt')).toBeInTheDocument();
+    identity.grantVersion = 1;
+  });
   it('retains product filters through revalidation and clears them on a new grant', () => {
     identity.uid = 'admin';
     identity.grantVersion = 1;

@@ -46,3 +46,12 @@ export const getProduct = (productId: string, signal?: AbortSignal) =>
   );
 export const saveProduct = (request: SaveProduct) =>
   callCatalog('saveAdminProduct', request, productDetailResponseSchema);
+export type ProductTransition = {
+  productId: string;
+  expectedRevision: number;
+  operationId: string;
+};
+export const publishProduct = (request: ProductTransition) =>
+  callCatalog('publishAdminProduct', request, productDetailResponseSchema);
+export const archiveProduct = (request: ProductTransition) =>
+  callCatalog('archiveAdminProduct', request, productDetailResponseSchema);

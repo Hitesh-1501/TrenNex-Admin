@@ -58,6 +58,18 @@ export function ProductsPage() {
     owner && attempts.productSave?.owner === owner
       ? attempts.productSave
       : null;
+  const productBusy = Boolean(
+    owner &&
+    (
+      [
+        'productSave',
+        'variantSave',
+        'variantActive',
+        'productPublish',
+        'productArchive',
+      ] as const
+    ).some((slot) => attempts[slot]?.owner === owner),
+  );
   const categories = useInfiniteQuery({
     queryKey: products.session
       ? catalogKey(products.session, STAGING_PROJECT_ID, 'categories', [
@@ -120,11 +132,11 @@ export function ProductsPage() {
           <p>Review product drafts and approved catalog information.</p>
         </div>
         <Link
-          className={`button button-primary${attempt ? ' product-link-disabled' : ''}`}
-          to={attempt ? '#' : '/products/new'}
-          aria-disabled={Boolean(attempt)}
+          className={`button button-primary${productBusy ? ' product-link-disabled' : ''}`}
+          to={productBusy ? '#' : '/products/new'}
+          aria-disabled={productBusy}
           onClick={(event) => {
-            if (attempt) event.preventDefault();
+            if (productBusy) event.preventDefault();
           }}
         >
           <Plus size={16} aria-hidden="true" /> Create draft

@@ -125,6 +125,55 @@ export const productDetailResponseSchema = z.strictObject({
 });
 export type ProductSummary = z.infer<typeof productSummarySchema>;
 export type ProductDetail = z.infer<typeof productDetailSchema>;
+const variantFields = {
+  id: idSchema,
+  productId: idSchema,
+  sku: z.string().regex(/^[A-Z0-9_-]{1,64}$/),
+  name: nameSchema,
+  attributes: z
+    .record(
+      z
+        .string()
+        .regex(/^[A-Za-z0-9][A-Za-z0-9 _-]*$/)
+        .max(40),
+      z.string().min(1).max(120),
+    )
+    .refine((value) => Object.keys(value).length <= 30),
+  priceMinor: z.number().int().min(1).max(1_000_000_000_000),
+  mrpMinor: z.number().int().min(1).max(1_000_000_000_000),
+  active: z.boolean(),
+  sortOrder: sortOrderSchema,
+  revision: z.number().int().positive(),
+};
+export const variantSummarySchema = z
+  .strictObject(variantFields)
+  .refine((value) => value.mrpMinor >= value.priceMinor);
+export const variantDetailSchema = z
+  .strictObject({
+    ...variantFields,
+    image: productImageSchema.nullable(),
+  })
+  .refine((value) => value.mrpMinor >= value.priceMinor);
+export const variantListSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  result: z.strictObject({
+    items: z.array(variantSummarySchema).max(50),
+    nextCursor: z.string().min(1).max(2048).optional(),
+  }),
+});
+export const variantDetailResponseSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  result: z.strictObject({ variant: variantDetailSchema }),
+});
+export const variantMutationSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  result: z.strictObject({
+    variant: variantDetailSchema,
+    productRevision: z.number().int().positive(),
+  }),
+});
+export type VariantSummary = z.infer<typeof variantSummarySchema>;
+export type VariantDetail = z.infer<typeof variantDetailSchema>;
 export type Category = z.infer<typeof categorySchema>;
 export type Brand = z.infer<typeof brandSchema>;
 

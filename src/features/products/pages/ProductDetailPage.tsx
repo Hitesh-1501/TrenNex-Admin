@@ -10,6 +10,8 @@ import { ProductForm } from '../components/ProductForm';
 import { ProductStatus } from '../components/ProductStatus';
 import { useProduct } from '../hooks/useProducts';
 import { productDate, productPrice } from '../utils/product';
+import { VariantsSection } from '../variants/components/VariantsSection';
+import { ProductLifecycle } from '../lifecycle/components/ProductLifecycle';
 
 export function ProductDetailPage() {
   const { productId } = useParams();
@@ -18,6 +20,10 @@ export function ProductDetailPage() {
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState('');
+  const [revisionFloor, setRevisionFloor] = useState<{
+    productId: string;
+    revision: number;
+  } | null>(null);
   const product = useProduct(validId === 'new' ? null : validId);
   const { attempts } = useCatalogView();
   const owner = product.session ? catalogOwner(product.session) : null;
@@ -25,6 +31,18 @@ export function ProductDetailPage() {
     owner && attempts.productSave?.owner === owner
       ? attempts.productSave
       : null;
+  const relatedAttempts =
+    owner &&
+    (
+      [
+        'variantSave',
+        'variantActive',
+        'productPublish',
+        'productArchive',
+      ] as const
+    )
+      .map((slot) => attempts[slot])
+      .filter((item) => item?.owner === owner);
   if (!validId)
     return (
       <div className="page-stack">
@@ -35,10 +53,16 @@ export function ProductDetailPage() {
     );
   const creating = validId === 'new';
   const record = creating ? null : product.query.data?.result.product;
+  const parentStale = Boolean(
+    record &&
+    revisionFloor?.productId === record.id &&
+    record.revision < revisionFloor.revision,
+  );
   const canEdit = record?.status !== 'ARCHIVED';
   const conflictingAttempt =
     attempt &&
     (creating ? Boolean(attempt.record) : attempt.record?.id !== validId);
+  const blocked = Boolean(attempt || relatedAttempts?.length);
   return (
     <div className="page-stack catalog-page product-page">
       <header className="page-heading">
@@ -207,10 +231,7 @@ export function ProductDetailPage() {
             <p>Returns: {record.returnPolicy || 'Not provided'}</p>
           </div>
           {canEdit && !editing && (
-            <Button
-              disabled={Boolean(attempt)}
-              onClick={() => setEditing(true)}
-            >
+            <Button disabled={blocked} onClick={() => setEditing(true)}>
               Edit product metadata
             </Button>
           )}
@@ -219,9 +240,40 @@ export function ProductDetailPage() {
           )}
         </section>
       )}
+      {record && product.session && (
+        <>
+          <VariantsSection
+            product={record}
+            onChanged={(revision) => {
+              setRevisionFloor({ productId: record.id, revision });
+              void product.refresh();
+            }}
+          />
+          <ProductLifecycle
+            product={record}
+            session={product.session}
+            pending={
+              parentStale ||
+              product.publish.isPending ||
+              product.archive.isPending
+            }
+            onPublish={async (request) => {
+              await product.publish.mutateAsync(request);
+            }}
+            onArchive={async (request) => {
+              await product.archive.mutateAsync(request);
+            }}
+            onConfirmed={(message) => {
+              setNotice(message);
+              void product.refresh();
+            }}
+          />
+        </>
+      )}
       {(creating || (record && editing && canEdit)) &&
         product.session &&
-        !conflictingAttempt && (
+        !conflictingAttempt &&
+        !relatedAttempts?.length && (
           <section
             className="surface product-editor"
             aria-label={creating ? 'Create draft' : 'Edit product'}

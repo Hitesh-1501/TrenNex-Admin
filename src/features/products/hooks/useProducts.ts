@@ -8,6 +8,8 @@ import {
   getProduct,
   listProducts,
   saveProduct,
+  publishProduct,
+  archiveProduct,
   type ProductFilters,
 } from '../services/products.service';
 
@@ -72,7 +74,7 @@ export function useProduct(productId: string | null) {
   useFailClosed(query.error);
   const save = useMutation({
     mutationFn: saveProduct,
-    onError: (error) => {
+    onError: (error: unknown) => {
       if (
         error instanceof CatalogFailure &&
         (error.kind === 'denied' || error.kind === 'expired')
@@ -86,10 +88,35 @@ export function useProduct(productId: string | null) {
       ]);
     },
   });
+  const transitionOptions = {
+    onError: (error: unknown) => {
+      if (
+        error instanceof CatalogFailure &&
+        (error.kind === 'denied' || error.kind === 'expired')
+      )
+        failClosed(error.kind);
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ['adminCatalog'] }),
+        client.invalidateQueries({ queryKey: ['adminDashboard'] }),
+      ]);
+    },
+  };
+  const publish = useMutation({
+    mutationFn: publishProduct,
+    ...transitionOptions,
+  });
+  const archive = useMutation({
+    mutationFn: archiveProduct,
+    ...transitionOptions,
+  });
   return {
     session,
     query,
     save,
+    publish,
+    archive,
     refresh: () => query.refetch({ cancelRefetch: false }),
   };
 }

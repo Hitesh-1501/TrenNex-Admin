@@ -1,6 +1,8 @@
 # TrenNex Admin architecture
 
-**Current hierarchy (2026-12-04):** Major milestone C remains open → development phase C4 → sub-phase C4.5 locally implemented. C4.2 trusted backend is locally complete but undeployed. C4.6 is the next combined backend-first staging and live acceptance gate. See `CATALOG_C45_IMPLEMENTATION.md` for the populated variant/lifecycle structure and exact contracts. Earlier C4 checkpoints below are historical.
+**Current C4 quality gate (2026-12-04):** `CATALOG_C4_REFINEMENT.md` supersedes the C4.5 contract snapshot below. The feature-first boundaries remain: products owns variant/lifecycle/media picker UI and hooks; `catalog-view` owns grant-scoped mutation recovery; shared `lib/catalog` owns strict wire schemas; services alone invoke Firebase. New trusted backend references, readiness and reconciliation callables remain undeployed. The prior position below is historical.
+
+**Historical C4.5 hierarchy (2026-12-04):** Major milestone C remains open → development phase C4 → sub-phase C4.5 locally implemented. C4.2 trusted backend is locally complete but undeployed. C4.6 is the next combined backend-first staging and live acceptance gate. See `CATALOG_C45_IMPLEMENTATION.md` for the populated variant/lifecycle structure and exact contracts. Earlier C4 checkpoints below are historical.
 
 The product feature now owns product-scoped variant presentation, Query coordination, typed callable services and pure form validation, plus publication readiness and confirmation UI. Shared catalog schemas strictly validate variant detail/list/mutation and product transition envelopes. Variant filters and exact mutation attempts persist in grant-scoped memory through routine verification. The existing protected Query provider cancels/removes all product and variant data on identity/grant loss. No inventory quantity read, direct Firebase write, live C4 access or backend change was added.
 

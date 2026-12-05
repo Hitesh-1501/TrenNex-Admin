@@ -1,5 +1,7 @@
 # C4.3 category and brand management UI
 
+> **Historical C4.3 snapshot.** Current icon discovery and bounded reference contracts are in `CATALOG_C4_REFINEMENT.md`; C4.6 remains the live acceptance gate.
+
 **Current local contract refinement, 2026-12-04.** Major milestone C remains open. C4.1 is approved; C4.2 is locally complete but undeployed. C4.3 implements the two catalog management screens against the enriched C4.2.1 callable list contract. C4.4 product UI is next. C4.6 remains the combined backend deployment, migration/index review, live catalog integration and Android compatibility acceptance gate.
 
 ## Populated structure

@@ -1,6 +1,8 @@
 # TrenNex Admin Studio
 
-**Project position (2026-12-04):** Major milestone **C** remains open. Development phase **C4 — Catalog Management** is at **C4.5**, with product-scoped variant management and guarded publication/archival UI locally implemented after C4.4. C4.2 trusted backend remains undeployed. C4.6 is the combined staging acceptance gate; **D** is the next major milestone. C3 retains conditional staging dashboard acceptance. See `CATALOG_C45_IMPLEMENTATION.md` for exact contracts and limitations. No live C4 catalog operation is claimed.
+**Current C4 quality gate (2026-12-04):** C4.1–C4.5 are locally implemented and the consolidated pre-deployment refinement is locally verified. C4.6 staging deployment and live acceptance remain pending; C and development phase C4 are open. See `CATALOG_C4_REFINEMENT.md`. The C4.5 position immediately below is a historical implementation snapshot.
+
+**Historical C4.5 project position (2026-12-04):** Major milestone **C** remains open. Development phase **C4 — Catalog Management** is at **C4.5**, with product-scoped variant management and guarded publication/archival UI locally implemented after C4.4. C4.2 trusted backend remains undeployed. C4.6 is the combined staging acceptance gate; **D** is the next major milestone. C3 retains conditional staging dashboard acceptance. See `CATALOG_C45_IMPLEMENTATION.md` for exact contracts and limitations. No live C4 catalog operation is claimed.
 
 **C3 acceptance:** The trusted dashboard callable and three indexes are deployed in staging. Backend PR #18 merged as `7437332`; its CI passed 4/4 and the staging workflow passed 5/5 jobs by owner report. Web Admin PR #2 hosted validation passed by owner report; its merge status is unconfirmed. The owner confirmed nine live dashboard/security/Android checks. See `DEVELOPMENT_STATUS.md` for the historical 3 December snapshot, evidence boundaries and remaining limits. Milestone C remains open.
 

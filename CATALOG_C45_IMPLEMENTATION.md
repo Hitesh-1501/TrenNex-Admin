@@ -1,5 +1,7 @@
 # C4.5 variant management and product lifecycle UI
 
+> **Historical C4.5 snapshot.** Variant list images, approved media browsing, server readiness and reload reconciliation now follow `CATALOG_C4_REFINEMENT.md`.
+
 **Local implementation, 2026-12-04.** Major milestone C and development phase C4 remain open. C4.1–C4.4 are locally accepted; the C4.2 backend is still undeployed. C4.6 owns backend-first staging deployment, migration/index review and combined live/browser/Android acceptance.
 
 ## Populated feature structure

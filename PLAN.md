@@ -1,6 +1,10 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-04, C4.5 local implementation
+## Current project position — 2026-12-04, C4 pre-deployment refinement
+
+Major milestone **C** remains open; development phase **C4** is at its consolidated pre-deployment quality gate after locally implemented sub-phases C4.1–C4.5. **C4.6** is next for reviewed staging deployment and live/browser/Android acceptance. **D** is the next major milestone. See `CATALOG_C4_REFINEMENT.md`; prior positions below are historical. A+B deferrals and C2/C3 conditional limits remain unchanged.
+
+## Historical project position — 2026-12-04, C4.5 local implementation
 
 - **Current major milestone:** C, still open.
 - **Current development phase:** C4, Catalog Management.

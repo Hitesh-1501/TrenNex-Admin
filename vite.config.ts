@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => ({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
     environment: 'jsdom',
+    maxWorkers: 4,
     setupFiles: ['./src/tests/setup.ts'],
     css: true,
     env: {

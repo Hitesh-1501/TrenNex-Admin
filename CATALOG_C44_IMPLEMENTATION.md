@@ -1,5 +1,7 @@
 # C4.4 product management UI
 
+> **Historical C4.4 snapshot.** Bounded reference lookup and approved media browsing supersede the known-ID limitations below; see `CATALOG_C4_REFINEMENT.md`.
+
 **Local implementation, 2026-12-04.** Major milestone C remains open at development phase C4, sub-phase C4.4. C4.1–C4.3 are locally accepted. The C4.2 backend remains undeployed; no C4 live Firebase operation or browser acceptance is claimed. C4.5 owns variants and publication/archival controls; C4.6 owns the combined staging deployment and live acceptance.
 
 ## Populated feature structure

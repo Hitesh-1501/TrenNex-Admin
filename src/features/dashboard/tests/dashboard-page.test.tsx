@@ -1,6 +1,6 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { useEffect } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { AdminSession } from '@/features/authorization';
 import { DashboardQueryProvider } from '@/app/providers/DashboardQueryProvider';
@@ -11,6 +11,7 @@ import { DashboardFailure } from '../types/dashboard.types';
 import { fullResponse, fullSession } from './fixtures';
 import { dashboardDefaults, dashboardIdentity } from '../utils/dashboard';
 import { STAGING_PROJECT_ID } from '@/config/environment';
+import { catalogKey } from '@/lib/catalog/catalog';
 
 const cacheObserver = vi.fn<(client: QueryClient) => void>();
 function cacheClient(): QueryClient {
@@ -67,6 +68,11 @@ vi.mock('recharts', () => {
     YAxis: Empty,
     Tooltip: Empty,
   };
+});
+
+beforeAll(async () => {
+  // Resolve the production lazy chart module before timed UI assertions begin.
+  await import('../components/charts/DashboardCharts');
 });
 
 function tree() {
@@ -325,6 +331,13 @@ describe('trusted dashboard presentation and lifecycle', () => {
       dashboardDefaults,
     );
     expect(cacheClient().getQueryData(oldKey)).toBeDefined();
+    const catalogOldKey = catalogKey(
+      fullSession,
+      STAGING_PROJECT_ID,
+      'categories',
+      ['all', 'all', 'first'],
+    );
+    cacheClient().setQueryData(catalogOldKey, { items: [{ id: 'private' }] });
     context.uid = 'admin-two';
     context.session = {
       ...fullSession,
@@ -338,6 +351,7 @@ describe('trusted dashboard presentation and lifecycle', () => {
     });
     view.rerender(tree());
     expect(cacheClient().getQueryData(oldKey)).toBeUndefined();
+    expect(cacheClient().getQueryData(catalogOldKey)).toBeUndefined();
     await waitFor(() =>
       expect(fetchAdminDashboard).toHaveBeenCalledWith(
         context.session,

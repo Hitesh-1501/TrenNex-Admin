@@ -1,19 +1,58 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-02
+## Current project position — 2026-12-04, C4 pre-deployment refinement
+
+Major milestone **C** remains open; development phase **C4** is at its consolidated pre-deployment quality gate after locally implemented sub-phases C4.1–C4.5. **C4.6** is next for reviewed staging deployment and live/browser/Android acceptance. **D** is the next major milestone. See `CATALOG_C4_REFINEMENT.md`; prior positions below are historical. A+B deferrals and C2/C3 conditional limits remain unchanged.
+
+## Historical project position — 2026-12-04, C4.5 local implementation
+
+- **Current major milestone:** C, still open.
+- **Current development phase:** C4, Catalog Management.
+- **Current sub-phase:** C4.5, product-scoped variants and guarded publication/archival UI locally implemented.
+- **Next sub-phase:** C4.6, backend-first staging deployment and combined live acceptance.
+- **Next major milestone:** D, after C acceptance.
+
+C4.1–C4.4 are locally accepted; C4.2 remains undeployed. C4.5 uses isolated mocked verification and retains C5 inventory/media boundaries. See `CATALOG_C45_IMPLEMENTATION.md`. Earlier A+B deferrals and C2/C3 conditional limits remain open.
+
+## Historical project position — 2026-12-04, C4.4 local implementation
+
+- **Current major milestone:** C, still open.
+- **Current development phase:** C4, Catalog Management.
+- **Current sub-phase:** C4.4, product listing, detail and draft metadata management locally implemented.
+- **Next sub-phase:** C4.5, variants and guarded publication/archival UI.
+- **Next major milestone:** D, after C acceptance.
+
+C4.1–C4.3 are locally accepted; C4.2 remains undeployed. C4.4 consumes the existing product callables with isolated mocked verification. C4.6 remains the reviewed staging deployment and combined live/browser acceptance gate. See `CATALOG_C44_IMPLEMENTATION.md`. Earlier A+B deferrals and C2/C3 conditional limitations remain open.
+
+## Historical project position — 2026-12-03, C4.3 local implementation
+
+- **Current major milestone:** C, still open.
+- **Current development phase:** C4, Catalog Management.
+- **Current sub-phase:** C4.3, category and brand UI locally implemented against the C4.2.1 contract.
+- **Next sub-phase:** C4.4, product management UI.
+- **Next major milestone:** D, after C acceptance.
+
+C4.1 is approved and C4.2 is locally complete but undeployed. C4.3 uses local mocked verification; no live C4 Firebase read or mutation is claimed. C4.6 remains the reviewed staging deployment and combined acceptance gate. See `CATALOG_C43_IMPLEMENTATION.md`. Earlier A+B deferrals and C2/C3 conditional limitations remain open.
+
+## Historical project position — 2026-12-03, C4.1 review
 
 - **Current major milestone:** C (Protected Admin Dashboard).
-- **Current development phase:** C3 (real administrator dashboard).
-- **Current sub-phase:** C3.4, pre-merge preparation.
-- **Current execution step:** C3.4.1, documentation and Web Admin CI readiness.
-- **Next development phase:** C4, after C3 acceptance.
+- **Current development phase:** C4 (Catalog Management).
+- **Current sub-phase:** C4.1 (architecture, schema review and API contracts), proposed pending owner approval.
+- **Next sub-phase:** C4.2 (trusted catalog backend), not started.
 - **Next major milestone:** D, after Milestone C acceptance.
 
-A–K are major milestones. C1–C9 are development phases within Milestone C. C3.1–C3.4 are sub-phases within C3. The status above supersedes dated checkpoints below.
+A–K are major milestones. C1–C9 are development phases within Milestone C. C4.1–C4.6 are proposed sub-phases within C4. C3 is conditionally accepted for its staging dashboard scope; Milestone C remains open. The status above supersedes dated checkpoints below. See `CATALOG_C41_UI_PLAN.md` and the backend `ADMIN_CATALOG_C41.md` for the C4.1 proposal and unresolved owner decisions.
 
-C3.4.1 repository review conditionally passed. Documentation synchronization and validation-only Web Admin CI are prepared for PR review; backend staging deployment and combined acceptance remain later C3.4 work.
+**Proposed sequence:** C4.2 trusted backend and migration gates; C4.3 category/brand UI; C4.4 product draft/list/detail UI; C4.5 variants and publish/archive UI; C4.6 one combined staging deployment and acceptance cycle. Active subcategories wait for Android hierarchy compatibility. C5 retains media uploads and stock adjustment. No C4 application code is implemented in C4.1.
 
-C3.2 replaces the staging Overview placeholder with a scoped, Zod-validated `getAdminDashboard` client and responsive Obsidian & Copper UI. It is locally implemented and tested; the C3.1 callable/indexes still require separately approved staging deployment, followed by live verification. C3.3 charts/insights are locally implemented; C3.4 acceptance remains open. Do not mark C3 or Milestone C complete. C1 local preview, C2 conditional acceptance and A+B deferrals retain their documented status.
+## Historical C3 final acceptance position — 2026-12-03
+
+C3 is **conditionally accepted for the current staging scope** on the owner-reported nine live checks and the automated/deployment evidence recorded in `DEVELOPMENT_STATUS.md`. Backend PR #18 merged as `7437332`; the approved staging deployment completed with the callable and three indexes. Web Admin PR #2 passed hosted validation; its merge status has not been independently confirmed. Milestone C remains open; C4 is next. Query latency and billing, larger-scale behavior, hosted Web App Check, settlement data, prior A+B deferrals and C2 limits remain open.
+
+## Historical C3.4.1 planning checkpoint — superseded
+
+C3.2 replaced the staging Overview placeholder with a scoped, Zod-validated `getAdminDashboard` client and responsive Obsidian & Copper UI. At this checkpoint, the C3.1 callable/indexes still required separately approved staging deployment and live verification. C3.3 charts/insights were locally implemented; C3.4 acceptance was open. C1 local preview, C2 conditional acceptance and A+B deferrals retained their documented status.
 
 C1 and C2.1–C2.3 are complete at their documented acceptance levels. C2.4.1 SDK integration, C2.4.2 staging Console provider configuration, C2.4.3 private local debug-token registration/server verification and C2.4.4 manual regression/monitoring review are complete. **Sub-phase C2.4 and development phase C2 are conditionally accepted for staging monitoring only.** The owner reports App Check VALID and Auth VALID on `getAdminSession`, five manual web/Android regressions passed, and project-wide service monitoring percentages. Enforcement remains disabled. Genuine hosted reCAPTCHA browser attestation, genuine Android Play Integrity, unverified-traffic investigation, assessment costs/billing budget, production configuration and enforcement readiness remain deferred. C3.3 is locally implemented, while C3.4, C4–C9 and major milestones D–K remain planned. A+B deferrals remain deferred, not passed.
 

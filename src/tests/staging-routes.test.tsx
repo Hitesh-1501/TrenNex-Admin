@@ -1,6 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import App from '@/app/App';
 import { createStagingAuthClient } from '@/features/auth/services/auth.service';
 import type { AuthClient } from '@/features/auth/types/auth.types';
@@ -21,6 +29,10 @@ vi.mock(
     createAuthorizationClient: vi.fn(),
   }),
 );
+beforeAll(async () => {
+  // The route is lazy in the application; await its module load outside waitFor.
+  await import('@/routes/AuthenticationGate');
+});
 afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
   vi.mocked(createAuthorizationClient).mockResolvedValue({
@@ -46,6 +58,32 @@ const staging = () => {
 };
 
 describe('application environment routing', () => {
+  it('denies a direct product-detail URL without a trusted catalog grant', async () => {
+    staging();
+    const client: AuthClient = {
+      subscribe: (listener) => {
+        listener({ uid: 'test-user', email: null });
+        return vi.fn();
+      },
+      signIn: vi.fn(),
+      sendReset: vi.fn(),
+      signOut: vi.fn(async () => undefined),
+    };
+    vi.mocked(createStagingAuthClient).mockResolvedValue(client);
+    render(
+      <MemoryRouter initialEntries={['/products/prd_abc']}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Administrator access is unavailable.' },
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Edit product metadata')).not.toBeInTheDocument();
+  });
   it('blocks all management and showcase paths in staging, even with a signed-in identity', async () => {
     staging();
     const client: AuthClient = {

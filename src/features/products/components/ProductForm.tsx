@@ -8,6 +8,8 @@ import { STAGING_PROJECT_ID } from '@/config/environment';
 import { listCategories } from '@/features/categories';
 import { listBrands } from '@/features/brands';
 import { useCatalogView } from '@/features/catalog-view';
+import { useProductReferences } from '../hooks/useProductReferences';
+import { ApprovedMediaPicker } from './ApprovedMediaPicker';
 import { useAuthorization, type AdminSession } from '@/features/authorization';
 import {
   CatalogFailure,
@@ -46,6 +48,7 @@ export function ProductForm({
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
@@ -122,6 +125,16 @@ export function ProductForm({
     categories.data?.pages.flatMap((page) => page.result.items) ?? [];
   const brandItems =
     brands.data?.pages.flatMap((page) => page.result.items) ?? [];
+  const references = useProductReferences(
+    record?.categoryId ? [record.categoryId] : [],
+    record?.brandId ? [record.brandId] : [],
+  );
+  const currentCategory = references.data?.result.categories.find(
+    (item) => item.id === record?.categoryId,
+  );
+  const currentBrand = references.data?.result.brands.find(
+    (item) => item.id === record?.brandId,
+  );
   const submit = handleSubmit(async (values) => {
     let patch;
     try {
@@ -207,7 +220,8 @@ export function ProductForm({
                   (item) => item.id === record.categoryId,
                 ) && (
                   <option value={record.categoryId}>
-                    Current category ({record.categoryId})
+                    {currentCategory?.name ??
+                      `Current category (${record.categoryId})`}
                   </option>
                 )}
               {categoryItems.map((item) => (
@@ -225,7 +239,7 @@ export function ProductForm({
               {record?.brandId &&
                 !brandItems.some((item) => item.id === record.brandId) && (
                   <option value={record.brandId}>
-                    Current brand ({record.brandId})
+                    {currentBrand?.name ?? `Current brand (${record.brandId})`}
                   </option>
                 )}
               {brandItems.map((item) => (
@@ -334,16 +348,25 @@ export function ProductForm({
       </section>
       <section className="product-form-section">
         <h2>Existing approved media</h2>
+        <ApprovedMediaPicker
+          variant={false}
+          onSelect={(sourceProductId) =>
+            setValue('sourceProductId', sourceProductId, {
+              shouldValidate: true,
+            })
+          }
+        />
         <label>
-          Copy from known product ID{' '}
+          Selected source product ID{' '}
           <Input
             {...register('sourceProductId')}
+            readOnly
             aria-invalid={Boolean(errors.sourceProductId)}
           />
         </label>
         <p className="catalog-note">
-          Only a known existing product ID is accepted. The backend checks its
-          approved media. There is no media browser or upload API in C4.4.
+          Choose an existing approved image above. The backend validates the
+          source again before saving.
         </p>
         {record?.thumbnail && (
           <img

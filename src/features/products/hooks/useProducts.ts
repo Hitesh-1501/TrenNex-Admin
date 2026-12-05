@@ -83,7 +83,11 @@ export function useProduct(productId: string | null) {
     },
     onSuccess: async () => {
       await Promise.all([
-        client.invalidateQueries({ queryKey: ['adminCatalog'] }),
+        client.invalidateQueries({
+          queryKey: session
+            ? catalogKey(session, STAGING_PROJECT_ID, 'products', [])
+            : ['adminCatalog'],
+        }),
         client.invalidateQueries({ queryKey: ['adminDashboard'] }),
       ]);
     },
@@ -98,7 +102,11 @@ export function useProduct(productId: string | null) {
     },
     onSuccess: async () => {
       await Promise.all([
-        client.invalidateQueries({ queryKey: ['adminCatalog'] }),
+        client.invalidateQueries({
+          queryKey: session
+            ? catalogKey(session, STAGING_PROJECT_ID, 'products', [])
+            : ['adminCatalog'],
+        }),
         client.invalidateQueries({ queryKey: ['adminDashboard'] }),
       ]);
     },

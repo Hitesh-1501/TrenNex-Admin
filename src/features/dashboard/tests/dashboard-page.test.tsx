@@ -1,6 +1,6 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { useEffect } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { AdminSession } from '@/features/authorization';
 import { DashboardQueryProvider } from '@/app/providers/DashboardQueryProvider';
@@ -68,6 +68,11 @@ vi.mock('recharts', () => {
     YAxis: Empty,
     Tooltip: Empty,
   };
+});
+
+beforeAll(async () => {
+  // Resolve the production lazy chart module before timed UI assertions begin.
+  await import('../components/charts/DashboardCharts');
 });
 
 function tree() {

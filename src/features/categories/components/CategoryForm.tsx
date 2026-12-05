@@ -79,12 +79,28 @@ export function CategoryForm({
     retry: false,
     refetchOnMount: false,
   });
+  const icons = useInfiniteQuery({
+    queryKey: catalogKey(session, STAGING_PROJECT_ID, 'categories', [
+      'icon-picker',
+    ]),
+    initialPageParam: '' as string,
+    queryFn: ({ pageParam, signal }) =>
+      listCategories(
+        { limit: 25, ...(pageParam ? { cursor: pageParam } : {}) },
+        signal,
+      ),
+    getNextPageParam: (page) => page.result.nextCursor,
+    retry: false,
+    refetchOnMount: false,
+  });
   const choices = roots.data?.pages.flatMap((page) => page.result.items) ?? [];
+  const iconChoices =
+    icons.data?.pages.flatMap((page) => page.result.items) ?? [];
   const iconSourceCategoryId = useWatch({
     control,
     name: 'iconSourceCategoryId',
   });
-  const selectedIconSource = choices.find(
+  const selectedIconSource = iconChoices.find(
     (choice) => choice.id === iconSourceCategoryId,
   );
   useEffect(() => {
@@ -94,6 +110,13 @@ export function CategoryForm({
     )
       failClosed(roots.error.kind);
   }, [roots.error, failClosed]);
+  useEffect(() => {
+    if (
+      icons.error instanceof CatalogFailure &&
+      (icons.error.kind === 'denied' || icons.error.kind === 'expired')
+    )
+      failClosed(icons.error.kind);
+  }, [icons.error, failClosed]);
   const submit = handleSubmit(async (values) => {
     const patch = {
       name: values.name,
@@ -205,7 +228,7 @@ export function CategoryForm({
         Copy approved icon from{' '}
         <select className="field" {...register('iconSourceCategoryId')}>
           <option value="">Do not copy an icon</option>
-          {choices
+          {iconChoices
             .filter((choice) => choice.id !== record?.id && choice.icon)
             .map((choice) => (
               <option key={choice.id} value={choice.id}>
@@ -245,6 +268,20 @@ export function CategoryForm({
         <p role="alert" className="catalog-error">
           {catalogMessage(roots.error)} Root choices unavailable.
         </p>
+      )}
+      {icons.isError && (
+        <p role="alert" className="catalog-error">
+          {catalogMessage(icons.error)} Icon choices unavailable.
+        </p>
+      )}
+      {icons.hasNextPage && (
+        <Button
+          variant="secondary"
+          onClick={() => void icons.fetchNextPage()}
+          disabled={icons.isFetchingNextPage}
+        >
+          {icons.isFetchingNextPage ? 'Loading…' : 'Load more icon sources'}
+        </Button>
       )}
       {roots.hasNextPage && (
         <Button

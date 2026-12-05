@@ -186,6 +186,9 @@ let view = {
 vi.mock('../hooks/useProducts', () => ({
   useProducts: (...args: unknown[]) => mockProducts(...args),
 }));
+vi.mock('../hooks/useProductReferences', () => ({
+  useProductReferences: () => ({ data: undefined }),
+}));
 vi.mock('@/features/catalog-view', () => ({
   useCatalogView: () => ({
     products: view,

@@ -9,6 +9,7 @@ import { catalogOwner, idSchema } from '@/lib/catalog/catalog';
 import { ProductForm } from '../components/ProductForm';
 import { ProductStatus } from '../components/ProductStatus';
 import { useProduct } from '../hooks/useProducts';
+import { useProductReferences } from '../hooks/useProductReferences';
 import { productDate, productPrice } from '../utils/product';
 import { VariantsSection } from '../variants/components/VariantsSection';
 import { ProductLifecycle } from '../lifecycle/components/ProductLifecycle';
@@ -43,6 +44,14 @@ export function ProductDetailPage() {
     )
       .map((slot) => attempts[slot])
       .filter((item) => item?.owner === owner);
+  const references = useProductReferences(
+    validId !== 'new' && product.query.data?.result.product.categoryId
+      ? [product.query.data.result.product.categoryId]
+      : [],
+    validId !== 'new' && product.query.data?.result.product.brandId
+      ? [product.query.data.result.product.brandId]
+      : [],
+  );
   if (!validId)
     return (
       <div className="page-stack">
@@ -53,6 +62,12 @@ export function ProductDetailPage() {
     );
   const creating = validId === 'new';
   const record = creating ? null : product.query.data?.result.product;
+  const categoryName = references.data?.result.categories.find(
+    (item) => item.id === record?.categoryId,
+  )?.name;
+  const brandName = references.data?.result.brands.find(
+    (item) => item.id === record?.brandId,
+  )?.name;
   const parentStale = Boolean(
     record &&
     revisionFloor?.productId === record.id &&
@@ -157,11 +172,11 @@ export function ProductDetailPage() {
           <dl className="product-facts">
             <div>
               <dt>Category</dt>
-              <dd>{record.categoryId ?? 'Unassigned'}</dd>
+              <dd>{categoryName ?? record.categoryId ?? 'Unassigned'}</dd>
             </div>
             <div>
               <dt>Brand</dt>
-              <dd>{record.brandId ?? 'Unassigned'}</dd>
+              <dd>{brandName ?? record.brandId ?? 'Unassigned'}</dd>
             </div>
             <div>
               <dt>From price</dt>

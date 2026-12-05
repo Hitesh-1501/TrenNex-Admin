@@ -8,6 +8,9 @@ const useProduct = vi.fn();
 vi.mock('../hooks/useProducts', () => ({
   useProduct: (...args: unknown[]) => useProduct(...args),
 }));
+vi.mock('../hooks/useProductReferences', () => ({
+  useProductReferences: () => ({ data: undefined }),
+}));
 vi.mock('@/features/catalog-view', () => ({
   useCatalogView: () => ({ attempts: {} }),
 }));

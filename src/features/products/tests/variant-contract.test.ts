@@ -54,6 +54,7 @@ const summary = {
   active: variant.active,
   sortOrder: variant.sortOrder,
   revision: variant.revision,
+  image: variant.image,
 };
 const product: ProductDetail = {
   id: 'prd_abc',
@@ -86,7 +87,7 @@ const product: ProductDetail = {
 };
 
 describe('C4.5 callable wire contracts', () => {
-  it('validates bounded variant summaries and details without inventory quantities', () => {
+  it('validates bounded variant summaries with approved media and no inventory quantities', () => {
     expect(
       variantListSchema.parse({
         schemaVersion: 1,
@@ -100,11 +101,11 @@ describe('C4.5 callable wire contracts', () => {
       }).result.variant.image?.altText,
     ).toBe('Red product');
     expect(
-      variantListSchema.safeParse({
+      variantListSchema.parse({
         schemaVersion: 1,
-        result: { items: [{ ...summary, image: variant.image }] },
-      }).success,
-    ).toBe(false);
+        result: { items: [summary] },
+      }).result.items[0].image?.altText,
+    ).toBe('Red product');
     expect(
       variantDetailResponseSchema.safeParse({
         schemaVersion: 1,

@@ -17,6 +17,7 @@ import {
 } from '@/lib/catalog/catalog';
 import { ProductList } from '../components/ProductList';
 import { useProducts } from '../hooks/useProducts';
+import { useProductReferences } from '../hooks/useProductReferences';
 import { normalizedPrefix } from '../utils/product';
 
 export function ProductsPage() {
@@ -116,11 +117,22 @@ export function ProductsPage() {
     categories.data?.pages.flatMap((result) => result.result.items) ?? [];
   const brandItems =
     brands.data?.pages.flatMap((result) => result.result.items) ?? [];
-  const categoryNames = new Map(
-    categoryItems.map((item) => [item.id, item.name]),
-  );
-  const brandNames = new Map(brandItems.map((item) => [item.id, item.name]));
   const data = products.query.data?.result;
+  const references = useProductReferences(
+    data?.items.flatMap((item) => (item.categoryId ? [item.categoryId] : [])) ??
+      [],
+    data?.items.flatMap((item) => (item.brandId ? [item.brandId] : [])) ?? [],
+  );
+  const categoryNames = new Map(
+    [...categoryItems, ...(references.data?.result.categories ?? [])].map(
+      (item) => [item.id, item.name] as const,
+    ),
+  );
+  const brandNames = new Map(
+    [...brandItems, ...(references.data?.result.brands ?? [])].map(
+      (item) => [item.id, item.name] as const,
+    ),
+  );
   const update = (patch: Partial<typeof view>) =>
     setView((current) => ({ ...current, ...patch, cursors: [''], page: 0 }));
   return (

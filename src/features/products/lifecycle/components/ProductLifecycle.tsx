@@ -12,6 +12,23 @@ import {
 } from '@/lib/catalog/catalog';
 import type { ProductTransition } from '../../services/products.service';
 import { publicationReadiness } from '../utils/readiness';
+import { useProductReadiness } from '../hooks/useProductReadiness';
+
+const readinessLabels: Record<string, string> = {
+  DRAFT_STATUS: 'Product is still a draft',
+  PRODUCT_NAME: 'Product name',
+  SHORT_DESCRIPTION: 'Short description',
+  DESCRIPTION: 'Detailed description',
+  SHIPPING: 'Shipping information',
+  RETURNS: 'Return policy',
+  ACTIVE_ROOT_CATEGORY: 'Active root category',
+  ACTIVE_BRAND: 'Active brand',
+  APPROVED_PRODUCT_MEDIA: 'Approved product image',
+  ACTIVE_VARIANT: 'At least one active variant',
+  VARIANT_PRICING: 'Valid active variant prices',
+  INVENTORY_CONSISTENCY: 'Consistent inventory records',
+  VARIANT_LIMIT: 'Supported variant count',
+};
 
 export function ProductLifecycle({
   product,
@@ -45,6 +62,16 @@ export function ProductLifecycle({
   const [action, setAction] = useState<'publish' | 'archive' | null>(null);
   const [error, setError] = useState('');
   const readiness = publicationReadiness(product);
+  const serverReadiness = useProductReadiness(
+    product.id,
+    product.revision,
+    product.status,
+    session,
+  );
+  const verified =
+    serverReadiness.data?.result.revision === product.revision &&
+    serverReadiness.data.result.productId === product.id;
+  const serverReady = verified && serverReadiness.data?.result.ready;
   const blocked = (
     [
       'productSave',
@@ -127,6 +154,45 @@ export function ProductLifecycle({
         alone does not block publication; the backend may publish as out of
         stock.
       </p>
+      {product.status === 'DRAFT' && (
+        <div className="catalog-readiness-check" aria-live="polite">
+          <h3>Trusted readiness check</h3>
+          {serverReadiness.isFetching && (
+            <p role="status">Checking publication requirements…</p>
+          )}
+          {serverReadiness.isError && (
+            <p role="alert">
+              Readiness check unavailable. Refresh before publishing.
+            </p>
+          )}
+          {verified && serverReadiness.data && (
+            <ul className="readiness-list">
+              {serverReadiness.data.result.checks.map((check) => (
+                <li key={check.code}>
+                  {check.status === 'SATISFIED' ? '✓' : '○'}{' '}
+                  {readinessLabels[check.code]} —{' '}
+                  {check.status === 'SATISFIED'
+                    ? 'satisfied'
+                    : 'needs attention'}
+                </li>
+              ))}
+            </ul>
+          )}
+          {verified && serverReady && (
+            <p role="status">
+              The current revision passed the advisory readiness check.
+              Publication is verified again transactionally.
+            </p>
+          )}
+          {!verified &&
+            !serverReadiness.isFetching &&
+            !serverReadiness.isError && (
+              <p className="catalog-note">
+                Awaiting a current trusted readiness result.
+              </p>
+            )}
+        </div>
+      )}
       {publishAttempt && (
         <CatalogRecoveryNotice
           label="Product publication"
@@ -143,7 +209,7 @@ export function ProductLifecycle({
       )}
       {product.status === 'DRAFT' && (
         <Button
-          disabled={!readiness.locallyReady || blocked || pending}
+          disabled={!serverReady || blocked || pending}
           onClick={() => setAction('publish')}
         >
           Publish product

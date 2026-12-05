@@ -27,6 +27,17 @@ vi.mock('@/features/categories', () => ({
 vi.mock('@/features/brands', () => ({
   listBrands: vi.fn(async () => ({ schemaVersion: 1, result: { items: [] } })),
 }));
+vi.mock('../hooks/useApprovedMedia', () => ({
+  useApprovedMedia: () => ({
+    products: {
+      data: { pages: [{ result: { items: [] } }] },
+      isFetching: false,
+      isError: false,
+      hasNextPage: false,
+    },
+    variants: { isFetching: false, isError: false },
+  }),
+}));
 
 const session: AdminSession = {
   schemaVersion: 1,

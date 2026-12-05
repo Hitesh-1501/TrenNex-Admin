@@ -2,6 +2,8 @@ import {
   callCatalog,
   productDetailResponseSchema,
   productListSchema,
+  catalogReferencesSchema,
+  productReadinessSchema,
 } from '@/lib/catalog/catalog';
 
 export type ProductFilters = {
@@ -44,6 +46,17 @@ export const getProduct = (productId: string, signal?: AbortSignal) =>
     productDetailResponseSchema,
     signal,
   );
+export const getCatalogReferences = (
+  categoryIds: string[],
+  brandIds: string[],
+  signal?: AbortSignal,
+) =>
+  callCatalog(
+    'getAdminCatalogReferences',
+    { categoryIds, brandIds },
+    catalogReferencesSchema,
+    signal,
+  );
 export const saveProduct = (request: SaveProduct) =>
   callCatalog('saveAdminProduct', request, productDetailResponseSchema);
 export type ProductTransition = {
@@ -55,3 +68,10 @@ export const publishProduct = (request: ProductTransition) =>
   callCatalog('publishAdminProduct', request, productDetailResponseSchema);
 export const archiveProduct = (request: ProductTransition) =>
   callCatalog('archiveAdminProduct', request, productDetailResponseSchema);
+export const getProductReadiness = (productId: string, signal?: AbortSignal) =>
+  callCatalog(
+    'getAdminProductReadiness',
+    { productId },
+    productReadinessSchema,
+    signal,
+  );

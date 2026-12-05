@@ -63,6 +63,56 @@ const session: AdminSession = {
 };
 
 describe('catalog forms', () => {
+  it('discovers approved child-category icons outside the root selector', async () => {
+    const original = vi.mocked(listCategories).getMockImplementation();
+    const source = {
+      id: 'child-icon',
+      slug: 'child-icon',
+      name: 'Approved child',
+      active: false,
+      sortOrder: 2,
+      revision: 1,
+      parentId: 'approved',
+      level: 1,
+      description: '',
+      icon: {
+        storagePath: 'catalog/categories/child.png',
+        url: 'https://example.test/child.png',
+        altText: 'Child icon',
+      },
+    };
+    vi.mocked(listCategories).mockImplementation(async (request) => ({
+      schemaVersion: 1,
+      result: { items: request.parentId === null ? [] : [source] },
+    }));
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <CategoryForm
+          record={null}
+          session={session}
+          pending={false}
+          onSave={vi.fn()}
+          onClose={() => {}}
+        />
+      </QueryClientProvider>,
+      { wrapper: CatalogViewProvider },
+    );
+    expect(
+      await screen.findByRole('option', { name: 'Approved child' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Copy approved icon from')).toContainElement(
+      screen.getByRole('option', { name: 'Approved child' }),
+    );
+    expect(
+      screen
+        .getByLabelText('Parent category')
+        .querySelector('option[value="child-icon"]'),
+    ).toBeNull();
+    vi.mocked(listCategories).mockImplementation(original!);
+  });
   it('fails closed when the bounded icon-source query is denied', async () => {
     authorization.failClosed.mockClear();
     vi.mocked(listCategories).mockRejectedValueOnce(

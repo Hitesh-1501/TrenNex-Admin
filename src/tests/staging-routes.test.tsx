@@ -1,6 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import App from '@/app/App';
 import { createStagingAuthClient } from '@/features/auth/services/auth.service';
 import type { AuthClient } from '@/features/auth/types/auth.types';
@@ -21,6 +29,10 @@ vi.mock(
     createAuthorizationClient: vi.fn(),
   }),
 );
+beforeAll(async () => {
+  // The route is lazy in the application; await its module load outside waitFor.
+  await import('@/routes/AuthenticationGate');
+});
 afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
   vi.mocked(createAuthorizationClient).mockResolvedValue({

@@ -17,6 +17,7 @@ import {
 } from '../schemas/variant-form.schema';
 import { buildVariantPatch, minorToRupees } from '../utils/variant-form';
 import type { SaveVariant } from '../services/variants.service';
+import { ApprovedMediaPicker } from '../../components/ApprovedMediaPicker';
 
 export function VariantForm({
   productId,
@@ -43,6 +44,7 @@ export function VariantForm({
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors },
   } = useForm<VariantFormValues>({
     resolver: zodResolver(variantFormSchema),
@@ -224,14 +226,26 @@ export function VariantForm({
         </Button>
       </fieldset>
       <fieldset className="variant-attributes">
-        <legend>Copy approved image from a known source</legend>
+        <legend>Copy an existing approved image</legend>
+        <ApprovedMediaPicker
+          variant
+          onSelect={(sourceProductId, sourceVariantId) => {
+            setValue('sourceProductId', sourceProductId, {
+              shouldValidate: true,
+            });
+            setValue('sourceVariantId', sourceVariantId ?? '', {
+              shouldValidate: true,
+            });
+          }}
+        />
         <div className="product-form-grid">
           <label>
-            Source product ID <Input {...register('sourceProductId')} />
+            Selected source product ID{' '}
+            <Input readOnly {...register('sourceProductId')} />
           </label>
           <label>
-            Source variant ID (optional){' '}
-            <Input {...register('sourceVariantId')} />
+            Selected source variant ID (optional){' '}
+            <Input readOnly {...register('sourceVariantId')} />
           </label>
         </div>
         <p className="catalog-note">

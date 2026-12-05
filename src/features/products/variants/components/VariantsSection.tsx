@@ -300,10 +300,18 @@ export function VariantsSection({
                       <small className="catalog-id">
                         {item.sku} · {item.id}
                       </small>
-                      <small className="catalog-note">
-                        <ImageOff size={13} aria-hidden="true" /> Image
-                        available in detail
-                      </small>
+                      {item.image ? (
+                        <img
+                          className="product-thumb"
+                          src={item.image.url}
+                          alt={item.image.altText}
+                        />
+                      ) : (
+                        <small className="catalog-note">
+                          <ImageOff size={13} aria-hidden="true" /> No approved
+                          image
+                        </small>
+                      )}
                     </td>
                     <td>
                       {Object.entries(item.attributes)

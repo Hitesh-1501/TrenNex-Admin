@@ -380,3 +380,52 @@
     max-width: 100%;
   }
 }
+.catalog-media-picker {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.catalog-media-options {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.catalog-media-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border, #e5ded4);
+  border-radius: 0.5rem;
+}
+
+.catalog-media-option img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+  border-radius: 0.375rem;
+}
+
+.catalog-media-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+
+.catalog-media-option small {
+  display: block;
+}
+
+@media (max-width: 520px) {
+  .catalog-media-option {
+    flex-wrap: wrap;
+  }
+
+  .catalog-media-option .button {
+    width: 100%;
+  }
+}

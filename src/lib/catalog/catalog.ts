@@ -15,11 +15,12 @@ export const sortOrderSchema = z.number().int().min(0).max(1_000_000);
 export const categoryIconSchema = z.strictObject({
   storagePath: z
     .string()
+    .max(512)
     .regex(/^catalog\/categories\/[A-Za-z0-9_./-]+\.(?:png|jpe?g|webp)$/i)
     .refine((value) =>
       value.split('/').every((part) => part && part !== '.' && part !== '..'),
     ),
-  url: z.url().startsWith('https://'),
+  url: z.url().max(2048).startsWith('https://'),
   altText: z.string().max(200).optional(),
 });
 const common = {
@@ -62,6 +63,56 @@ export const brandListSchema = z.strictObject({
     nextCursor: z.string().min(1).max(2048).optional(),
   }),
 });
+export const catalogReferencesSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  result: z.strictObject({
+    categories: z.array(categorySchema).max(50),
+    brands: z.array(brandSchema).max(50),
+  }),
+});
+export const catalogOperationStatusSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  result: z.discriminatedUnion('state', [
+    z.strictObject({ state: z.literal('UNCONFIRMED') }),
+    z.strictObject({
+      state: z.literal('COMMITTED'),
+      targetType: z.enum(['category', 'brand', 'product', 'variant']),
+      action: z.enum(['SAVE', 'SET_ACTIVE', 'PUBLISH', 'ARCHIVE']),
+      targetId: idSchema,
+      productId: idSchema.optional(),
+    }),
+  ]),
+});
+export const productReadinessSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  result: z.strictObject({
+    productId: idSchema,
+    revision: z.number().int().positive(),
+    ready: z.boolean(),
+    checks: z
+      .array(
+        z.strictObject({
+          code: z.enum([
+            'DRAFT_STATUS',
+            'PRODUCT_NAME',
+            'SHORT_DESCRIPTION',
+            'DESCRIPTION',
+            'SHIPPING',
+            'RETURNS',
+            'ACTIVE_ROOT_CATEGORY',
+            'ACTIVE_BRAND',
+            'APPROVED_PRODUCT_MEDIA',
+            'ACTIVE_VARIANT',
+            'VARIANT_PRICING',
+            'INVENTORY_CONSISTENCY',
+            'VARIANT_LIMIT',
+          ]),
+          status: z.enum(['SATISFIED', 'MISSING']),
+        }),
+      )
+      .length(13),
+  }),
+});
 export const categoryMutationSchema = z.strictObject({
   schemaVersion: z.literal(1),
   result: z.strictObject({ category: categoryDetailSchema }),
@@ -73,11 +124,12 @@ export const brandMutationSchema = z.strictObject({
 export const productImageSchema = z.strictObject({
   storagePath: z
     .string()
+    .max(512)
     .regex(/^catalog\/products\/[A-Za-z0-9_./-]+\.(?:jpe?g|png|webp)$/i)
     .refine((value) =>
       value.split('/').every((part) => part && part !== '.' && part !== '..'),
     ),
-  url: z.url().startsWith('https://'),
+  url: z.url().max(2048).startsWith('https://'),
   altText: z.string().max(200),
   sortOrder: z.number().int().optional(),
 });
@@ -144,16 +196,12 @@ const variantFields = {
   active: z.boolean(),
   sortOrder: sortOrderSchema,
   revision: z.number().int().positive(),
+  image: productImageSchema.nullable(),
 };
 export const variantSummarySchema = z
   .strictObject(variantFields)
   .refine((value) => value.mrpMinor >= value.priceMinor);
-export const variantDetailSchema = z
-  .strictObject({
-    ...variantFields,
-    image: productImageSchema.nullable(),
-  })
-  .refine((value) => value.mrpMinor >= value.priceMinor);
+export const variantDetailSchema = variantSummarySchema;
 export const variantListSchema = z.strictObject({
   schemaVersion: z.literal(1),
   result: z.strictObject({

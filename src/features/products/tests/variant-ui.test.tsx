@@ -6,6 +6,27 @@ import { CatalogFailure, type ProductDetail } from '@/lib/catalog/catalog';
 import { VariantForm } from '../variants/components/VariantForm';
 import { ProductLifecycle } from '../lifecycle/components/ProductLifecycle';
 
+vi.mock('../hooks/useApprovedMedia', () => ({
+  useApprovedMedia: () => ({
+    products: {
+      data: { pages: [{ result: { items: [] } }] },
+      isFetching: false,
+      isError: false,
+      hasNextPage: false,
+    },
+    variants: { isFetching: false, isError: false },
+  }),
+}));
+vi.mock('../lifecycle/hooks/useProductReadiness', () => ({
+  useProductReadiness: () => ({
+    isFetching: false,
+    isError: false,
+    data: {
+      result: { productId: 'prd_abc', revision: 2, ready: true, checks: [] },
+    },
+  }),
+}));
+
 vi.mock('@/features/auth', () => ({
   useAuth: () => ({ session: { user: { uid: 'admin' } } }),
 }));

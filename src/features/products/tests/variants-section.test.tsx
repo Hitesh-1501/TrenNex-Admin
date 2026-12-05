@@ -123,7 +123,7 @@ describe('product-scoped variant section', () => {
   it('lists bounded summaries, changes active filter, and advances with a cursor', () => {
     show();
     expect(screen.getByText('Red Medium')).toBeInTheDocument();
-    expect(screen.getByText(/Image available in detail/)).toBeInTheDocument();
+    expect(screen.getByAltText('Red lamp')).toBeInTheDocument();
     expect(
       screen.queryByText(/onHand|inventory quantity/i),
     ).not.toBeInTheDocument();
@@ -211,7 +211,7 @@ describe('product-scoped variant section', () => {
       screen.queryByRole('button', { name: 'Activate' }),
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'View detail' }));
-    expect(await screen.findByAltText('Red lamp')).toBeInTheDocument();
+    expect(screen.getAllByAltText('Red lamp')).toHaveLength(2);
     expect(
       screen.queryByRole('button', { name: 'Save variant' }),
     ).not.toBeInTheDocument();

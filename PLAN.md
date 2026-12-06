@@ -1,6 +1,10 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-04, C4 pre-deployment refinement
+## Current project position — 2026-12-05, C4.6.2 risk assessment
+
+Major milestone **C** remains open. Development phase C4 has locally completed C4.1–C4.5 and C4.6.1; the Web Admin and backend PRs are merged and backend post-merge workflow #22 passed all four jobs. C4.6.2–C4.6.4 remain blocked by the privileged deployment security gate. The owner requires actual C4 staging deployment and live acceptance **before C5**; C5 is on hold. **D** remains the next major milestone. See `DEVELOPMENT_STATUS.md` and backend `C4_CONTROLLED_STAGING_DEPLOYMENT.md`. Original owner requirements, A+B deferrals and previous acceptance limits remain in force.
+
+## Historical project position — 2026-12-04, C4 pre-deployment refinement
 
 Major milestone **C** remains open; development phase **C4** is at its consolidated pre-deployment quality gate after locally implemented sub-phases C4.1–C4.5. **C4.6** is next for reviewed staging deployment and live/browser/Android acceptance. **D** is the next major milestone. See `CATALOG_C4_REFINEMENT.md`; prior positions below are historical. A+B deferrals and C2/C3 conditional limits remain unchanged.
 

@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { ArrowLeft, ImageOff, RefreshCw } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { CatalogErrorState } from '@/components/catalog/CatalogStates';
+import {
+  CatalogErrorState,
+  CatalogLoading,
+} from '@/components/catalog/CatalogStates';
 import { CatalogRecoveryNotice } from '@/components/catalog/CatalogRecoveryNotice';
 import { useCatalogView } from '@/features/catalog-view';
 import { catalogOwner, idSchema } from '@/lib/catalog/catalog';
@@ -100,6 +103,8 @@ export function ProductDetailPage() {
         {!creating && (
           <Button
             variant="secondary"
+            busy={product.query.isFetching}
+            busyLabel="Refreshing…"
             disabled={product.query.isFetching}
             onClick={() => void product.refresh()}
           >
@@ -127,10 +132,13 @@ export function ProductDetailPage() {
           {notice}
         </p>
       )}
-      {!creating && product.query.isFetching && (
+      {!creating && product.query.isFetching && record && (
         <p role="status" className="catalog-note">
-          {record ? 'Refreshing product…' : 'Loading product…'}
+          Refreshing product…
         </p>
+      )}
+      {!creating && product.query.isFetching && !record && (
+        <CatalogLoading label="Loading product details" detail rows={3} />
       )}
       {!creating && product.query.isError && !record && (
         <CatalogErrorState

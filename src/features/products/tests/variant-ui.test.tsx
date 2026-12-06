@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { CatalogViewProvider } from '@/features/catalog-view';
 import type { AdminSession } from '@/features/authorization';
@@ -158,11 +164,13 @@ describe('variant form', () => {
         /could not be confirmed/i,
       ),
     );
+    await act(async () => {});
     fireEvent.change(screen.getByLabelText('Name'), {
       target: { value: 'Different' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Create variant' }));
     expect(save).toHaveBeenCalledTimes(1);
+    await act(async () => {});
     fireEvent.change(screen.getByLabelText('Name'), {
       target: { value: 'Red Medium' },
     });
@@ -198,7 +206,8 @@ describe('variant form', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Create variant' }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    fireEvent.click(screen.getByRole('button', { name: 'Create variant' }));
+    expect(screen.getByRole('button', { name: 'Creating…' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Creating…' }));
     expect(save).toHaveBeenCalledTimes(1);
   });
 });
@@ -255,7 +264,7 @@ describe('product lifecycle', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm archival' }));
     await waitFor(() =>
       expect(
-        screen.getByText(/blocked by catalog dependencies/i),
+        screen.getByText(/catalog dependency or prerequisite blocks/i),
       ).toBeInTheDocument(),
     );
     first.unmount();

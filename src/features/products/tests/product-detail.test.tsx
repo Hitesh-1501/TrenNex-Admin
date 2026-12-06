@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { CatalogFailure } from '@/lib/catalog/catalog';
@@ -19,11 +20,34 @@ const renderDetail = (path: string) =>
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/products/:productId" element={<ProductDetailPage />} />
+        <Route path="/products" element={<h1>Products list</h1>} />
       </Routes>
     </MemoryRouter>,
   );
 
 describe('product detail route', () => {
+  it('shows back navigation and the section label, then returns to Products', async () => {
+    const user = userEvent.setup();
+    useProduct.mockReturnValue({
+      session: null,
+      query: { data: undefined, isFetching: true, isError: false },
+      refresh: vi.fn(),
+      save: { isPending: false },
+    });
+    const { container } = renderDetail('/products/prd_abc');
+    const header = container.querySelector('.product-page .page-heading');
+    expect(header?.querySelector('.product-back')).toHaveTextContent(
+      'Products',
+    );
+    expect(header?.querySelector('.eyebrow')).toHaveTextContent(
+      'CATALOG / STAGING',
+    );
+    await user.click(screen.getByRole('link', { name: 'Products' }));
+    expect(
+      screen.getByRole('heading', { name: 'Products list' }),
+    ).toBeInTheDocument();
+  });
+
   it('shows validated identity and honest draft media/price states without C4.5 controls', () => {
     useProduct.mockReturnValue({
       session: null,

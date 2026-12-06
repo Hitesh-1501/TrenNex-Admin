@@ -207,6 +207,16 @@ describe('C4.2.1 category and brand contract', () => {
       CatalogFailure,
     );
   });
+  it('distinguishes invalid input from a trusted dependency restriction', async () => {
+    invoke.mockRejectedValueOnce({ code: 'functions/invalid-argument' });
+    await expect(listCategories({})).rejects.toMatchObject({
+      kind: 'validation',
+    });
+    invoke.mockRejectedValueOnce({ code: 'functions/failed-precondition' });
+    await expect(listCategories({})).rejects.toMatchObject({
+      kind: 'restricted',
+    });
+  });
   it('discards a response arriving after the protected query was cancelled', async () => {
     let release: ((value: unknown) => void) | undefined;
     invoke.mockImplementation(

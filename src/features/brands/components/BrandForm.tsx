@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
@@ -44,6 +44,7 @@ export function BrandForm({
     },
   });
   const [error, setError] = useState('');
+  const submitting = useRef(false);
   const [clearDescription, setClearDescription] = useState(
     savedRequest?.patch.description === '' && Boolean(record),
   );
@@ -66,7 +67,7 @@ export function BrandForm({
       );
       return;
     }
-    if (savedAttempt?.status === 'pending') return;
+    if (pending || savedAttempt?.status === 'pending') return;
     const request = savedAttempt
       ? savedRequest!
       : {
@@ -102,7 +103,19 @@ export function BrandForm({
     }
   });
   return (
-    <form onSubmit={(event) => void submit(event)} className="catalog-form">
+    <form
+      onSubmit={(event) => {
+        if (submitting.current) {
+          event.preventDefault();
+          return;
+        }
+        submitting.current = true;
+        void submit(event).finally(() => {
+          submitting.current = false;
+        });
+      }}
+      className="catalog-form"
+    >
       <label>
         Name{' '}
         <Input
@@ -164,16 +177,22 @@ export function BrandForm({
         </p>
       )}
       <div className="catalog-form-actions">
-        <Button variant="secondary" onClick={onClose} disabled={pending}>
+        <Button
+          variant="secondary"
+          onClick={onClose}
+          disabled={pending || savedAttempt?.status === 'pending'}
+        >
           Cancel
         </Button>
         <Button
           type="submit"
+          busy={pending || savedAttempt?.status === 'pending'}
+          busyLabel={record ? 'Saving…' : 'Creating…'}
           disabled={
             pending || (typeof navigator !== 'undefined' && !navigator.onLine)
           }
         >
-          {pending ? 'Saving…' : record ? 'Save changes' : 'Create brand'}
+          {record ? 'Save changes' : 'Create brand'}
         </Button>
       </div>
     </form>

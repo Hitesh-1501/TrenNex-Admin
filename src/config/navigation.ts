@@ -100,6 +100,20 @@ export const previewRoutes: NavigationItem[] = navigation.flatMap(
   (group) => group.items,
 );
 
+export function navigationItemForPath(
+  groups: readonly NavigationGroup[],
+  pathname: string,
+): NavigationItem | undefined {
+  return groups
+    .flatMap((group) => group.items)
+    .filter(
+      (item) =>
+        item.path === pathname ||
+        (item.path !== '/' && pathname.startsWith(`${item.path}/`)),
+    )
+    .sort((left, right) => right.path.length - left.path.length)[0];
+}
+
 export function permittedNavigation(
   scopes: readonly Permission[],
 ): NavigationGroup[] {

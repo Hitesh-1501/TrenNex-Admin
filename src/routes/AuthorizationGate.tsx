@@ -29,10 +29,11 @@ export function AuthorizationGate() {
     );
   if (state.status === 'unavailable' || state.status === 'expired')
     return <AuthorizationError expired={state.status === 'expired'} />;
-  if (state.status !== 'authorized') return <AuthorizationLoading />;
+  if (state.status !== 'authorized' || state.session.uid !== identity.user?.uid)
+    return <AuthorizationLoading />;
 
   const groups = permittedNavigation(state.session.scopes);
-  const sessionKey = `${state.session.uid}:${state.session.grantVersion}:${state.session.scopes.join(',')}`;
+  const sessionKey = `${state.session.uid}:${state.session.grantVersion}:${[...state.session.scopes].sort().join(',')}`;
   return (
     <Routes>
       <Route

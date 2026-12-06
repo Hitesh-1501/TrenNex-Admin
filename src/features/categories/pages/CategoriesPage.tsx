@@ -6,6 +6,7 @@ import { CatalogDialog } from '@/components/catalog/CatalogDialog';
 import { CatalogRecoveryNotice } from '@/components/catalog/CatalogRecoveryNotice';
 import {
   CatalogErrorState,
+  CatalogLoading,
   CatalogStatus,
 } from '@/components/catalog/CatalogStates';
 import { CatalogLifecycleDialog } from '@/features/catalog-view';
@@ -145,6 +146,8 @@ export function CategoriesPage() {
         {roots.hasNextPage && (
           <Button
             variant="secondary"
+            busy={roots.isFetchingNextPage}
+            busyLabel="Loading parents…"
             disabled={roots.isFetchingNextPage}
             onClick={() => void roots.fetchNextPage()}
           >
@@ -153,6 +156,8 @@ export function CategoriesPage() {
         )}
         <Button
           variant="secondary"
+          busy={catalog.query.isFetching}
+          busyLabel="Refreshing…"
           disabled={catalog.query.isFetching}
           onClick={() => void catalog.refresh()}
         >
@@ -187,10 +192,13 @@ export function CategoriesPage() {
           onResume={() => setLifecycle(activeAttempt.record as Category)}
         />
       )}
-      {catalog.query.isFetching && (
+      {catalog.query.isFetching && data && (
         <p role="status" className="catalog-note">
-          {data ? 'Refreshing categories…' : 'Loading categories…'}
+          Refreshing categories…
         </p>
+      )}
+      {catalog.query.isFetching && !data && (
+        <CatalogLoading label="Loading categories…" />
       )}
       {catalog.query.isError && !data && (
         <CatalogErrorState
@@ -290,6 +298,8 @@ export function CategoriesPage() {
           <div className="catalog-pager">
             <Button
               variant="secondary"
+              busy={catalog.query.isFetching && page > 0}
+              busyLabel="Loading page…"
               disabled={page === 0 || catalog.query.isFetching}
               onClick={() =>
                 setView((current) => ({ ...current, page: current.page - 1 }))
@@ -300,6 +310,8 @@ export function CategoriesPage() {
             <span>Page {page + 1}</span>
             <Button
               variant="secondary"
+              busy={catalog.query.isFetching && Boolean(data.nextCursor)}
+              busyLabel="Loading page…"
               disabled={!data.nextCursor || catalog.query.isFetching}
               onClick={() => {
                 if (!data.nextCursor) return;
@@ -321,6 +333,7 @@ export function CategoriesPage() {
       {editing !== null && catalog.session && (
         <CatalogDialog
           open
+          busy={catalog.save.isPending || saveAttempt?.status === 'pending'}
           onOpenChange={(open) => {
             if (!open && !catalog.save.isPending) setEditing(null);
           }}

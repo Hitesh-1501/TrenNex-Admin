@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { AppProviders } from '@/app/providers/AppProviders';
 import { DashboardQueryProvider } from '@/app/providers/DashboardQueryProvider';
 import { DashboardFiltersProvider } from '@/features/dashboard';
@@ -6,6 +8,20 @@ import { CatalogViewProvider } from '@/features/catalog-view';
 import { ForgotPasswordPage, LoginPage, useAuth } from '@/features/auth';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { AuthorizationGate } from './AuthorizationGate';
+
+function CatalogWithQueryCache({ children }: { children: ReactNode }) {
+  const client = useQueryClient();
+  return (
+    <CatalogViewProvider
+      onConfirmed={() => {
+        client.removeQueries({ queryKey: ['adminCatalog'] });
+        client.removeQueries({ queryKey: ['adminDashboard'] });
+      }}
+    >
+      {children}
+    </CatalogViewProvider>
+  );
+}
 
 export function StagingAuthRoutes() {
   const { session } = useAuth();
@@ -35,11 +51,11 @@ export function StagingAuthRoutes() {
   if (session.status === 'authorization-pending')
     return (
       <DashboardFiltersProvider>
-        <CatalogViewProvider>
-          <DashboardQueryProvider>
+        <DashboardQueryProvider>
+          <CatalogWithQueryCache>
             <AuthorizationGate />
-          </DashboardQueryProvider>
-        </CatalogViewProvider>
+          </CatalogWithQueryCache>
+        </DashboardQueryProvider>
       </DashboardFiltersProvider>
     );
   return (

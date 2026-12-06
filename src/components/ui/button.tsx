@@ -15,10 +15,22 @@ const styles = cva('button', {
 });
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> &
-  VariantProps<typeof styles>;
+  VariantProps<typeof styles> & {
+    busy?: boolean;
+    busyLabel?: string;
+  };
 
 export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
-  { variant, className, type = 'button', ...props },
+  {
+    variant,
+    className,
+    type = 'button',
+    busy = false,
+    busyLabel,
+    children,
+    disabled,
+    ...props
+  },
   ref,
 ) {
   return (
@@ -26,7 +38,12 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
       ref={ref}
       type={type}
       className={cn(styles({ variant }), className)}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
       {...props}
-    />
+    >
+      {busy && <span className="button-spinner" aria-hidden="true" />}
+      {busy ? (busyLabel ?? children) : children}
+    </button>
   );
 });

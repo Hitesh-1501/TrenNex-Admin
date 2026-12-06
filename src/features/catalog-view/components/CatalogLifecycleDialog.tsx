@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   CatalogFailure,
@@ -37,10 +37,12 @@ export function CatalogLifecycleDialog({
   const owner = catalogOwner(session);
   const savedAttempt = attempts[slot]?.owner === owner ? attempts[slot] : null;
   const [error, setError] = useState('');
+  const submitting = useRef(false);
   const verb = active ? 'Deactivate' : 'Activate';
   return (
     <CatalogDialog
       open={open}
+      busy={pending || savedAttempt?.status === 'pending'}
       onOpenChange={onOpenChange}
       title={`${verb} ${entity}`}
       description={`Confirm ${verb.toLowerCase()} for ${name}. No related records will be changed automatically.`}
@@ -63,12 +65,14 @@ export function CatalogLifecycleDialog({
         <Button
           variant="secondary"
           onClick={() => onOpenChange(false)}
-          disabled={pending}
+          disabled={pending || savedAttempt?.status === 'pending'}
         >
           Cancel
         </Button>
         <Button
           variant={active ? 'destructive' : 'primary'}
+          busy={pending || savedAttempt?.status === 'pending'}
+          busyLabel={`${active ? 'Deactivating' : 'Activating'}…`}
           disabled={
             pending || (typeof navigator !== 'undefined' && !navigator.onLine)
           }
@@ -80,7 +84,12 @@ export function CatalogLifecycleDialog({
               );
               return;
             }
-            if (savedAttempt?.status === 'pending') return;
+            if (
+              submitting.current ||
+              pending ||
+              savedAttempt?.status === 'pending'
+            )
+              return;
             const operationId =
               savedAttempt?.operationId ?? crypto.randomUUID();
             const signature = `${entity}:${record.id}:${record.revision}:${!active}`;
@@ -90,6 +99,7 @@ export function CatalogLifecycleDialog({
               );
               return;
             }
+            submitting.current = true;
             const request =
               entity === 'category'
                 ? {
@@ -124,10 +134,12 @@ export function CatalogLifecycleDialog({
                 );
               settleAttempt(slot, operationId, uncertain ? 'uncertain' : null);
               setError(catalogMessage(failure));
+            } finally {
+              submitting.current = false;
             }
           }}
         >
-          {pending ? 'Updating…' : `${verb} ${entity}`}
+          {`${verb} ${entity}`}
         </Button>
       </div>
     </CatalogDialog>

@@ -11,7 +11,11 @@ import {
 } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Brand } from '@/components/navigation/Brand';
-import { navigation, type NavigationGroup } from '@/config/navigation';
+import {
+  navigation,
+  navigationItemForPath,
+  type NavigationGroup,
+} from '@/config/navigation';
 import { cn } from '@/utils/cn';
 
 function SidebarContent({
@@ -130,9 +134,7 @@ export default function AdminLayout({
   const desktopCollapse = useRef<HTMLButtonElement>(null);
   const drawerClose = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLElement>(null);
-  const current = groups
-    .flatMap((group) => group.items)
-    .find((item) => item.path === location.pathname);
+  const current = navigationItemForPath(groups, location.pathname);
 
   useEffect(() => {
     if (mobileOpen) drawerClose.current?.focus();

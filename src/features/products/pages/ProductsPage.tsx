@@ -3,7 +3,10 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Plus, RefreshCw } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { CatalogErrorState } from '@/components/catalog/CatalogStates';
+import {
+  CatalogErrorState,
+  CatalogLoading,
+} from '@/components/catalog/CatalogStates';
 import { CatalogRecoveryNotice } from '@/components/catalog/CatalogRecoveryNotice';
 import { STAGING_PROJECT_ID } from '@/config/environment';
 import { listCategories } from '@/features/categories';
@@ -254,6 +257,8 @@ export function ProductsPage() {
         </label>
         <Button
           variant="secondary"
+          busy={products.query.isFetching}
+          busyLabel="Refreshing…"
           disabled={products.query.isFetching}
           onClick={() => void products.refresh()}
         >
@@ -262,6 +267,8 @@ export function ProductsPage() {
         {categories.hasNextPage && (
           <Button
             variant="secondary"
+            busy={categories.isFetchingNextPage}
+            busyLabel="Loading categories…"
             disabled={categories.isFetchingNextPage}
             onClick={() => void categories.fetchNextPage()}
           >
@@ -271,6 +278,8 @@ export function ProductsPage() {
         {brands.hasNextPage && (
           <Button
             variant="secondary"
+            busy={brands.isFetchingNextPage}
+            busyLabel="Loading brands…"
             disabled={brands.isFetchingNextPage}
             onClick={() => void brands.fetchNextPage()}
           >
@@ -302,18 +311,13 @@ export function ProductsPage() {
           }
         />
       )}
-      {products.query.isFetching && (
+      {products.query.isFetching && data && (
         <p role="status" className="catalog-note">
-          {data ? 'Refreshing products…' : 'Loading products…'}
+          Refreshing products…
         </p>
       )}
       {products.query.isFetching && !data && (
-        <div className="surface product-skeleton" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
+        <CatalogLoading label="Loading products…" />
       )}
       {products.query.isError && !data && (
         <CatalogErrorState

@@ -232,6 +232,7 @@ export type CatalogFailureKind =
   | 'not-found'
   | 'conflict'
   | 'restricted'
+  | 'validation'
   | 'invalid-response'
   | 'offline'
   | 'uncertain';
@@ -250,7 +251,8 @@ export function catalogMessage(error: unknown) {
     conflict:
       'This record changed. Refresh and review your edits before trying again.',
     restricted:
-      'This change is blocked by catalog dependencies or required prerequisites.',
+      'A catalog dependency or prerequisite blocks this change. Review related active records or publication requirements, then refresh and retry.',
+    validation: 'Review the submitted fields and try again.',
     'invalid-response':
       'The server returned an unexpected response. No change is confirmed.',
     offline: 'You are offline. Reconnect before trying again.',
@@ -272,11 +274,10 @@ function classify(error: unknown): CatalogFailure {
     return new CatalogFailure('duplicate');
   if (code === 'functions/not-found') return new CatalogFailure('not-found');
   if (code === 'functions/aborted') return new CatalogFailure('conflict');
-  if (
-    code === 'functions/failed-precondition' ||
-    code === 'functions/invalid-argument'
-  )
+  if (code === 'functions/failed-precondition')
     return new CatalogFailure('restricted');
+  if (code === 'functions/invalid-argument')
+    return new CatalogFailure('validation');
   if (typeof navigator !== 'undefined' && navigator.onLine === false)
     return new CatalogFailure('offline');
   return new CatalogFailure('uncertain');

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CatalogLoading } from '@/components/catalog/CatalogStates';
 import { catalogMessage } from '@/lib/catalog/catalog';
 import { normalizedPrefix } from '../utils/product';
 import { useApprovedMedia } from '../hooks/useApprovedMedia';
@@ -42,7 +43,16 @@ export function ApprovedMediaPicker({
           }}
         />
       </label>
-      {products.isFetching && <p role="status">Loading approved sources…</p>}
+      {products.isFetching && (
+        <p role="status">
+          {products.data
+            ? 'Refreshing approved sources…'
+            : 'Loading approved sources…'}
+        </p>
+      )}
+      {products.isFetching && !products.data && (
+        <CatalogLoading label="Loading approved image sources" rows={2} />
+      )}
       {products.isError && <p role="alert">{catalogMessage(products.error)}</p>}
       {!products.isFetching &&
         !products.isError &&
@@ -77,7 +87,8 @@ export function ApprovedMediaPicker({
       {products.hasNextPage && (
         <Button
           variant="secondary"
-          disabled={products.isFetchingNextPage}
+          busy={products.isFetchingNextPage}
+          busyLabel="Loading more sources…"
           onClick={() => void products.fetchNextPage()}
         >
           Load more sources
@@ -92,7 +103,16 @@ export function ApprovedMediaPicker({
           <Button variant="secondary" onClick={() => onSelect(selected)}>
             Use product image
           </Button>
-          {variants.isFetching && <p role="status">Loading variant images…</p>}
+          {variants.isFetching && (
+            <p role="status">
+              {variants.data
+                ? 'Refreshing variant images…'
+                : 'Loading variant images…'}
+            </p>
+          )}
+          {variants.isFetching && !variants.data && (
+            <CatalogLoading label="Loading approved variant images" rows={2} />
+          )}
           {variants.isError && (
             <p role="alert">{catalogMessage(variants.error)}</p>
           )}

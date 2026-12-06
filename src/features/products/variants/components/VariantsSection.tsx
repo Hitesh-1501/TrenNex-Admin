@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ImageOff, Plus, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CatalogDialog } from '@/components/catalog/CatalogDialog';
 import {
   CatalogErrorState,
+  CatalogLoading,
   CatalogStatus,
 } from '@/components/catalog/CatalogStates';
 import { CatalogRecoveryNotice } from '@/components/catalog/CatalogRecoveryNotice';
@@ -39,7 +40,7 @@ function VariantEditor({
 }) {
   const query = useVariant(productId, variantId);
   if (variantId && query.isFetching && !query.data)
-    return <p role="status">Loading variant detail…</p>;
+    return <CatalogLoading label="Loading variant details" detail rows={2} />;
   if (variantId && query.isError && !query.data)
     return (
       <CatalogErrorState
@@ -114,6 +115,7 @@ export function VariantsSection({
   const [lifecycle, setLifecycle] = useState<VariantSummary | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const activating = useRef(false);
   const variants = useVariants(
     product.id,
     view.active,
@@ -165,10 +167,12 @@ export function VariantsSection({
       return;
     }
     if (
+      activating.current ||
       activeAttempt?.status === 'pending' ||
       variants.activeMutation.isPending
     )
       return;
+    activating.current = true;
     recordAttempt('variantActive', {
       owner: owner!,
       signature,
@@ -196,6 +200,8 @@ export function VariantsSection({
         uncertain ? 'uncertain' : null,
       );
       setError(catalogMessage(failure));
+    } finally {
+      activating.current = false;
     }
   };
   return (
@@ -211,6 +217,8 @@ export function VariantsSection({
         <div className="catalog-row-actions">
           <Button
             variant="secondary"
+            busy={variants.query.isFetching}
+            busyLabel="Refreshing…"
             disabled={variants.query.isFetching}
             onClick={() => void variants.refresh()}
           >
@@ -262,10 +270,13 @@ export function VariantsSection({
           {notice}
         </p>
       )}
-      {variants.query.isFetching && (
+      {variants.query.isFetching && data && (
         <p role="status" className="catalog-note">
-          {data ? 'Refreshing variants…' : 'Loading variants…'}
+          Refreshing variants…
         </p>
+      )}
+      {variants.query.isFetching && !data && (
+        <CatalogLoading label="Loading variants…" rows={3} />
       )}
       {variants.query.isError && !data && (
         <CatalogErrorState
@@ -357,6 +368,8 @@ export function VariantsSection({
           <div className="catalog-pager">
             <Button
               variant="secondary"
+              busy={variants.query.isFetching && view.page > 0}
+              busyLabel="Loading page…"
               disabled={view.page === 0 || variants.query.isFetching}
               onClick={() => changeView({ ...view, page: view.page - 1 })}
             >
@@ -365,6 +378,8 @@ export function VariantsSection({
             <span>Page {view.page + 1}</span>
             <Button
               variant="secondary"
+              busy={variants.query.isFetching && Boolean(data.nextCursor)}
+              busyLabel="Loading page…"
               disabled={!data.nextCursor || variants.query.isFetching}
               onClick={() => {
                 if (data.nextCursor)
@@ -386,6 +401,7 @@ export function VariantsSection({
       {editing && (!archived || editing !== 'new') && variants.session && (
         <CatalogDialog
           open
+          busy={variants.save.isPending || saveAttempt?.status === 'pending'}
           onOpenChange={(open) => {
             if (!open && !variants.save.isPending) setEditing(null);
           }}
@@ -426,6 +442,10 @@ export function VariantsSection({
       {lifecycle && variants.session && (
         <CatalogDialog
           open
+          busy={
+            variants.activeMutation.isPending ||
+            activeAttempt?.status === 'pending'
+          }
           onOpenChange={(open) => {
             if (!open && !variants.activeMutation.isPending) setLifecycle(null);
           }}
@@ -443,11 +463,23 @@ export function VariantsSection({
             </p>
           )}
           <div className="catalog-form-actions">
-            <Button variant="secondary" onClick={() => setLifecycle(null)}>
+            <Button
+              variant="secondary"
+              disabled={
+                variants.activeMutation.isPending ||
+                activeAttempt?.status === 'pending'
+              }
+              onClick={() => setLifecycle(null)}
+            >
               Cancel
             </Button>
             <Button
               variant={lifecycle.active ? 'destructive' : 'primary'}
+              busy={
+                variants.activeMutation.isPending ||
+                activeAttempt?.status === 'pending'
+              }
+              busyLabel={lifecycle.active ? 'Deactivating…' : 'Activating…'}
               disabled={
                 variants.activeMutation.isPending ||
                 (typeof navigator !== 'undefined' && !navigator.onLine)

@@ -84,13 +84,14 @@ describe('architecture boundaries', () => {
       visited.add(file);
     }
     for (const file of files) visit(file);
-    const initializers = files.filter((file) =>
+    const runtimeFiles = files.filter((file) => !/\.test\.tsx?$/.test(file));
+    const initializers = runtimeFiles.filter((file) =>
       /\binitializeAuth\s*\(/.test(readFileSync(file, 'utf8')),
     );
     expect(initializers.map((file) => path.relative(root, file))).toEqual([
       path.join('lib', 'firebase', 'auth.ts'),
     ]);
-    const functionsInitializers = files.filter((file) =>
+    const functionsInitializers = runtimeFiles.filter((file) =>
       /\bgetFunctions\s*\(/.test(readFileSync(file, 'utf8')),
     );
     expect(

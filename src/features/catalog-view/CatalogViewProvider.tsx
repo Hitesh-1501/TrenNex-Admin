@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -25,7 +26,25 @@ import {
   type RecoveryMarker,
 } from './recovery';
 
-export function CatalogViewProvider({ children }: { children: ReactNode }) {
+const attemptLabels: Record<CatalogAttemptSlot, string> = {
+  categorySave: 'Category save',
+  brandSave: 'Brand save',
+  categoryActive: 'Category status change',
+  brandActive: 'Brand status change',
+  productSave: 'Product save',
+  variantSave: 'Variant save',
+  variantActive: 'Variant status change',
+  productPublish: 'Product publication',
+  productArchive: 'Product archive',
+};
+
+export function CatalogViewProvider({
+  children,
+  onConfirmed,
+}: {
+  children: ReactNode;
+  onConfirmed?: () => void;
+}) {
   const [categories, setCategories] = useState(initialCategories);
   const [brands, setBrands] = useState(initialBrands);
   const [products, setProducts] = useState(initialProducts);
@@ -54,6 +73,17 @@ export function CatalogViewProvider({ children }: { children: ReactNode }) {
         : [];
   const [reconciling, setReconciling] = useState(false);
   const [recoveryMessage, setRecoveryMessage] = useState('');
+  const currentFingerprint = useRef(fingerprint);
+  useLayoutEffect(() => {
+    currentFingerprint.current = fingerprint;
+  }, [fingerprint]);
+  if (recovery.owner !== fingerprint) {
+    setRecovery({
+      owner: fingerprint,
+      markers: fingerprint ? recoveryFor(fingerprint) : [],
+    });
+    setRecoveryMessage('');
+  }
   const recordAttempt = useCallback(
     (slot: CatalogAttemptSlot, attempt: CatalogAttempt) => {
       rememberAttempt(attempt.owner, slot, attempt.operationId);
@@ -81,15 +111,26 @@ export function CatalogViewProvider({ children }: { children: ReactNode }) {
   const previous = useRef<string | null>(null);
   const reconcile = async () => {
     if (!fingerprint || !restored.length || reconciling) return;
+    const operationId = restored[0].operationId;
+    const owner = fingerprint;
     setReconciling(true);
     setRecoveryMessage('');
     try {
-      const result = await reconcileOperation(restored[0].operationId);
+      const result = await reconcileOperation(operationId);
+      if (currentFingerprint.current !== owner) return;
       if (result.result.state === 'COMMITTED') {
-        forgetAttempt(restored[0].operationId);
-        setRecovery({ owner: fingerprint, markers: recoveryFor(fingerprint) });
+        forgetAttempt(operationId);
+        setAttempts((current) => {
+          const next = { ...current };
+          for (const slot of Object.keys(next) as CatalogAttemptSlot[]) {
+            if (next[slot]?.operationId === operationId) delete next[slot];
+          }
+          return next;
+        });
+        onConfirmed?.();
+        setRecovery({ owner, markers: recoveryFor(owner) });
         setRecoveryMessage(
-          'The trusted backend confirmed the operation. Refresh the catalog before making another change.',
+          'The trusted backend confirmed the operation. Catalog data is refreshing.',
         );
       } else {
         setRecoveryMessage(
@@ -97,7 +138,8 @@ export function CatalogViewProvider({ children }: { children: ReactNode }) {
         );
       }
     } catch (error) {
-      setRecoveryMessage(catalogMessage(error));
+      if (currentFingerprint.current === owner)
+        setRecoveryMessage(catalogMessage(error));
     } finally {
       setReconciling(false);
     }
@@ -135,10 +177,17 @@ export function CatalogViewProvider({ children }: { children: ReactNode }) {
             A prior catalog change has an unconfirmed response. New catalog
             changes are paused until the trusted backend confirms its outcome.
           </p>
-          <p className="catalog-id">Operation {restored[0].operationId}</p>
+          <p className="catalog-id">
+            {attemptLabels[restored[0].slot]} · Operation{' '}
+            {restored[0].operationId}
+          </p>
           {recoveryMessage && <p role="status">{recoveryMessage}</p>}
-          <Button disabled={reconciling} onClick={() => void reconcile()}>
-            {reconciling ? 'Checking…' : 'Check trusted operation status'}
+          <Button
+            busy={reconciling}
+            busyLabel="Checking status…"
+            onClick={() => void reconcile()}
+          >
+            Check trusted operation status
           </Button>
         </section>
       ) : (

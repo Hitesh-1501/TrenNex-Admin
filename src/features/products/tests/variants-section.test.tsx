@@ -143,6 +143,9 @@ describe('product-scoped variant section', () => {
     } as never);
     const first = show();
     expect(screen.getByText('Loading variants…')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveAccessibleName(
+      'Loading variants…',
+    );
     first.unmount();
 
     vi.mocked(useVariants).mockReturnValue(result([]));
@@ -196,10 +199,32 @@ describe('product-scoped variant section', () => {
     );
     await waitFor(() =>
       expect(
-        screen.getByText(/blocked by catalog dependencies/i),
+        screen.getByText(/catalog dependency or prerequisite blocks/i),
       ).toBeInTheDocument(),
     );
     expect(changed).not.toHaveBeenCalled();
+  });
+
+  it('prevents duplicate activation and keeps the confirmation open until the trusted response', async () => {
+    let resolve!: (value: unknown) => void;
+    activeMutation.mockImplementation(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Activate' }));
+    const confirm = screen.getByRole('button', { name: 'Confirm activation' });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    expect(activeMutation).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toBeDisabled();
+    resolve({
+      schemaVersion: 1,
+      result: { variant: item, productRevision: 2 },
+    });
+    await waitFor(() => expect(changed).toHaveBeenCalledWith(2));
   });
 
   it('keeps archived variants read-only and previews approved detail media', async () => {

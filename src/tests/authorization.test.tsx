@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
@@ -14,6 +21,66 @@ import type {
   AuthorizationClient,
 } from '@/features/authorization/types/authorization.types';
 import { StagingAuthRoutes } from '@/routes/AuthenticationGate';
+import { getProduct } from '@/features/products/services/products.service';
+import { listCategories } from '@/features/categories/services/categories.service';
+import { listBrands } from '@/features/brands/services/brands.service';
+
+vi.mock(
+  '@/features/categories/services/categories.service',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('@/features/categories/services/categories.service')
+    >()),
+    listCategories: vi.fn(async () => ({
+      schemaVersion: 1,
+      result: { items: [] },
+    })),
+  }),
+);
+vi.mock(
+  '@/features/brands/services/brands.service',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('@/features/brands/services/brands.service')
+    >()),
+    listBrands: vi.fn(async () => ({
+      schemaVersion: 1,
+      result: { items: [] },
+    })),
+  }),
+);
+vi.mock(
+  '@/features/products/services/products.service',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('@/features/products/services/products.service')
+    >()),
+    getProduct: vi.fn(),
+  }),
+);
+vi.mock(
+  '@/features/products/variants/services/variants.service',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('@/features/products/variants/services/variants.service')
+    >()),
+    listVariants: vi.fn(async () => ({
+      schemaVersion: 1,
+      result: { items: [] },
+    })),
+  }),
+);
+vi.mock('@/features/products/hooks/useApprovedMedia', () => ({
+  useApprovedMedia: () => ({
+    products: {
+      data: { pages: [{ result: { items: [] } }] },
+      isFetching: false,
+      isError: false,
+      hasNextPage: false,
+    },
+    variants: { isFetching: false, isError: false },
+  }),
+}));
 
 const admin = (
   uid = 'admin-a',
@@ -185,7 +252,7 @@ describe('trusted authorization and protected routes', () => {
     ).toBeInTheDocument();
   });
 
-  it('hides the workspace during revalidation and fails closed on revocation', async () => {
+  it('keeps the workspace mounted during revalidation and fails closed on revocation', async () => {
     const pending = deferred<AdminSession>();
     const verify = vi
       .fn()
@@ -198,12 +265,10 @@ describe('trusted authorization and protected routes', () => {
     ).toBeInTheDocument();
     f.tokenChanged();
     expect(
-      await screen.findByRole('heading', {
-        name: 'Verifying administrator access…',
-      }),
+      screen.getByRole('heading', { name: 'Administrator workspace' }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: 'Administrator workspace' }),
+      screen.queryByText('Verifying administrator access…'),
     ).not.toBeInTheDocument();
     await act(async () => pending.reject(new AuthorizationFailure('denied')));
     expect(
@@ -211,6 +276,207 @@ describe('trusted authorization and protected routes', () => {
         name: 'Administrator access is unavailable.',
       }),
     ).toBeInTheDocument();
+  });
+
+  it('preserves the unsaved product draft through the 45-second periodic check', async () => {
+    const intervalSpy = vi.spyOn(window, 'setInterval');
+    let dateSpy: ReturnType<typeof vi.spyOn> | undefined;
+    try {
+      const pending = deferred<AdminSession>();
+      const verify = vi
+        .fn()
+        .mockResolvedValueOnce(admin('admin-a', ['catalog', 'orders']))
+        .mockReturnValueOnce(pending.promise);
+      const f = fixture('/products/new', verify);
+      await restore(f);
+      const name = await screen.findByLabelText('Name');
+      const media = screen.getByLabelText('Find an approved source product');
+      fireEvent.change(name, { target: { value: 'Unsaved copper lamp' } });
+      fireEvent.change(media, { target: { value: 'Existing media' } });
+      const editor = screen.getByRole('region', { name: 'Create draft' });
+      await waitFor(() => expect(listCategories).toHaveBeenCalled());
+      await waitFor(() => expect(listBrands).toHaveBeenCalled());
+      const categoryReads = vi.mocked(listCategories).mock.calls.length;
+      const brandReads = vi.mocked(listBrands).mock.calls.length;
+      const tick = intervalSpy.mock.calls.find(
+        ([, delay]) => delay === 5000,
+      )?.[0];
+      expect(tick).toBeTypeOf('function');
+      const now = Date.now();
+      dateSpy = vi.spyOn(Date, 'now').mockReturnValue(now + 50_000);
+      act(() => {
+        if (typeof tick === 'function') tick();
+      });
+      expect(verify).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole('region', { name: 'Create draft' })).toBe(editor);
+      expect(screen.getByLabelText('Name')).toBe(name);
+      expect(name).toHaveValue('Unsaved copper lamp');
+      expect(media).toHaveValue('Existing media');
+      expect(listCategories).toHaveBeenCalledTimes(categoryReads);
+      expect(listBrands).toHaveBeenCalledTimes(brandReads);
+      expect(
+        screen.queryByText('Verifying administrator access…'),
+      ).not.toBeInTheDocument();
+      await act(async () =>
+        pending.resolve(admin('admin-a', ['orders', 'catalog'])),
+      );
+      expect(screen.getByRole('region', { name: 'Create draft' })).toBe(editor);
+      expect(name).toHaveValue('Unsaved copper lamp');
+      expect(media).toHaveValue('Existing media');
+      expect(listCategories).toHaveBeenCalledTimes(categoryReads);
+      expect(listBrands).toHaveBeenCalledTimes(brandReads);
+    } finally {
+      dateSpy?.mockRestore();
+      intervalSpy.mockRestore();
+    }
+  });
+
+  it.each([
+    ['/categories', 'Add Category', 'Add category'],
+    ['/brands', 'Add Brand', 'Add brand'],
+  ])(
+    'keeps an open %s form mounted across unchanged authorization',
+    async (path, button, title) => {
+      const pending = deferred<AdminSession>();
+      const verify = vi
+        .fn()
+        .mockResolvedValueOnce(admin())
+        .mockReturnValueOnce(pending.promise);
+      const f = fixture(path, verify);
+      await restore(f);
+      await userEvent
+        .setup()
+        .click(await screen.findByRole('button', { name: button }));
+      const dialog = screen.getByRole('dialog', { name: title });
+      const name = within(dialog).getByLabelText('Name');
+      fireEvent.change(name, { target: { value: 'Unsaved catalog entry' } });
+      f.tokenChanged();
+      expect(screen.getByRole('dialog', { name: title })).toBe(dialog);
+      await act(async () => pending.resolve(admin()));
+      expect(screen.getByRole('dialog', { name: title })).toBe(dialog);
+      expect(name).toHaveValue('Unsaved catalog entry');
+    },
+  );
+
+  it('keeps an open variant form mounted across unchanged authorization', async () => {
+    vi.mocked(getProduct).mockResolvedValue({
+      schemaVersion: 1,
+      result: {
+        product: {
+          id: 'prd_abc',
+          legacyId: 4,
+          name: 'Lamp',
+          status: 'DRAFT',
+          revision: 1,
+          slug: 'lamp',
+          thumbnail: null,
+          images: [],
+          categoryId: null,
+          brandId: null,
+          minPriceMinor: null,
+          maxPriceMinor: null,
+          minMrpMinor: null,
+          discountPercent: 0,
+          updatedAt: null,
+          publishedAt: null,
+          availability: 'OUT_OF_STOCK',
+          shortDescription: '',
+          description: '',
+          featured: false,
+          newArrival: false,
+          sortOrder: 0,
+          tags: [],
+          specifications: {},
+          shippingInformation: '',
+          warrantyInformation: '',
+          returnPolicy: '',
+        },
+      },
+    } as Awaited<ReturnType<typeof getProduct>>);
+    const pending = deferred<AdminSession>();
+    const verify = vi
+      .fn()
+      .mockResolvedValueOnce(admin())
+      .mockReturnValueOnce(pending.promise);
+    const f = fixture('/products/prd_abc', verify);
+    await restore(f);
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: 'Add variant' }));
+    const dialog = screen.getByRole('dialog', { name: 'Create variant' });
+    const name = within(dialog).getByLabelText('Name');
+    fireEvent.change(name, { target: { value: 'Unsaved variant' } });
+    f.tokenChanged();
+    expect(screen.getByRole('dialog', { name: 'Create variant' })).toBe(dialog);
+    await act(async () => pending.resolve(admin()));
+    expect(screen.getByRole('dialog', { name: 'Create variant' })).toBe(dialog);
+    expect(name).toHaveValue('Unsaved variant');
+  });
+
+  it('removes protected content after an unavailable background check', async () => {
+    const pending = deferred<AdminSession>();
+    const verify = vi
+      .fn()
+      .mockResolvedValueOnce(admin())
+      .mockReturnValueOnce(pending.promise);
+    const f = fixture('/products/new', verify);
+    await restore(f);
+    const name = await screen.findByLabelText('Name');
+    fireEvent.change(name, { target: { value: 'Not saved' } });
+    f.tokenChanged();
+    expect(name).toBeInTheDocument();
+    await act(async () =>
+      pending.reject(new AuthorizationFailure('unavailable')),
+    );
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Authorization unavailable.',
+      }),
+    ).toBeInTheDocument();
+    expect(name).not.toBeInTheDocument();
+  });
+
+  it('removes an open product form when catalog permission is removed', async () => {
+    const pending = deferred<AdminSession>();
+    const verify = vi
+      .fn()
+      .mockResolvedValueOnce(admin())
+      .mockReturnValueOnce(pending.promise);
+    const f = fixture('/products/new', verify);
+    await restore(f);
+    const name = await screen.findByLabelText('Name');
+    fireEvent.change(name, { target: { value: 'Unsaved draft' } });
+    f.tokenChanged();
+    await act(async () => pending.resolve(admin('admin-a', ['orders'], 2)));
+    expect(name).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', {
+        name: 'This area is outside your permissions.',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('hides the previous account immediately during an account switch', async () => {
+    const oldCheck = deferred<AdminSession>();
+    const newCheck = deferred<AdminSession>();
+    const verify = vi
+      .fn()
+      .mockResolvedValueOnce(admin('admin-a'))
+      .mockReturnValueOnce(oldCheck.promise)
+      .mockReturnValueOnce(newCheck.promise);
+    const f = fixture('/products/new', verify);
+    await restore(f);
+    const name = await screen.findByLabelText('Name');
+    fireEvent.change(name, { target: { value: 'Old account draft' } });
+    f.tokenChanged();
+    f.emit({ uid: 'admin-b', email: 'second@example.test' });
+    expect(name).not.toBeInTheDocument();
+    expect(screen.queryByText('Old account draft')).not.toBeInTheDocument();
+    await act(async () => oldCheck.resolve(admin('admin-a')));
+    expect(name).not.toBeInTheDocument();
+    await waitFor(() => expect(verify).toHaveBeenCalledWith('admin-b'));
+    await act(async () => newCheck.resolve(admin('admin-b')));
+    expect(await screen.findByLabelText('Name')).toHaveValue('');
   });
 
   it('replaces the workspace when grant version and scopes change', async () => {

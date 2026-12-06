@@ -96,6 +96,8 @@ export function ProductList({
       <div className="catalog-pager">
         <Button
           variant="secondary"
+          busy={fetching && page > 0}
+          busyLabel="Loading page…"
           disabled={page === 0 || fetching}
           onClick={onPrevious}
         >
@@ -104,6 +106,8 @@ export function ProductList({
         <span>Page {page + 1}</span>
         <Button
           variant="secondary"
+          busy={fetching && Boolean(nextCursor)}
+          busyLabel="Loading page…"
           disabled={!nextCursor || fetching}
           onClick={onNext}
         >

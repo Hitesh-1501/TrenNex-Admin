@@ -1,6 +1,8 @@
 # TrenNex Admin — Milestone C development roadmap
 
-**Current C4 quality gate (2026-12-04):** Major milestone C remains open; development phase C4 has locally implemented C4.1–C4.5 and completed consolidated pre-deployment refinement. C4.6 is next for staging deployment and live acceptance; D remains the next major milestone. See `CATALOG_C4_REFINEMENT.md`. The C4.5 position below is a historical snapshot.
+**Current C4.6.2 position (2026-12-05):** Major milestone C remains open. C4.1–C4.5 and C4.6.1 are locally complete; the Web Admin and backend PRs are merged, and backend post-merge workflow #22 passed. C4.6.2–C4.6.4 remain blocked pending a controlled privileged deployment decision. The owner requires actual C4 staging deployment and live acceptance **before C5**; C5 is on hold. D remains the next major milestone. The original owner requirements, A+B deferrals and prior conditional limits remain intact. See `DEVELOPMENT_STATUS.md` and backend `C4_CONTROLLED_STAGING_DEPLOYMENT.md`.
+
+**Historical C4 quality gate (2026-12-04):** Major milestone C remained open; development phase C4 had locally implemented C4.1–C4.5 and completed consolidated pre-deployment refinement. C4.6 was next for staging deployment and live acceptance; D remained the next major milestone. See `CATALOG_C4_REFINEMENT.md`.
 
 **Historical C4.5 hierarchy (2026-12-04):** Major milestone **C** remains open → development phase **C4 — Catalog Management** → sub-phase **C4.5** locally implemented. C4.1–C4.4 are locally accepted; C4.2 trusted catalog backend remains undeployed. **C4.6 is next**, the combined staging deployment and acceptance gate. D is the next major milestone. Variant/lifecycle contracts and local verification are recorded in `CATALOG_C45_IMPLEMENTATION.md`.
 

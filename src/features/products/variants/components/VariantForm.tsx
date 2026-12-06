@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
@@ -40,6 +40,7 @@ export function VariantForm({
     attempts.variantSave?.owner === owner ? attempts.variantSave : null;
   const savedRequest = saved?.request as SaveVariant | undefined;
   const [error, setError] = useState('');
+  const submitting = useRef(false);
   const {
     register,
     handleSubmit,
@@ -143,7 +144,19 @@ export function VariantForm({
     }
   });
   return (
-    <form className="catalog-form" onSubmit={(event) => void submit(event)}>
+    <form
+      className="catalog-form"
+      onSubmit={(event) => {
+        if (submitting.current) {
+          event.preventDefault();
+          return;
+        }
+        submitting.current = true;
+        void submit(event).finally(() => {
+          submitting.current = false;
+        });
+      }}
+    >
       <div className="product-form-grid">
         <label>
           SKU <Input {...register('sku')} aria-invalid={Boolean(errors.sku)} />
@@ -273,16 +286,22 @@ export function VariantForm({
         </p>
       )}
       <div className="catalog-form-actions">
-        <Button variant="secondary" onClick={onClose} disabled={pending}>
+        <Button
+          variant="secondary"
+          onClick={onClose}
+          disabled={pending || saved?.status === 'pending'}
+        >
           Cancel
         </Button>
         <Button
           type="submit"
+          busy={pending || saved?.status === 'pending'}
+          busyLabel={record ? 'Saving…' : 'Creating…'}
           disabled={
             pending || (typeof navigator !== 'undefined' && !navigator.onLine)
           }
         >
-          {pending ? 'Saving…' : record ? 'Save variant' : 'Create variant'}
+          {record ? 'Save variant' : 'Create variant'}
         </Button>
       </div>
     </form>

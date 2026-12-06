@@ -31,6 +31,7 @@ export function variantAttributes(
       value.length > 120 ||
       [...value].some((character) => character.charCodeAt(0) < 32) ||
       ['__proto__', 'constructor', 'prototype'].includes(key.toLowerCase()) ||
+      key in Object.prototype ||
       key in result
     )
       throw new Error(
@@ -38,7 +39,8 @@ export function variantAttributes(
       );
     result[key] = value;
   }
-  return result;
+  // Validate with a null-prototype map, then give the callable SDK a plain object.
+  return { ...result };
 }
 export function buildVariantPatch(
   values: VariantFormValues,

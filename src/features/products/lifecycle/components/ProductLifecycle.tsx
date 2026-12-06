@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CatalogDialog } from '@/components/catalog/CatalogDialog';
 import { CatalogRecoveryNotice } from '@/components/catalog/CatalogRecoveryNotice';
@@ -61,6 +61,7 @@ export function ProductLifecycle({
       : null;
   const [action, setAction] = useState<'publish' | 'archive' | null>(null);
   const [error, setError] = useState('');
+  const submitting = useRef(false);
   const readiness = publicationReadiness(product);
   const serverReadiness = useProductReadiness(
     product.id,
@@ -88,7 +89,7 @@ export function ProductLifecycle({
       setError('Resolve the previous catalog operation first.');
       return;
     }
-    if (pending || saved?.status === 'pending') return;
+    if (submitting.current || pending || saved?.status === 'pending') return;
     const request: ProductTransition = saved
       ? (saved.request as ProductTransition)
       : {
@@ -100,6 +101,7 @@ export function ProductLifecycle({
       setError('Retry the original unconfirmed action first.');
       return;
     }
+    submitting.current = true;
     recordAttempt(slot, {
       owner,
       signature: JSON.stringify(request),
@@ -125,6 +127,8 @@ export function ProductLifecycle({
         ['uncertain', 'offline', 'invalid-response'].includes(failure.kind);
       settleAttempt(slot, request.operationId, uncertain ? 'uncertain' : null);
       setError(catalogMessage(failure));
+    } finally {
+      submitting.current = false;
     }
   };
   return (
@@ -158,7 +162,10 @@ export function ProductLifecycle({
         <div className="catalog-readiness-check" aria-live="polite">
           <h3>Trusted readiness check</h3>
           {serverReadiness.isFetching && (
-            <p role="status">Checking publication requirements…</p>
+            <p role="status">
+              <span className="button-spinner" aria-hidden="true" />
+              Checking publication requirements…
+            </p>
           )}
           {serverReadiness.isError && (
             <p role="alert">
@@ -232,6 +239,11 @@ export function ProductLifecycle({
       {action && (
         <CatalogDialog
           open
+          busy={
+            pending ||
+            publishAttempt?.status === 'pending' ||
+            archiveAttempt?.status === 'pending'
+          }
           onOpenChange={(open) => {
             if (!open && !pending) setAction(null);
           }}
@@ -250,24 +262,32 @@ export function ProductLifecycle({
           <div className="catalog-form-actions">
             <Button
               variant="secondary"
-              disabled={pending}
+              disabled={
+                pending ||
+                publishAttempt?.status === 'pending' ||
+                archiveAttempt?.status === 'pending'
+              }
               onClick={() => setAction(null)}
             >
               Cancel
             </Button>
             <Button
               variant={action === 'archive' ? 'destructive' : 'primary'}
+              busy={
+                pending ||
+                publishAttempt?.status === 'pending' ||
+                archiveAttempt?.status === 'pending'
+              }
+              busyLabel={action === 'publish' ? 'Publishing…' : 'Archiving…'}
               disabled={
                 pending ||
                 (typeof navigator !== 'undefined' && !navigator.onLine)
               }
               onClick={() => void submit(action)}
             >
-              {pending
-                ? 'Updating…'
-                : action === 'publish'
-                  ? 'Confirm publication'
-                  : 'Confirm archival'}
+              {action === 'publish'
+                ? 'Confirm publication'
+                : 'Confirm archival'}
             </Button>
           </div>
         </CatalogDialog>

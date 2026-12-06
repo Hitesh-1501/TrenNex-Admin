@@ -51,7 +51,11 @@ export function AuthorizationProvider({
       return pendingRef.current;
     }
     const requestGeneration = ++generation.current;
-    setState({ status: 'verifying', session: null });
+    setState((current) =>
+      current.status === 'authorized' && current.session.uid === currentUid
+        ? current
+        : { status: 'verifying', session: null },
+    );
     const operation = client
       .verify(currentUid)
       .then((session) => {

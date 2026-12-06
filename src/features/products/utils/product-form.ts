@@ -40,6 +40,7 @@ export function parseSpecifications(value: string): Record<string, string> {
       item.length > 250 ||
       [...item].some((character) => character.charCodeAt(0) < 32) ||
       ['__proto__', 'constructor', 'prototype'].includes(key.toLowerCase()) ||
+      key in Object.prototype ||
       key in result
     )
       throw new Error(
@@ -47,7 +48,9 @@ export function parseSpecifications(value: string): Record<string, string> {
       );
     result[key] = item;
   }
-  return result;
+  // The callable SDK requires an own hasOwnProperty method when encoding maps.
+  // Keep the null-prototype accumulator for validation, then send a plain object.
+  return { ...result };
 }
 export function buildProductPatch(
   values: ProductFormValues,

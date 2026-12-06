@@ -138,6 +138,7 @@ describe('product callable contracts and draft changes', () => {
   it('rejects unsupported tag and specification syntax and normalizes prefix search', () => {
     expect(() => parseTags('home, HOME')).toThrow();
     expect(() => parseSpecifications('__proto__: secret')).toThrow();
+    expect(() => parseSpecifications('hasOwnProperty: secret')).toThrow();
     expect(normalizedPrefix('  CoPPer   Lamp ')).toBe('copper lamp');
     expect(productPrice(null)).toBe('Price unavailable');
   });
@@ -355,5 +356,30 @@ describe('product page filters and states', () => {
     );
     expect(screen.getByRole('status')).toHaveTextContent('Loading products…');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('keeps an earlier list visible during refresh with a busy refresh control', () => {
+    mockProducts.mockReturnValue({
+      session: null,
+      query: {
+        data: { result: { items: [] } },
+        isFetching: true,
+        isError: false,
+      },
+      refresh: vi.fn(),
+    });
+    render(
+      <MemoryRouter>
+        <ProductsPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Refreshing products…',
+    );
+    expect(screen.getByRole('button', { name: 'Refreshing…' })).toBeDisabled();
+    expect(
+      screen.queryByRole('status', { name: 'Loading products…' }),
+    ).not.toBeInTheDocument();
   });
 });

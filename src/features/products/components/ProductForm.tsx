@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -45,6 +45,7 @@ export function ProductForm({
   const savedRequest = saved?.request as SaveProduct | undefined;
   const { failClosed } = useAuthorization();
   const [error, setError] = useState('');
+  const submitting = useRef(false);
   const {
     register,
     handleSubmit,
@@ -197,7 +198,16 @@ export function ProductForm({
   return (
     <form
       className="catalog-form product-form"
-      onSubmit={(event) => void submit(event)}
+      onSubmit={(event) => {
+        if (submitting.current) {
+          event.preventDefault();
+          return;
+        }
+        submitting.current = true;
+        void submit(event).finally(() => {
+          submitting.current = false;
+        });
+      }}
     >
       <section className="product-form-section">
         <h2>Identity</h2>
@@ -382,16 +392,22 @@ export function ProductForm({
         </p>
       )}
       <div className="catalog-form-actions">
-        <Button variant="secondary" onClick={onCancel} disabled={pending}>
+        <Button
+          variant="secondary"
+          onClick={onCancel}
+          disabled={pending || saved?.status === 'pending'}
+        >
           Cancel
         </Button>
         <Button
           type="submit"
+          busy={pending || saved?.status === 'pending'}
+          busyLabel={record ? 'Saving…' : 'Creating…'}
           disabled={
             pending || (typeof navigator !== 'undefined' && !navigator.onLine)
           }
         >
-          {pending ? 'Saving…' : record ? 'Save changes' : 'Create draft'}
+          {record ? 'Save changes' : 'Create draft'}
         </Button>
       </div>
     </form>

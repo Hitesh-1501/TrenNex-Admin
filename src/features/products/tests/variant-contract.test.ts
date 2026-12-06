@@ -214,6 +214,9 @@ describe('variant form and publication rules', () => {
     expect(() =>
       variantAttributes([{ key: '__proto__', value: 'bad' }]),
     ).toThrow();
+    expect(() =>
+      variantAttributes([{ key: 'hasOwnProperty', value: 'bad' }]),
+    ).toThrow();
     const values = {
       sku: variant.sku,
       name: variant.name,

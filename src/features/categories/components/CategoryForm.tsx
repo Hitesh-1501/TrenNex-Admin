@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
@@ -57,6 +57,7 @@ export function CategoryForm({
     },
   });
   const [error, setError] = useState('');
+  const submitting = useRef(false);
   const { failClosed } = useAuthorization();
   const [clearDescription, setClearDescription] = useState(
     savedRequest?.patch.description === '' && Boolean(record),
@@ -140,7 +141,7 @@ export function CategoryForm({
       );
       return;
     }
-    if (savedAttempt?.status === 'pending') return;
+    if (pending || savedAttempt?.status === 'pending') return;
     const request = savedAttempt
       ? savedRequest!
       : {
@@ -176,7 +177,19 @@ export function CategoryForm({
     }
   });
   return (
-    <form onSubmit={(event) => void submit(event)} className="catalog-form">
+    <form
+      onSubmit={(event) => {
+        if (submitting.current) {
+          event.preventDefault();
+          return;
+        }
+        submitting.current = true;
+        void submit(event).finally(() => {
+          submitting.current = false;
+        });
+      }}
+      className="catalog-form"
+    >
       <label>
         Name{' '}
         <Input
@@ -325,16 +338,22 @@ export function CategoryForm({
         </p>
       )}
       <div className="catalog-form-actions">
-        <Button variant="secondary" onClick={onClose} disabled={pending}>
+        <Button
+          variant="secondary"
+          onClick={onClose}
+          disabled={pending || savedAttempt?.status === 'pending'}
+        >
           Cancel
         </Button>
         <Button
           type="submit"
+          busy={pending || savedAttempt?.status === 'pending'}
+          busyLabel={record ? 'Saving…' : 'Creating…'}
           disabled={
             pending || (typeof navigator !== 'undefined' && !navigator.onLine)
           }
         >
-          {pending ? 'Saving…' : record ? 'Save changes' : 'Create category'}
+          {record ? 'Save changes' : 'Create category'}
         </Button>
       </div>
     </form>

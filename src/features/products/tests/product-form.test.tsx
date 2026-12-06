@@ -186,7 +186,8 @@ describe('product form', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
+    expect(screen.getByRole('button', { name: 'Creating…' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Creating…' }));
     expect(save).toHaveBeenCalledTimes(1);
   });
 });

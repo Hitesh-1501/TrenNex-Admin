@@ -85,6 +85,8 @@ export function DashboardPage() {
         {dashboard.hasMetrics && (
           <Button
             variant="secondary"
+            busy={dashboard.isFetching}
+            busyLabel="Refreshing…"
             disabled={dashboard.isFetching}
             onClick={() => void dashboard.refresh()}
           >

@@ -27,3 +27,30 @@ export function CatalogStatus({ active }: { active: boolean }) {
     </span>
   );
 }
+
+export function CatalogLoading({
+  label,
+  rows = 4,
+  detail = false,
+}: {
+  label: string;
+  rows?: number;
+  detail?: boolean;
+}) {
+  return (
+    <div
+      className={`surface catalog-loading ${detail ? 'catalog-loading-detail' : ''}`}
+      role="status"
+      aria-label={label}
+    >
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, index) => (
+        <div className="catalog-loading-row" aria-hidden="true" key={index}>
+          <span />
+          <span />
+          <span />
+        </div>
+      ))}
+    </div>
+  );
+}

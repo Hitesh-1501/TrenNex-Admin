@@ -13,6 +13,7 @@ export type BrandPatch = {
   name?: string;
   description?: string;
   sortOrder?: number;
+  logoMediaAssetId?: string;
 };
 export type SaveBrand = {
   brandId?: string;

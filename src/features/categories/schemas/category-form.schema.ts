@@ -11,5 +11,6 @@ export const categoryFormSchema = z.object({
   sortOrder: sortOrderSchema,
   parentId: z.string(),
   iconSourceCategoryId: z.string(),
+  iconMediaAssetId: z.string().optional(),
 });
 export type CategoryFormValues = z.infer<typeof categoryFormSchema>;

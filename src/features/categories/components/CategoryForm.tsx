@@ -22,6 +22,7 @@ import {
   type SaveCategory,
 } from '../services/categories.service';
 import { useCatalogView } from '@/features/catalog-view';
+import { ApprovedAssetPicker } from '@/features/media';
 
 export function CategoryForm({
   record,
@@ -45,6 +46,7 @@ export function CategoryForm({
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors },
   } = useForm<CategoryFormValues>({
     resolver: zodResolver(categoryFormSchema),
@@ -54,6 +56,7 @@ export function CategoryForm({
       sortOrder: savedRequest?.patch.sortOrder ?? record?.sortOrder ?? 0,
       parentId: savedRequest?.patch.parentId ?? '',
       iconSourceCategoryId: savedRequest?.patch.iconSourceCategoryId ?? '',
+      iconMediaAssetId: savedRequest?.patch.iconMediaAssetId ?? '',
     },
   });
   const [error, setError] = useState('');
@@ -126,7 +129,10 @@ export function CategoryForm({
         ? { description: clearDescription ? '' : values.description }
         : {}),
       ...(!record ? { parentId: values.parentId || null } : {}),
-      ...(values.iconSourceCategoryId
+      ...(values.iconMediaAssetId
+        ? { iconMediaAssetId: values.iconMediaAssetId }
+        : {}),
+      ...(!values.iconMediaAssetId && values.iconSourceCategoryId
         ? { iconSourceCategoryId: values.iconSourceCategoryId }
         : {}),
     };
@@ -237,9 +243,27 @@ export function CategoryForm({
           Parent: {record.parentId ?? 'Root'}. Parent moves are unavailable.
         </p>
       )}
+      <fieldset className="variant-attributes">
+        <legend>Approved media library icon</legend>
+        <ApprovedAssetPicker
+          onSelect={(assetId) => {
+            setValue('iconMediaAssetId', assetId, { shouldValidate: true });
+            setValue('iconSourceCategoryId', '');
+          }}
+        />
+        <label>
+          Selected media asset ID{' '}
+          <Input readOnly {...register('iconMediaAssetId')} />
+        </label>
+      </fieldset>
       <label>
         Copy approved icon from{' '}
-        <select className="field" {...register('iconSourceCategoryId')}>
+        <select
+          className="field"
+          {...register('iconSourceCategoryId', {
+            onChange: () => setValue('iconMediaAssetId', ''),
+          })}
+        >
           <option value="">Do not copy an icon</option>
           {iconChoices
             .filter((choice) => choice.id !== record?.id && choice.icon)

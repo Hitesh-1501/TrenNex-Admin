@@ -16,6 +16,7 @@ import { listCategories } from '@/features/categories/services/categories.servic
 import { CatalogViewProvider } from '@/features/catalog-view';
 
 const authorization = vi.hoisted(() => ({ failClosed: vi.fn() }));
+vi.mock('@/features/media', () => ({ ApprovedAssetPicker: () => null }));
 vi.mock('@/features/authorization', () => ({
   useAuthorization: () => ({
     failClosed: authorization.failClosed,

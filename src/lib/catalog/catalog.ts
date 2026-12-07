@@ -16,7 +16,9 @@ export const categoryIconSchema = z.strictObject({
   storagePath: z
     .string()
     .max(512)
-    .regex(/^catalog\/categories\/[A-Za-z0-9_./-]+\.(?:png|jpe?g|webp)$/i)
+    .regex(
+      /^(?:catalog\/categories\/[A-Za-z0-9_./-]+\.(?:png|jpe?g|webp)|catalog\/media\/med_[a-f0-9]{24}\/thumb\.webp)$/i,
+    )
     .refine((value) =>
       value.split('/').every((part) => part && part !== '.' && part !== '..'),
     ),
@@ -44,6 +46,7 @@ export const categorySchema = z.strictObject({
 export const brandSchema = z.strictObject({
   ...common,
   description: descriptionSchema,
+  logo: categoryIconSchema.nullable().optional(),
 });
 export const categoryDetailSchema = categorySchema.extend({
   path: z.array(idSchema).min(1),
@@ -125,7 +128,9 @@ export const productImageSchema = z.strictObject({
   storagePath: z
     .string()
     .max(512)
-    .regex(/^catalog\/products\/[A-Za-z0-9_./-]+\.(?:jpe?g|png|webp)$/i)
+    .regex(
+      /^(?:catalog\/products\/[A-Za-z0-9_./-]+\.(?:jpe?g|png|webp)|catalog\/media\/med_[a-f0-9]{24}\/(?:full|thumb)\.webp)$/i,
+    )
     .refine((value) =>
       value.split('/').every((part) => part && part !== '.' && part !== '..'),
     ),
@@ -288,6 +293,7 @@ export async function callCatalog<T>(
   schema: z.ZodType<T>,
   signal?: AbortSignal,
   raw: Record<string, unknown> = import.meta.env,
+  timeoutMs = 60000,
 ): Promise<T> {
   if (signal?.aborted) throw new CatalogFailure('uncertain');
   let data: unknown;
@@ -296,7 +302,7 @@ export async function callCatalog<T>(
     if (signal?.aborted) throw new CatalogFailure('uncertain');
     data = (
       await sdk.httpsCallable<object, unknown>(functions, name, {
-        timeout: 60000,
+        timeout: timeoutMs,
       })(request)
     ).data;
   } catch (error) {

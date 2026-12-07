@@ -15,5 +15,6 @@ export const variantFormSchema = z.object({
   attributes: z.array(z.object({ key: z.string(), value: z.string() })).max(30),
   sourceProductId: z.union([idSchema, z.literal('')]),
   sourceVariantId: z.union([idSchema, z.literal('')]),
+  approvedMediaAssetId: z.union([idSchema, z.literal('')]).optional(),
 });
 export type VariantFormValues = z.infer<typeof variantFormSchema>;

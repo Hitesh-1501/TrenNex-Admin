@@ -16,6 +16,7 @@ export type CategoryPatch = {
   sortOrder?: number;
   parentId?: string | null;
   iconSourceCategoryId?: string;
+  iconMediaAssetId?: string;
 };
 export type SaveCategory = {
   categoryId?: string;

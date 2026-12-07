@@ -11,6 +11,7 @@ import type { AdminSession } from '@/features/authorization';
 import { CatalogFailure, type ProductDetail } from '@/lib/catalog/catalog';
 import { VariantForm } from '../variants/components/VariantForm';
 import { ProductLifecycle } from '../lifecycle/components/ProductLifecycle';
+vi.mock('@/features/media', () => ({ ApprovedAssetPicker: () => null }));
 
 vi.mock('../hooks/useApprovedMedia', () => ({
   useApprovedMedia: () => ({

@@ -30,6 +30,7 @@ export type ProductPatch = {
   newArrival?: boolean;
   sortOrder?: number;
   approvedMediaRef?: { sourceProductId: string };
+  approvedMediaAssetIds?: string[];
 };
 export type SaveProduct = {
   productId?: string;

@@ -5,6 +5,7 @@ import type { AdminSession } from '@/features/authorization';
 import { CatalogFailure, type ProductDetail } from '@/lib/catalog/catalog';
 import { CatalogViewProvider } from '@/features/catalog-view';
 import { ProductForm } from '../components/ProductForm';
+vi.mock('@/features/media', () => ({ ApprovedAssetPicker: () => null }));
 
 vi.mock('@/features/auth', () => ({
   useAuth: () => ({ session: { user: { uid: 'admin' } } }),

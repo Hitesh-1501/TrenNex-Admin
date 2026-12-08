@@ -1,6 +1,18 @@
 # TrenNex Admin development status
 
-## Current Milestone C position — C5.3 Media Library UI, 2026-12-07
+## Current Milestone C position — C5.5 Inventory Admin UI, 2026-12-07
+
+C5.4 inventory backend is **locally complete by technical approval**, with staging deployment, index and migration prerequisites open. C5.5 replaces the `/inventory` placeholder in staging mode with grant-gated inventory list/detail, filters, stock status, adjustment confirmation and paginated read-only movement history. Exact operation IDs are retained for uncertain outcomes, and successful trusted reconciliation refreshes the view. Catalog pages now default to active products, categories, brands and variants while retaining historical filters. See `ADMIN_INVENTORY_C55_IMPLEMENTATION.md` for feature ownership, recovery and limitations. No runtime dependency was added.
+
+Verification: `npm run typecheck`, `npm run lint`, non-writing `npm run format`, `npm test` (**221/221 across 36 files**) and `npm run build` passed. `npm audit --audit-level=low` found **zero vulnerabilities / 479 dependency entries**. Focused demo inventory emulator integration passed with added active/inactive/zero-stock projection cases. Actual browser viewport and authenticated SDK checks remain unverified because the C5.4 backend is not staged. C5.2/C5.3 media acceptance, hosted Node 22/Sharp, Rules IAM, 12 new media/inventory index builds, controlled registry/revision backfills, reviewed deployment artifact policy for 36 exports/38 indexes, trigger recovery, Android image/stock acceptance and cost review remain C5.6 holds. No live Firebase access, IAM change, deployment, migration, commit or push occurred. Historical A+B/C2/C3/C4 limits remain deferred, not newly passed.
+
+## Historical C5.4 local implementation snapshot — 2026-12-07
+
+C5.3 Media Library Admin UI is **locally complete by technical approval**; its browser, Web SDK and staging acceptance holds remain. The separate backend repository now has a locally implemented C5.4 revisioned inventory API, stock movement/audit/recovery records, checkout compatibility bridge, Android availability projection and guarded migration tooling. See backend `ADMIN_INVENTORY_C54_IMPLEMENTATION.md`. No Web Admin source, dependencies, design system or authorization flow changed in C5.4. The `/inventory` UI remains the C5.5 phase; it has not begun.
+
+Backend verification: Functions syntax check and **64/64** unit tests passed; full Firestore/Storage rules **43/43** passed; demo emulator inventory, existing checkout/assistant/admin/dashboard, product/variant and media integration scripts passed; Functions runtime and emulator toolchain audits each reported **zero findings**. Web Admin tests/build were not rerun because Web source and dependencies are unchanged. C5.2/C5.3 hosted packaging, Rules IAM, media indexes/backfill, browser/Web SDK and live Android acceptance remain outstanding; C5.4 additionally needs reviewed deployment policy for 36 exports/38 indexes, staging backup/index readiness and separately authorized inventory backfill. No live Firebase access, deployment, migration, IAM change, commit or push occurred. Historical limits below remain deferred, not passed.
+
+## Historical C5.3 local implementation snapshot — 2026-12-07
 
 **Final verification:** the complete Web Admin suite passed 202/202 tests across 32 files after the final transfer-unmount guard and browser-refresh recovery tests.
 

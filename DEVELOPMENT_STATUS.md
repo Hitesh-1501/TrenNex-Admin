@@ -1,6 +1,10 @@
 # TrenNex Admin development status
 
-## Current Milestone C position — C5.5 Inventory Admin UI, 2026-12-07
+## Current Milestone C position — C5.6.1 pre-deployment preparation, 2026-12-08
+
+C5.5 is locally closed by technical approval. The backend C5.6.1 work prepares an exact 36-export/38-index artifact manifest, hosted Linux Sharp packaging check, guarded legacy media registry backfill and availability recovery; see backend `ADMIN_C56_PREDEPLOYMENT_READINESS.md`. Web Admin application source and dependencies were unchanged in this step. On isolated Node 22.23.5, Web typecheck, lint, non-writing format, **221/221** tests across 36 files, production build and a zero-finding audit (479 entries) passed. The disconnected browser server started, but CUA failed before navigation because its local module could not resolve; no viewport or real browser/Web SDK emulator evidence is claimed. The Web development branch is 1 merge commit behind and 7 commits ahead of refreshed `origin/master`. C5.6.2 repository integration, hosted Linux packaging, cross-service IAM, backups, controlled migrations and combined live acceptance remain open. No commit, push, merge, deployment, live Firebase or production access occurred. Earlier A+B/C2/C3/C4 limitations remain deferred, not newly passed.
+
+## Historical C5.5 local implementation snapshot — 2026-12-07
 
 C5.4 inventory backend is **locally complete by technical approval**, with staging deployment, index and migration prerequisites open. C5.5 replaces the `/inventory` placeholder in staging mode with grant-gated inventory list/detail, filters, stock status, adjustment confirmation and paginated read-only movement history. Exact operation IDs are retained for uncertain outcomes, and successful trusted reconciliation refreshes the view. Catalog pages now default to active products, categories, brands and variants while retaining historical filters. See `ADMIN_INVENTORY_C55_IMPLEMENTATION.md` for feature ownership, recovery and limitations. No runtime dependency was added.
 

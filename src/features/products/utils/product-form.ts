@@ -89,7 +89,9 @@ export function buildProductPatch(
   set('featured', values.featured, record?.featured);
   set('newArrival', values.newArrival, record?.newArrival);
   set('sortOrder', values.sortOrder, record?.sortOrder);
-  if (values.sourceProductId)
+  if (values.approvedMediaAssetIds?.length)
+    patch.approvedMediaAssetIds = values.approvedMediaAssetIds;
+  else if (values.sourceProductId)
     patch.approvedMediaRef = { sourceProductId: values.sourceProductId };
   return patch;
 }

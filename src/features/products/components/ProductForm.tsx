@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/forms/fields';
 import { STAGING_PROJECT_ID } from '@/config/environment';
@@ -10,6 +10,7 @@ import { listBrands } from '@/features/brands';
 import { useCatalogView } from '@/features/catalog-view';
 import { useProductReferences } from '../hooks/useProductReferences';
 import { ApprovedMediaPicker } from './ApprovedMediaPicker';
+import { ApprovedAssetPicker } from '@/features/media';
 import { useAuthorization, type AdminSession } from '@/features/authorization';
 import {
   CatalogFailure,
@@ -50,6 +51,7 @@ export function ProductForm({
     register,
     handleSubmit,
     setValue,
+    control,
     formState: { errors },
   } = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
@@ -84,8 +86,11 @@ export function ProductForm({
       sortOrder: savedRequest?.patch.sortOrder ?? record?.sortOrder ?? 0,
       sourceProductId:
         savedRequest?.patch.approvedMediaRef?.sourceProductId ?? '',
+      approvedMediaAssetIds: savedRequest?.patch.approvedMediaAssetIds ?? [],
     },
   });
+  const selectedAssetIds =
+    useWatch({ control, name: 'approvedMediaAssetIds' }) ?? [];
   const categories = useInfiniteQuery({
     queryKey: catalogKey(session, STAGING_PROJECT_ID, 'categories', [
       'product-selector',
@@ -357,14 +362,51 @@ export function ProductForm({
         </label>
       </section>
       <section className="product-form-section">
-        <h2>Existing approved media</h2>
+        <h2>Approved media library</h2>
+        <p className="catalog-note">
+          Select up to 20 images. The first becomes the thumbnail. Current
+          images stay unchanged until a new selection is saved.
+        </p>
+        <ApprovedAssetPicker
+          selectedIds={selectedAssetIds}
+          onSelect={(assetId) => {
+            if (selectedAssetIds.length >= 20) return;
+            setValue('approvedMediaAssetIds', [...selectedAssetIds, assetId], {
+              shouldValidate: true,
+            });
+            setValue('sourceProductId', '');
+          }}
+        />
+        {selectedAssetIds.length > 0 && (
+          <ul className="catalog-media-options">
+            {selectedAssetIds.map((id, index) => (
+              <li key={id}>
+                {index === 0 ? 'Thumbnail' : 'Gallery'} · {id}{' '}
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    setValue(
+                      'approvedMediaAssetIds',
+                      selectedAssetIds.filter((item) => item !== id),
+                      { shouldValidate: true },
+                    )
+                  }
+                >
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <h3>Copy from existing product</h3>
         <ApprovedMediaPicker
           variant={false}
-          onSelect={(sourceProductId) =>
+          onSelect={(sourceProductId) => {
             setValue('sourceProductId', sourceProductId, {
               shouldValidate: true,
-            })
-          }
+            });
+            setValue('approvedMediaAssetIds', []);
+          }}
         />
         <label>
           Selected source product ID{' '}

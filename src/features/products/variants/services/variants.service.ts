@@ -19,6 +19,7 @@ export type VariantPatch = {
   mrpMinor?: number;
   sortOrder?: number;
   approvedMediaRef?: { sourceProductId: string; sourceVariantId?: string };
+  approvedMediaAssetId?: string;
 };
 export type SaveVariant = {
   productId: string;

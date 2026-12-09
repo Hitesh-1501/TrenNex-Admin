@@ -62,7 +62,9 @@ export function buildVariantPatch(
   set('priceMinor', priceMinor, record?.priceMinor);
   set('mrpMinor', mrpMinor, record?.mrpMinor);
   set('sortOrder', values.sortOrder, record?.sortOrder);
-  if (values.sourceProductId)
+  if (values.approvedMediaAssetId)
+    patch.approvedMediaAssetId = values.approvedMediaAssetId;
+  else if (values.sourceProductId)
     patch.approvedMediaRef = {
       sourceProductId: values.sourceProductId,
       ...(values.sourceVariantId

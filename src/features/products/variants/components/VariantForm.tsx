@@ -18,6 +18,7 @@ import {
 import { buildVariantPatch, minorToRupees } from '../utils/variant-form';
 import type { SaveVariant } from '../services/variants.service';
 import { ApprovedMediaPicker } from '../../components/ApprovedMediaPicker';
+import { ApprovedAssetPicker } from '@/features/media';
 
 export function VariantForm({
   productId,
@@ -72,6 +73,7 @@ export function VariantForm({
         savedRequest?.patch.approvedMediaRef?.sourceProductId ?? '',
       sourceVariantId:
         savedRequest?.patch.approvedMediaRef?.sourceVariantId ?? '',
+      approvedMediaAssetId: savedRequest?.patch.approvedMediaAssetId ?? '',
     },
   });
   const { fields, append, remove } = useFieldArray({
@@ -239,7 +241,22 @@ export function VariantForm({
         </Button>
       </fieldset>
       <fieldset className="variant-attributes">
-        <legend>Copy an existing approved image</legend>
+        <legend>Approved media library</legend>
+        <ApprovedAssetPicker
+          onSelect={(assetId) => {
+            setValue('approvedMediaAssetId', assetId, { shouldValidate: true });
+            setValue('sourceProductId', '');
+            setValue('sourceVariantId', '');
+          }}
+        />
+        <label>
+          Selected media asset ID{' '}
+          <Input readOnly {...register('approvedMediaAssetId')} />
+        </label>
+        <p className="catalog-note">
+          Current image remains unless a new asset is selected.
+        </p>
+        <h3>Copy an existing approved image</h3>
         <ApprovedMediaPicker
           variant
           onSelect={(sourceProductId, sourceVariantId) => {
@@ -249,6 +266,7 @@ export function VariantForm({
             setValue('sourceVariantId', sourceVariantId ?? '', {
               shouldValidate: true,
             });
+            setValue('approvedMediaAssetId', '');
           }}
         />
         <div className="product-form-grid">

@@ -26,5 +26,10 @@ export const productFormSchema = z.object({
   newArrival: z.boolean(),
   sortOrder: sortOrderSchema,
   sourceProductId: z.union([idSchema, z.literal('')]),
+  approvedMediaAssetIds: z
+    .array(idSchema)
+    .max(20)
+    .refine((ids) => new Set(ids).size === ids.length)
+    .optional(),
 });
 export type ProductFormValues = z.infer<typeof productFormSchema>;

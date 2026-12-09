@@ -1,6 +1,18 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-05, C4.6.2 risk assessment
+## Current project position — 2026-12-07, C5.5 local implementation
+
+C5.4 is locally complete by technical approval. C5.5 Inventory Admin UI is implemented locally and awaits C5.6 deployment and live acceptance alongside the C5.2/C5.3 media holds. See `DEVELOPMENT_STATUS.md` and `ADMIN_INVENTORY_C55_IMPLEMENTATION.md` for exact evidence and limits. Major milestone C remains open; D is next. Original owner requirements, A+B deferrals and prior conditional limits remain tracked.
+
+## Historical project position — 2026-12-06, C5.1 architecture
+
+The owner has closed C4 and authorized C5.1 architecture/planning. The backend's `ADMIN_MEDIA_INVENTORY_C51.md` is the cross-repository proposal for secure media and revisioned inventory, with Web Admin/Android boundaries and C5.2–C5.6 tasks. Technical review precedes implementation. Major milestone C remains open; D is next. Earlier C4 evidence and visual/CI limits remain historical, not newly passed. Original owner requirements, A+B deferrals and prior conditional limits remain tracked.
+
+## Historical project position — 2026-12-06, C4.6.4 closure gate
+
+Backend staging deployment #7 and post-merge CI passed. Read-only staging checks verified inactive test category/brand, archived test product, audit/inventory consistency and public archive exclusion. The latest Web Admin C4 work is still on `codex/trennex-admin-development` and is not integrated into remote `master`; hosted CI and final visual review remain outstanding. C4 and major milestone C remain open, and C5 remains on hold pending those acceptance gates. D is the next major milestone. The approved architecture, design system, strict default deployment gate, original owner requirements, A+B deferrals and prior conditional limitations remain in force. See `DEVELOPMENT_STATUS.md`.
+
+## Historical project position — 2026-12-05, C4.6.2 risk assessment
 
 Major milestone **C** remains open. Development phase C4 has locally completed C4.1–C4.5 and C4.6.1; the Web Admin and backend PRs are merged and backend post-merge workflow #22 passed all four jobs. C4.6.2–C4.6.4 remain blocked by the privileged deployment security gate. The owner requires actual C4 staging deployment and live acceptance **before C5**; C5 is on hold. **D** remains the next major milestone. See `DEVELOPMENT_STATUS.md` and backend `C4_CONTROLLED_STAGING_DEPLOYMENT.md`. Original owner requirements, A+B deferrals and previous acceptance limits remain in force.
 

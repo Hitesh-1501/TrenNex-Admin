@@ -107,7 +107,7 @@ export function VariantsSection({
     settleAttempt,
   } = useCatalogView();
   const view = variantViews[product.id] ?? {
-    active: 'all' as const,
+    active: 'active' as const,
     cursors: [''],
     page: 0,
   };

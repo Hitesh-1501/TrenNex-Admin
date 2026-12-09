@@ -11,6 +11,8 @@ import { DashboardPage } from '@/features/dashboard';
 import { CategoriesPage } from '@/features/categories';
 import { BrandsPage } from '@/features/brands';
 import { ProductsPage, ProductDetailPage } from '@/features/products';
+import { MediaPage } from '@/features/media';
+import { InventoryPage } from '@/features/inventory';
 import { permittedNavigation, previewRoutes } from '@/config/navigation';
 import AdminLayout from '@/layouts/AdminLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
@@ -82,13 +84,31 @@ export function AuthorizationGate() {
             </PermissionGate>
           }
         />
+        <Route
+          path="/media"
+          element={
+            <PermissionGate permission="media">
+              <MediaPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/inventory"
+          element={
+            <PermissionGate permission="inventory">
+              <InventoryPage />
+            </PermissionGate>
+          }
+        />
         {previewRoutes
           .filter(
             (item) =>
               item.permission &&
               item.path !== '/categories' &&
               item.path !== '/brands' &&
-              item.path !== '/products',
+              item.path !== '/products' &&
+              item.path !== '/media' &&
+              item.path !== '/inventory',
           )
           .map((item) => (
             <Route

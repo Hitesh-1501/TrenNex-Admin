@@ -6,6 +6,7 @@ import { Input, Textarea } from '@/components/forms/fields';
 import { catalogMessage, type Brand } from '@/lib/catalog/catalog';
 import { CatalogFailure, catalogOwner } from '@/lib/catalog/catalog';
 import { useCatalogView } from '@/features/catalog-view';
+import { ApprovedAssetPicker } from '@/features/media';
 import type { AdminSession } from '@/features/authorization';
 import {
   brandFormSchema,
@@ -34,6 +35,7 @@ export function BrandForm({
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<BrandFormValues>({
     resolver: zodResolver(brandFormSchema),
@@ -41,6 +43,7 @@ export function BrandForm({
       name: savedRequest?.patch.name ?? record?.name ?? '',
       description: savedRequest?.patch.description ?? record?.description ?? '',
       sortOrder: savedRequest?.patch.sortOrder ?? record?.sortOrder ?? 0,
+      logoMediaAssetId: savedRequest?.patch.logoMediaAssetId ?? '',
     },
   });
   const [error, setError] = useState('');
@@ -52,6 +55,9 @@ export function BrandForm({
     const patch = {
       name: values.name,
       sortOrder: values.sortOrder,
+      ...(values.logoMediaAssetId
+        ? { logoMediaAssetId: values.logoMediaAssetId }
+        : {}),
       ...(clearDescription || values.description !== (record?.description ?? '')
         ? { description: clearDescription ? '' : values.description }
         : {}),
@@ -153,6 +159,28 @@ export function BrandForm({
           aria-invalid={Boolean(errors.description)}
         />
       </label>
+      <fieldset className="variant-attributes">
+        <legend>Approved brand logo</legend>
+        <ApprovedAssetPicker
+          onSelect={(assetId) =>
+            setValue('logoMediaAssetId', assetId, { shouldValidate: true })
+          }
+        />
+        <label>
+          Selected media asset ID{' '}
+          <Input readOnly {...register('logoMediaAssetId')} />
+        </label>
+        {record?.logo && (
+          <img
+            className="catalog-icon"
+            src={record.logo.url}
+            alt={record.logo.altText ?? `${record.name} logo`}
+          />
+        )}
+        <p className="catalog-note">
+          The current logo stays unless a new asset is selected.
+        </p>
+      </fieldset>
       {errors.description && (
         <span className="field-error" role="alert">
           {errors.description.message}

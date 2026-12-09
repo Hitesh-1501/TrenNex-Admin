@@ -51,18 +51,18 @@ export type ProductView = {
 };
 export type VariantView = { active: Status; cursors: string[]; page: number };
 export const initialCategories: CategoryView = {
-  active: 'all',
+  active: 'active',
   parent: 'all',
   cursors: [''],
   page: 0,
 };
 export const initialBrands: BrandView = {
-  active: 'all',
+  active: 'active',
   cursors: [''],
   page: 0,
 };
 export const initialProducts: ProductView = {
-  status: 'all',
+  status: 'ACTIVE',
   categoryId: '',
   brandId: '',
   order: 'updatedDesc',

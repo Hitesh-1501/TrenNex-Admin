@@ -84,7 +84,11 @@ export function ProductsPage() {
     initialPageParam: '' as string,
     queryFn: ({ pageParam, signal }) =>
       listCategories(
-        { limit: 25, ...(pageParam ? { cursor: pageParam } : {}) },
+        {
+          limit: 25,
+          active: true,
+          ...(pageParam ? { cursor: pageParam } : {}),
+        },
         signal,
       ),
     getNextPageParam: (result) => result.result.nextCursor,
@@ -101,7 +105,11 @@ export function ProductsPage() {
     initialPageParam: '' as string,
     queryFn: ({ pageParam, signal }) =>
       listBrands(
-        { limit: 25, ...(pageParam ? { cursor: pageParam } : {}) },
+        {
+          limit: 25,
+          active: true,
+          ...(pageParam ? { cursor: pageParam } : {}),
+        },
         signal,
       ),
     getNextPageParam: (result) => result.result.nextCursor,

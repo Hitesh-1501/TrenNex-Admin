@@ -170,7 +170,7 @@ describe('catalog page controls', () => {
         <Probe />
       </CatalogViewProvider>,
     );
-    expect(screen.getByText('all:0')).toBeInTheDocument();
+    expect(screen.getByText('ACTIVE:0')).toBeInTheDocument();
     identity.grantVersion = 1;
   });
   it('retains an attempt during revalidation and clears it on a grant change', () => {
@@ -232,7 +232,7 @@ describe('catalog page controls', () => {
     mocked.mockReturnValue(result());
     const view = renderBrand();
     fireEvent.change(screen.getByLabelText('Status'), {
-      target: { value: 'active' },
+      target: { value: 'inactive' },
     });
     identity.grantVersion = 2;
     view.rerender(
@@ -240,7 +240,7 @@ describe('catalog page controls', () => {
         <BrandsPage />
       </CatalogViewProvider>,
     );
-    expect(screen.getByLabelText('Status')).toHaveValue('all');
+    expect(screen.getByLabelText('Status')).toHaveValue('active');
     identity.grantVersion = 1;
   });
   it('keeps same-session filters when authorization temporarily unmounts the page', () => {

@@ -1,6 +1,10 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-11, C5.6.4 product-type verification
+## Current project position — 2026-12-11, C5 accepted
+
+C5 Media Library and Inventory is accepted after backend staging deployment #12, owner-confirmed live Web Admin/Android/COD testing and read-only inventory, catalog and media verification. SIMPLE products have direct SKU/pricing backed by a trusted default variant and inventory; VARIABLE products retain manual variant management. The old expired upload ticket awaits separately authorized cleanup, and numeric price validation wording is a minor usability follow-up. C6 — Banners and Promotions is next for planning; no implementation has begun. Major milestone C remains open and D is the next major milestone. Original owner requirements, A+B deferrals and prior conditional limitations remain unchanged. See `DEVELOPMENT_STATUS.md`.
+
+## Historical project position — 2026-12-11, C5.6.4 product-type verification
 
 Local SIMPLE/VARIABLE product support and final verification passed across the Web Admin, trusted backend and Android client. The development branches still need reviewed master integration, hosted CI and live acceptance; no product migration or deployment has occurred. C5 and major milestone C remain open, C6 is on hold and D is the next major milestone. See `DEVELOPMENT_STATUS.md`. Original owner requirements, A+B deferrals and prior conditional limitations remain unchanged.
 

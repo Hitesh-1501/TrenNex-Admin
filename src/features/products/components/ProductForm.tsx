@@ -57,6 +57,22 @@ export function ProductForm({
     resolver: zodResolver(productFormSchema),
     defaultValues: {
       name: savedRequest?.patch.name ?? record?.name ?? '',
+      productType:
+        savedRequest?.patch.productType ?? record?.productType ?? 'VARIABLE',
+      simpleSku:
+        savedRequest?.patch.simpleVariant?.sku ??
+        record?.simpleVariant?.sku ??
+        '',
+      simplePrice: String(
+        (savedRequest?.patch.simpleVariant?.priceMinor ??
+          record?.simpleVariant?.priceMinor ??
+          0) / 100 || '',
+      ),
+      simpleMrp: String(
+        (savedRequest?.patch.simpleVariant?.mrpMinor ??
+          record?.simpleVariant?.mrpMinor ??
+          0) / 100 || '',
+      ),
       shortDescription:
         savedRequest?.patch.shortDescription ?? record?.shortDescription ?? '',
       description: savedRequest?.patch.description ?? record?.description ?? '',
@@ -91,6 +107,7 @@ export function ProductForm({
   });
   const selectedAssetIds =
     useWatch({ control, name: 'approvedMediaAssetIds' }) ?? [];
+  const productType = useWatch({ control, name: 'productType' });
   const categories = useInfiniteQuery({
     queryKey: catalogKey(session, STAGING_PROJECT_ID, 'categories', [
       'product-selector',
@@ -216,6 +233,59 @@ export function ProductForm({
     >
       <section className="product-form-section">
         <h2>Identity</h2>
+        <label>
+          Product type{' '}
+          <select className="field" {...register('productType')}>
+            {record ? (
+              <option value={record.productType ?? 'VARIABLE'}>
+                {record.productType === 'SIMPLE'
+                  ? 'Simple product'
+                  : 'Variable product'}
+              </option>
+            ) : (
+              <>
+                <option value="SIMPLE">Simple product</option>
+                <option value="VARIABLE">Variable product</option>
+              </>
+            )}
+          </select>
+        </label>
+        <p className="catalog-note">
+          Product type is fixed after creation to preserve existing variants and
+          inventory.
+        </p>
+        {productType === 'SIMPLE' && (
+          <div className="product-form-grid">
+            <label>
+              SKU{' '}
+              <Input
+                {...register('simpleSku')}
+                aria-invalid={Boolean(errors.simpleSku)}
+              />
+            </label>
+            <label>
+              Selling price (₹){' '}
+              <Input
+                inputMode="decimal"
+                {...register('simplePrice')}
+                aria-invalid={Boolean(errors.simplePrice)}
+              />
+            </label>
+            <label>
+              MRP (₹){' '}
+              <Input
+                inputMode="decimal"
+                {...register('simpleMrp')}
+                aria-invalid={Boolean(errors.simpleMrp)}
+              />
+            </label>
+            {(errors.simpleSku || errors.simplePrice || errors.simpleMrp) && (
+              <p role="alert" className="field-error">
+                Enter a valid SKU, selling price and MRP.
+              </p>
+            )}
+          </div>
+        )}
         <label>
           Name{' '}
           <Input {...register('name')} aria-invalid={Boolean(errors.name)} />

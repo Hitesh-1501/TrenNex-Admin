@@ -1,6 +1,10 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-07, C5.5 local implementation
+## Current project position — 2026-12-11, C5.6.4 product-type verification
+
+Local SIMPLE/VARIABLE product support and final verification passed across the Web Admin, trusted backend and Android client. The development branches still need reviewed master integration, hosted CI and live acceptance; no product migration or deployment has occurred. C5 and major milestone C remain open, C6 is on hold and D is the next major milestone. See `DEVELOPMENT_STATUS.md`. Original owner requirements, A+B deferrals and prior conditional limitations remain unchanged.
+
+## Historical project position — 2026-12-07, C5.5 local implementation
 
 C5.4 is locally complete by technical approval. C5.5 Inventory Admin UI is implemented locally and awaits C5.6 deployment and live acceptance alongside the C5.2/C5.3 media holds. See `DEVELOPMENT_STATUS.md` and `ADMIN_INVENTORY_C55_IMPLEMENTATION.md` for exact evidence and limits. Major milestone C remains open; D is next. Original owner requirements, A+B deferrals and prior conditional limits remain tracked.
 

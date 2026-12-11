@@ -1,5 +1,8 @@
 import type { ProductDetail } from '@/lib/catalog/catalog';
-import type { ProductFormValues } from '../schemas/product-form.schema';
+import {
+  priceMinor,
+  type ProductFormValues,
+} from '../schemas/product-form.schema';
 import type { ProductPatch } from '../services/products.service';
 
 export function parseTags(value: string): string[] {
@@ -59,6 +62,28 @@ export function buildProductPatch(
   const tags = parseTags(values.tagsText);
   const specifications = parseSpecifications(values.specificationsText);
   const patch: ProductPatch = {};
+  if (!record) patch.productType = values.productType ?? 'VARIABLE';
+  if (values.productType === 'SIMPLE') {
+    const selling = priceMinor(values.simplePrice);
+    const mrp = priceMinor(values.simpleMrp);
+    if (selling === null || mrp === null || mrp < selling)
+      throw new Error('Enter valid simple product prices.');
+    const simpleVariant = {
+      sku: (values.simpleSku ?? '').toUpperCase(),
+      priceMinor: selling,
+      mrpMinor: mrp,
+    };
+    if (
+      !record ||
+      JSON.stringify(simpleVariant) !==
+        JSON.stringify({
+          sku: record.simpleVariant?.sku,
+          priceMinor: record.simpleVariant?.priceMinor,
+          mrpMinor: record.simpleVariant?.mrpMinor,
+        })
+    )
+      patch.simpleVariant = simpleVariant;
+  }
   const set = <K extends keyof ProductPatch>(
     key: K,
     value: ProductPatch[K],

@@ -50,6 +50,12 @@ export function PendingMedia({
     return () => window.clearInterval(timer);
   }, []);
   const tickets = query.data?.pages.flatMap((page) => page.result.items) ?? [];
+  const expired = (expiresAt: string | null) =>
+    !expiresAt || Date.parse(expiresAt) <= now;
+  const recoverableTickets = tickets.filter(
+    (ticket) => !expired(ticket.expiresAt),
+  );
+  const expiredTickets = tickets.filter((ticket) => expired(ticket.expiresAt));
   const begins = readBegins(owner);
   const orphaned =
     query.data && !query.hasNextPage
@@ -346,6 +352,38 @@ export function PendingMedia({
       setBusy(null);
     }
   };
+  const checkExpired = async (ticket: PendingMediaTicket) => {
+    const operationId = ticket.finalizeOperationId ?? ticket.beginOperationId;
+    setBusy(ticket.uploadId);
+    try {
+      const result = (await getMediaOperation(operationId)).result;
+      if (result.state === 'COMMITTED' && result.action === 'BEGIN')
+        message(
+          ticket.uploadId,
+          'Trusted ticket creation is confirmed. This ticket expired and cannot be resumed. Retain it for operator cleanup.',
+        );
+      else if (result.state === 'COMMITTED' && result.action === 'FINALIZE') {
+        message(
+          ticket.uploadId,
+          'Trusted finalization is confirmed. Refreshing approved media.',
+        );
+        void onConfirmed();
+      } else if (result.state === 'REJECTED')
+        message(
+          ticket.uploadId,
+          'Trusted operation was rejected. Retain the ticket for operator cleanup.',
+        );
+      else
+        message(
+          ticket.uploadId,
+          'Trusted outcome is unconfirmed. Retain the ticket and operation ID for operator review.',
+        );
+    } catch (error) {
+      message(ticket.uploadId, catalogMessage(error));
+    } finally {
+      setBusy(null);
+    }
+  };
   return (
     <section className="surface media-pending">
       <div className="media-section-header">
@@ -367,8 +405,8 @@ export function PendingMedia({
       </div>
       {query.isError && <p role="alert">{catalogMessage(query.error)}</p>}
       {query.isPending && <p role="status">Checking pending uploads…</p>}
-      {query.data && tickets.length === 0 && (
-        <p>No pending uploads for this account.</p>
+      {query.data && !query.hasNextPage && recoverableTickets.length === 0 && (
+        <p>No recoverable pending uploads for this account.</p>
       )}
       {begins.map((marker) => (
         <div key={marker.operationId} className="media-recovery-notice">
@@ -396,8 +434,19 @@ export function PendingMedia({
       ))}
       {orphaned.map((marker) => (
         <div key={marker.uploadId} className="media-recovery-notice">
-          <strong>Unconfirmed upload: {marker.displayName}</strong>
+          <strong>
+            {expired(marker.expiresAt)
+              ? 'Expired upload evidence'
+              : 'Unconfirmed upload'}
+            : {marker.displayName}
+          </strong>
           <small className="catalog-id">Ticket {marker.uploadId}</small>
+          {expired(marker.expiresAt) && (
+            <p>
+              This ticket cannot be resumed. Keep its operation evidence for
+              operator review.
+            </p>
+          )}
           {marker.finalizeOperationId ? (
             <>
               <small className="catalog-id">
@@ -418,7 +467,8 @@ export function PendingMedia({
             </>
           ) : (
             <p>
-              The ticket is no longer pending. Request operator reconciliation.
+              This ticket is absent from the last pending response. Check
+              pending again; if still absent, request operator reconciliation.
             </p>
           )}
           {messages[marker.uploadId] && (
@@ -427,17 +477,14 @@ export function PendingMedia({
         </div>
       ))}
       <ul className="media-pending-list">
-        {tickets.map((ticket) => {
-          const expired =
-            !ticket.expiresAt || Date.parse(ticket.expiresAt) <= now;
+        {recoverableTickets.map((ticket) => {
           return (
             <li key={ticket.uploadId}>
               <div>
                 <strong>{ticket.displayName}</strong>
                 <small className="catalog-id">{ticket.uploadId}</small>
                 <span>
-                  {ticket.state} ·{' '}
-                  {expired ? 'Expired' : `Expires ${ticket.expiresAt}`}
+                  {ticket.state} · Expires {ticket.expiresAt}
                 </span>
                 {ticket.finalizeOperationId && (
                   <small className="catalog-id">
@@ -448,7 +495,7 @@ export function PendingMedia({
                   <p role="status">{messages[ticket.uploadId]}</p>
                 )}
               </div>
-              {!expired && ticket.state === 'ISSUED' && (
+              {ticket.state === 'ISSUED' && (
                 <label>
                   Alternative text
                   <input
@@ -464,7 +511,7 @@ export function PendingMedia({
                   />
                 </label>
               )}
-              {!expired && ticket.objectGeneration && (
+              {ticket.objectGeneration && (
                 <Button
                   variant="secondary"
                   disabled={busy === ticket.uploadId}
@@ -479,24 +526,60 @@ export function PendingMedia({
                     : 'Finalize upload'}
                 </Button>
               )}
-              {!expired &&
-                !ticket.objectGeneration &&
-                ticket.state === 'ISSUED' && (
-                  <label className="button button-secondary">
-                    Reselect original file
-                    <input
-                      className="media-file-hidden"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      disabled={busy === ticket.uploadId}
-                      onChange={(event) => void reselect(ticket, event)}
-                    />
-                  </label>
-                )}
+              {!ticket.objectGeneration && ticket.state === 'ISSUED' && (
+                <label className="button button-secondary">
+                  Reselect original file
+                  <input
+                    className="media-file-hidden"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={busy === ticket.uploadId}
+                    onChange={(event) => void reselect(ticket, event)}
+                  />
+                </label>
+              )}
             </li>
           );
         })}
       </ul>
+      {expiredTickets.length > 0 && (
+        <section
+          aria-label="Expired upload tickets"
+          className="media-recovery-notice"
+        >
+          <h3>Expired tickets awaiting cleanup</h3>
+          <p>
+            These tickets cannot be resumed or finalized. Their operation
+            evidence stays available until guarded operator cleanup.
+          </p>
+          <ul className="media-pending-list">
+            {expiredTickets.map((ticket) => (
+              <li key={ticket.uploadId}>
+                <div>
+                  <strong>{ticket.displayName}</strong>
+                  <small className="catalog-id">{ticket.uploadId}</small>
+                  <span>{ticket.state} · Expired</span>
+                  <small className="catalog-id">
+                    Operation{' '}
+                    {ticket.finalizeOperationId ?? ticket.beginOperationId}
+                  </small>
+                  {messages[ticket.uploadId] && (
+                    <p role="status">Status: {messages[ticket.uploadId]}</p>
+                  )}
+                </div>
+                <Button
+                  variant="secondary"
+                  busy={busy === ticket.uploadId}
+                  busyLabel="Checking…"
+                  onClick={() => void checkExpired(ticket)}
+                >
+                  Check trusted status
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {query.hasNextPage && (
         <Button
           variant="secondary"

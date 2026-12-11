@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   finalize: vi.fn(),
   operation: vi.fn(),
   confirmed: vi.fn(),
+  ticketCreated: vi.fn(),
   cancel: vi.fn(),
 }));
 vi.mock('../services/media.service', () => ({
@@ -64,7 +65,13 @@ function selectFiles(...files: File[]) {
 
 describe('media upload queue', () => {
   it('shows transfer separately from trusted approval and clears only a committed marker', async () => {
-    render(<MediaUpload owner={owner} onConfirmed={mocks.confirmed} />);
+    render(
+      <MediaUpload
+        owner={owner}
+        onConfirmed={mocks.confirmed}
+        onTicketCreated={mocks.ticketCreated}
+      />,
+    );
     selectFiles(new File(['data'], 'Copper.png', { type: 'image/png' }));
     await waitFor(() =>
       expect(screen.getByText(/approved · 100%/)).toBeTruthy(),
@@ -83,7 +90,80 @@ describe('media upload queue', () => {
       }),
     );
     expect(mocks.confirmed).toHaveBeenCalledOnce();
+    expect(mocks.ticketCreated).toHaveBeenCalledOnce();
     expect(readRecovery(owner)).toEqual([]);
+  });
+
+  it('keeps a committed ticket recoverable when transfer setup fails before any upload task', async () => {
+    mocks.transfer.mockRejectedValueOnce(
+      new Error('storage/no-default-bucket'),
+    );
+    render(
+      <MediaUpload
+        owner={owner}
+        onConfirmed={mocks.confirmed}
+        onTicketCreated={mocks.ticketCreated}
+      />,
+    );
+    selectFiles(new File(['data'], 'images.jpg', { type: 'image/png' }));
+    await waitFor(() =>
+      expect(screen.getByText(/Transfer could not start/)).toBeTruthy(),
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Check trusted status' }),
+    ).toBeNull();
+    expect(readRecovery(owner)[0]?.uploadId).toBe(uploadId);
+    expect(mocks.ticketCreated).toHaveBeenCalledOnce();
+    expect(mocks.finalize).not.toHaveBeenCalled();
+  });
+
+  it('reconciles a committed BEGIN as a recoverable ticket without creating another operation', async () => {
+    mocks.transfer.mockResolvedValueOnce({
+      task: { cancel: mocks.cancel },
+      generation: Promise.reject(new Error('lost transfer result')),
+    });
+    mocks.operation.mockResolvedValueOnce({
+      result: { state: 'COMMITTED', action: 'BEGIN', assetId: null },
+    });
+    render(
+      <MediaUpload
+        owner={owner}
+        onConfirmed={mocks.confirmed}
+        onTicketCreated={mocks.ticketCreated}
+      />,
+    );
+    selectFiles(new File(['data'], 'images.jpg', { type: 'image/png' }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Check trusted status' }),
+      ).toBeTruthy(),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check trusted status' }),
+    );
+    await waitFor(() =>
+      expect(screen.getByText(/Ticket creation is confirmed/)).toBeTruthy(),
+    );
+    expect(readRecovery(owner)[0]?.uploadId).toBe(uploadId);
+    expect(mocks.finalize).not.toHaveBeenCalled();
+    expect(mocks.begin).toHaveBeenCalledOnce();
+  });
+
+  it('distinguishes a definitive Storage denial from an uncertain upload result', async () => {
+    const denied = Object.assign(new Error('denied'), {
+      code: 'storage/unauthorized',
+    });
+    mocks.transfer.mockResolvedValueOnce({
+      task: { cancel: mocks.cancel },
+      generation: Promise.reject(denied),
+    });
+    render(<MediaUpload owner={owner} onConfirmed={mocks.confirmed} />);
+    selectFiles(new File(['data'], 'images.jpg', { type: 'image/png' }));
+    await waitFor(() =>
+      expect(screen.getByText(/Storage denied this transfer/)).toBeTruthy(),
+    );
+    expect(readRecovery(owner)[0]?.uploadId).toBe(uploadId);
+    expect(mocks.finalize).not.toHaveBeenCalled();
   });
 
   it('keeps an uncertain finalize operation until the trusted status confirms it', async () => {

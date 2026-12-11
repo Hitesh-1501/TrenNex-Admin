@@ -117,8 +117,60 @@ describe('pending media recovery', () => {
       },
     ];
     render(<PendingMedia owner={owner} onConfirmed={mocks.confirmed} />);
-    expect(screen.getByText(/Expired/)).toBeTruthy();
+    expect(screen.getByText('ISSUED · Expired')).toBeTruthy();
+    expect(
+      screen.getByRole('region', { name: 'Expired upload tickets' }),
+    ).toBeTruthy();
+    expect(screen.getByText(/No recoverable pending uploads/)).toBeTruthy();
     expect(screen.queryByText('Reselect original file')).toBeNull();
     expect(mocks.transfer).not.toHaveBeenCalled();
+  });
+
+  it('checks the trusted BEGIN of an expired ticket without clearing recovery evidence', async () => {
+    mocks.items = [
+      {
+        ...ticket,
+        state: 'ISSUED',
+        objectGeneration: null,
+        finalizeOperationId: null,
+        expiresAt: '2000-01-01T00:00:00.000Z',
+      },
+    ];
+    mocks.operation.mockResolvedValue({
+      result: { state: 'COMMITTED', action: 'BEGIN', assetId: null },
+    });
+    render(<PendingMedia owner={owner} onConfirmed={mocks.confirmed} />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check trusted status' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByText(/ticket expired and cannot be resumed/),
+      ).toBeTruthy(),
+    );
+    expect(mocks.operation).toHaveBeenCalledWith(ticket.beginOperationId);
+    expect(readRecovery(owner)[0]?.uploadId).toBe(uploadId);
+    expect(mocks.transfer).not.toHaveBeenCalled();
+    expect(mocks.finalize).not.toHaveBeenCalled();
+  });
+
+  it('does not call a cached empty pending response a terminal ticket outcome', async () => {
+    sessionStorage.clear();
+    mocks.items = [];
+    rememberRecovery(owner, {
+      uploadId,
+      sha256: ticket.sha256,
+      contentType: ticket.expectedContentType,
+      byteLength: ticket.byteLength,
+      displayName: ticket.displayName,
+      expiresAt: ticket.expiresAt,
+    });
+    render(<PendingMedia owner={owner} onConfirmed={mocks.confirmed} />);
+    expect(
+      screen.getByText(/absent from the last pending response/),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Check pending' }));
+    await waitFor(() => expect(mocks.refetch).toHaveBeenCalledOnce());
+    expect(readRecovery(owner)[0]?.uploadId).toBe(uploadId);
   });
 });

@@ -85,6 +85,17 @@ export function useMedia(filters: Omit<MediaFilters, 'cursor'>) {
       await client.invalidateQueries({ queryKey: ['adminMedia'] });
       await client.invalidateQueries({ queryKey: ['adminCatalog'] });
     },
+    pendingChanged: () =>
+      session
+        ? client.invalidateQueries({
+            queryKey: [
+              'adminMedia',
+              STAGING_PROJECT_ID,
+              catalogOwner(session),
+              'pending',
+            ],
+          })
+        : Promise.resolve(),
   };
 }
 

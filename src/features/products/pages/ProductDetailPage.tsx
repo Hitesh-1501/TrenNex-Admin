@@ -187,6 +187,10 @@ export function ProductDetailPage() {
               <dd>{brandName ?? record.brandId ?? 'Unassigned'}</dd>
             </div>
             <div>
+              <dt>Product type</dt>
+              <dd>{record.productType === 'SIMPLE' ? 'Simple' : 'Variable'}</dd>
+            </div>
+            <div>
               <dt>From price</dt>
               <dd>{productPrice(record.minPriceMinor)}</dd>
             </div>
@@ -265,13 +269,27 @@ export function ProductDetailPage() {
       )}
       {record && product.session && (
         <>
-          <VariantsSection
-            product={record}
-            onChanged={(revision) => {
-              setRevisionFloor({ productId: record.id, revision });
-              void product.refresh();
-            }}
-          />
+          {record.productType !== 'SIMPLE' ? (
+            <VariantsSection
+              product={record}
+              onChanged={(revision) => {
+                setRevisionFloor({ productId: record.id, revision });
+                void product.refresh();
+              }}
+            />
+          ) : (
+            <div className="catalog-note">
+              <p>
+                The trusted backend manages the default variant and inventory.
+                Adjust stock through the existing Inventory workflow.
+              </p>
+              {product.session.scopes.includes('inventory') && (
+                <Link to="/inventory">
+                  Open Inventory for {record.simpleVariant?.sku ?? record.name}
+                </Link>
+              )}
+            </div>
+          )}
           <ProductLifecycle
             product={record}
             session={product.session}

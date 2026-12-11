@@ -15,17 +15,87 @@ vi.mock('../hooks/useProductReferences', () => ({
 vi.mock('@/features/catalog-view', () => ({
   useCatalogView: () => ({ attempts: {} }),
 }));
+vi.mock('../variants/components/VariantsSection', () => ({
+  VariantsSection: () => <div>Manual variant management</div>,
+}));
+vi.mock('../lifecycle/components/ProductLifecycle', () => ({
+  ProductLifecycle: () => <div>Publication readiness</div>,
+}));
 const renderDetail = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/products/:productId" element={<ProductDetailPage />} />
         <Route path="/products" element={<h1>Products list</h1>} />
+        <Route path="/inventory" element={<h1>Inventory list</h1>} />
       </Routes>
     </MemoryRouter>,
   );
 
 describe('product detail route', () => {
+  it('routes a simple default variant to inventory without manual variant controls', async () => {
+    useProduct.mockReturnValue({
+      session: {
+        uid: 'admin',
+        scopes: ['catalog', 'inventory'],
+        grantVersion: 1,
+      },
+      query: {
+        data: {
+          result: {
+            product: {
+              id: 'prd_simple',
+              legacyId: 8,
+              name: 'Simple Shirt',
+              productType: 'SIMPLE',
+              simpleVariant: {
+                id: 'var_default',
+                sku: 'SHIRT-01',
+                priceMinor: 49900,
+                mrpMinor: 69900,
+              },
+              status: 'DRAFT',
+              revision: 1,
+              thumbnail: null,
+              images: [],
+              categoryId: null,
+              brandId: null,
+              minPriceMinor: 49900,
+              maxPriceMinor: 49900,
+              updatedAt: null,
+              availability: 'OUT_OF_STOCK',
+              shortDescription: '',
+              description: '',
+              featured: false,
+              newArrival: false,
+              sortOrder: 0,
+              tags: [],
+              specifications: {},
+              shippingInformation: '',
+              warrantyInformation: '',
+              returnPolicy: '',
+            },
+          },
+        },
+        isFetching: false,
+        isError: false,
+      },
+      refresh: vi.fn(),
+      save: { isPending: false },
+      publish: { isPending: false },
+      archive: { isPending: false },
+    });
+    renderDetail('/products/prd_simple');
+    expect(
+      screen.queryByText('Manual variant management'),
+    ).not.toBeInTheDocument();
+    await userEvent
+      .setup()
+      .click(screen.getByRole('link', { name: 'Open Inventory for SHIRT-01' }));
+    expect(
+      screen.getByRole('heading', { name: 'Inventory list' }),
+    ).toBeInTheDocument();
+  });
   it('shows back navigation and the section label, then returns to Products', async () => {
     const user = userEvent.setup();
     useProduct.mockReturnValue({

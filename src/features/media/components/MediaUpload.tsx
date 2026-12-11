@@ -63,12 +63,20 @@ function failureMessage(error: unknown) {
   return 'The result is uncertain. Check trusted status before retrying this operation.';
 }
 
+function definitiveTransferDenial(error: unknown) {
+  const code =
+    error && typeof error === 'object' && 'code' in error ? error.code : null;
+  return code === 'storage/unauthorized' || code === 'storage/unauthenticated';
+}
+
 export function MediaUpload({
   owner,
   onConfirmed,
+  onTicketCreated,
 }: {
   owner: string;
   onConfirmed: () => void | Promise<void>;
+  onTicketCreated?: () => void | Promise<void>;
 }) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [notice, setNotice] = useState('');
@@ -96,6 +104,7 @@ export function MediaUpload({
   };
   const run = async (job: Job) => {
     const { id, file } = job;
+    let awaitingTransfer = false;
     try {
       update(id, { stage: 'hashing' });
       const sha256 = await fileSha256(file);
@@ -135,6 +144,7 @@ export function MediaUpload({
         displayName: displayNameFor(file.name),
         expiresAt: begun.expiresAt,
       });
+      void onTicketCreated?.();
       update(id, { uploadId: begun.uploadId });
       if (Date.parse(begun.expiresAt) <= Date.now())
         throw new Error(
@@ -142,18 +152,32 @@ export function MediaUpload({
         );
       if (cancelled.current.has(id) || !alive.current) return;
       update(id, { stage: 'transferring' });
-      const transfer = await transferMedia(
-        file,
-        begun,
-        (progress) => update(id, { progress }),
-        () => alive.current && !cancelled.current.has(id),
-      );
+      let transfer: Awaited<ReturnType<typeof transferMedia>>;
+      try {
+        transfer = await transferMedia(
+          file,
+          begun,
+          (progress) => update(id, { progress }),
+          () => alive.current && !cancelled.current.has(id),
+        );
+      } catch {
+        // No upload task was created. The ticket remains recoverable, but this
+        // local setup failure is not an uncertain backend mutation.
+        update(id, {
+          stage: 'error',
+          error:
+            'Transfer could not start. Keep this ticket and use pending upload recovery.',
+        });
+        return;
+      }
       if (!alive.current || cancelled.current.has(id)) {
         transfer.task.cancel();
         return;
       }
       tasks.current.set(id, transfer.task);
+      awaitingTransfer = true;
       const objectGeneration = await transfer.generation;
+      awaitingTransfer = false;
       tasks.current.delete(id);
       if (cancelled.current.has(id) || !alive.current) return;
       const operationId = crypto.randomUUID();
@@ -192,6 +216,14 @@ export function MediaUpload({
     } catch (error) {
       tasks.current.delete(id);
       if (cancelled.current.has(id) || !alive.current) return;
+      if (awaitingTransfer && definitiveTransferDenial(error)) {
+        update(id, {
+          stage: 'error',
+          error:
+            'Storage denied this transfer. Keep the ticket; check its grant and expiry before retrying the same file.',
+        });
+        return;
+      }
       update(id, { stage: 'uncertain', error: failureMessage(error) });
     }
   };
@@ -247,6 +279,13 @@ export function MediaUpload({
         forgetRecovery(owner, job.uploadId);
         update(job.id, { stage: 'approved', error: undefined });
         void onConfirmed();
+      } else if (result.state === 'COMMITTED' && result.action === 'BEGIN') {
+        void onTicketCreated?.();
+        update(job.id, {
+          stage: 'error',
+          error:
+            'Ticket creation is confirmed. Reselect the original file in pending upload recovery.',
+        });
       } else if (result.state === 'REJECTED') {
         forgetRecovery(owner, job.uploadId);
         update(job.id, {

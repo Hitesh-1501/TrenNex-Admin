@@ -116,15 +116,13 @@ export async function transferMedia(
         );
       },
       reject,
-      async () => {
-        try {
-          const metadata = await sdk.getMetadata(task.snapshot.ref);
-          if (!metadata.generation || metadata.fullPath !== ticket.storagePath)
-            throw new Error('Uploaded object generation is unavailable.');
-          resolve(metadata.generation);
-        } catch (error) {
-          reject(error);
-        }
+      () => {
+        // Quarantine objects are write-only to clients. The completed upload
+        // snapshot carries server-returned metadata without a forbidden read.
+        const metadata = task.snapshot.metadata;
+        if (!metadata.generation || metadata.fullPath !== ticket.storagePath)
+          reject(new Error('Uploaded object generation is unavailable.'));
+        else resolve(metadata.generation);
       },
     );
   });

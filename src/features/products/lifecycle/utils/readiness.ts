@@ -19,7 +19,9 @@ export function publicationReadiness(product: ProductDetail) {
   ];
   const server = [
     'Category is active and a root; brand is active',
-    'At least one valid active variant and matching inventory records',
+    product.productType === 'SIMPLE'
+      ? 'One default active variant with valid pricing and matching inventory'
+      : 'At least one valid active variant and matching inventory records',
     'Current revisions, prices and catalog dependencies',
   ];
   return { known, server, locallyReady: known.every((item) => item.ready) };

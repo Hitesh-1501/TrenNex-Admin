@@ -239,7 +239,11 @@ export function MediaPage() {
       )}
       {owner && (
         <div id="media-upload">
-          <MediaUpload owner={owner} onConfirmed={media.confirmed} />
+          <MediaUpload
+            owner={owner}
+            onConfirmed={media.confirmed}
+            onTicketCreated={media.pendingChanged}
+          />
           <PendingMedia owner={owner} onConfirmed={media.confirmed} />
         </div>
       )}

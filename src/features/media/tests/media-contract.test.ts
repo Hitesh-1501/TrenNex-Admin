@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   beginMediaSchema,
+  finalizeMediaSchema,
+  mediaDetailSchema,
+  mediaListSchema,
   mediaOperationSchema,
+  mediaSelectionSchema,
   pendingMediaSchema,
 } from '../schemas/media.schema';
 import {
@@ -18,10 +22,153 @@ import {
 
 const owner = 'admin:1:catalog,media';
 const hash = 'a'.repeat(64);
+const legacyPath = 'catalog/products/prd_example/primary-v2.jpg';
+const legacyDescriptor = {
+  storagePath: legacyPath,
+  url: `https://firebasestorage.googleapis.com/v0/b/trennex-staging-ebbeb.firebasestorage.app/o/${encodeURIComponent(legacyPath)}?alt=media`,
+  altText: 'Product image',
+  sortOrder: 1,
+};
+const uploadedDescriptor = {
+  storagePath: `catalog/media/med_${'a'.repeat(24)}/full.webp`,
+  url: 'https://example.test/upload.webp',
+  altText: 'Uploaded image',
+  sortOrder: 1,
+};
+const legacyAsset = {
+  id: `leg_${'b'.repeat(24)}`,
+  status: 'APPROVED',
+  origin: 'LEGACY_APPROVED',
+  displayName: 'prd_example',
+  normalizedName: 'prd_example',
+  contentType: 'image/jpeg',
+  width: 1254,
+  height: 1254,
+  byteLength: 129637,
+  altText: 'Product image',
+  full: legacyDescriptor,
+  thumbnail: legacyDescriptor,
+  revision: 1,
+  createdAt: '2026-12-10T10:00:00.000Z',
+  updatedAt: '2026-12-10T10:00:00.000Z',
+};
+const uploadedAsset = {
+  ...legacyAsset,
+  id: `med_${'a'.repeat(24)}`,
+  origin: 'ADMIN_UPLOAD',
+  contentType: 'image/webp',
+  full: uploadedDescriptor,
+  thumbnail: {
+    ...uploadedDescriptor,
+    storagePath: `catalog/media/med_${'a'.repeat(24)}/thumb.webp`,
+  },
+};
 
 beforeEach(() => sessionStorage.clear());
 
 describe('media upload contracts and recovery', () => {
+  it('accepts migrated and uploaded media in bounded list pages and details', () => {
+    const page = {
+      schemaVersion: 1,
+      result: { items: [legacyAsset, uploadedAsset], nextCursor: 'next-page' },
+    };
+    expect(mediaListSchema.safeParse(page).success).toBe(true);
+    expect(
+      mediaDetailSchema.safeParse({
+        schemaVersion: 1,
+        result: { asset: legacyAsset },
+      }).success,
+    ).toBe(true);
+    expect(
+      mediaDetailSchema.safeParse({
+        schemaVersion: 1,
+        result: { asset: uploadedAsset },
+      }).success,
+    ).toBe(true);
+    expect(
+      mediaListSchema.safeParse({
+        ...page,
+        result: { ...page.result, items: Array(26).fill(legacyAsset) },
+      }).success,
+    ).toBe(false);
+  });
+
+  it('accepts migrated assets in the approved picker and retains uploaded finalize rules', () => {
+    const select = ({
+      id,
+      displayName,
+      altText,
+      full,
+      thumbnail,
+    }: typeof legacyAsset) => ({ id, displayName, altText, full, thumbnail });
+    expect(
+      mediaSelectionSchema.safeParse({
+        schemaVersion: 1,
+        result: { items: [select(legacyAsset), select(uploadedAsset)] },
+      }).success,
+    ).toBe(true);
+    expect(
+      finalizeMediaSchema.safeParse({
+        schemaVersion: 1,
+        result: {
+          state: 'COMMITTED',
+          asset: uploadedAsset,
+          duplicateAssetId: null,
+        },
+      }).success,
+    ).toBe(true);
+    expect(
+      finalizeMediaSchema.safeParse({
+        schemaVersion: 1,
+        result: {
+          state: 'COMMITTED',
+          asset: legacyAsset,
+          duplicateAssetId: null,
+        },
+      }).success,
+    ).toBe(false);
+  });
+
+  it('rejects unapproved legacy paths, URL mismatches and unexpected metadata', () => {
+    const detail = (asset: unknown) =>
+      mediaDetailSchema.safeParse({ schemaVersion: 1, result: { asset } })
+        .success;
+    expect(
+      detail({
+        ...legacyAsset,
+        full: {
+          ...legacyDescriptor,
+          storagePath: 'catalog/products/../private.jpg',
+        },
+      }),
+    ).toBe(false);
+    expect(
+      detail({
+        ...legacyAsset,
+        full: { ...legacyDescriptor, url: 'https://example.test/private.jpg' },
+      }),
+    ).toBe(false);
+    expect(detail({ ...legacyAsset, origin: 'UNKNOWN' })).toBe(false);
+    expect(detail({ ...legacyAsset, ownerUid: 'private' })).toBe(false);
+    expect(detail({ ...legacyAsset, width: null })).toBe(false);
+    expect(
+      mediaSelectionSchema.safeParse({
+        schemaVersion: 1,
+        result: {
+          items: [
+            {
+              id: legacyAsset.id,
+              displayName: legacyAsset.displayName,
+              altText: legacyAsset.altText,
+              full: { ...legacyDescriptor, storagePath: 'private/object.png' },
+              thumbnail: legacyDescriptor,
+            },
+          ],
+        },
+      }).success,
+    ).toBe(false);
+  });
+
   it('validates file type, size, and safe display name', () => {
     expect(
       validateMediaFile({ name: 'image.png', type: 'image/png', size: 12 }),

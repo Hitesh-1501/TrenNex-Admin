@@ -16,6 +16,8 @@ export type ProductFilters = {
   searchPrefix?: string;
 };
 export type ProductPatch = {
+  productType?: 'SIMPLE' | 'VARIABLE';
+  simpleVariant?: { sku: string; priceMinor: number; mrpMinor: number };
   name?: string;
   shortDescription?: string;
   description?: string;

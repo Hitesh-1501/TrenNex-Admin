@@ -143,6 +143,7 @@ export const productSummarySchema = z.strictObject({
   legacyId: z.number().int().positive().max(2147483647),
   name: nameSchema,
   status: z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']),
+  productType: z.enum(['SIMPLE', 'VARIABLE']).optional(),
   categoryId: idSchema.nullable(),
   brandId: idSchema.nullable(),
   minPriceMinor: z.number().int().positive().nullable(),
@@ -152,6 +153,15 @@ export const productSummarySchema = z.strictObject({
 });
 export const productDetailSchema = productSummarySchema.extend({
   slug: z.string(),
+  simpleVariant: z
+    .strictObject({
+      id: idSchema,
+      sku: z.string().regex(/^[A-Z0-9_-]{1,64}$/),
+      priceMinor: z.number().int().positive(),
+      mrpMinor: z.number().int().positive(),
+    })
+    .nullable()
+    .optional(),
   shortDescription: z.string().max(350),
   description: descriptionSchema,
   tags: z.array(z.string().max(40)).max(20),

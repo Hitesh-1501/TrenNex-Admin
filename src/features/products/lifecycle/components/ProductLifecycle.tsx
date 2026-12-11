@@ -24,7 +24,7 @@ const readinessLabels: Record<string, string> = {
   ACTIVE_ROOT_CATEGORY: 'Active root category',
   ACTIVE_BRAND: 'Active brand',
   APPROVED_PRODUCT_MEDIA: 'Approved product image',
-  ACTIVE_VARIANT: 'At least one active variant',
+  ACTIVE_VARIANT: 'Required active variant',
   VARIANT_PRICING: 'Valid active variant prices',
   INVENTORY_CONSISTENCY: 'Consistent inventory records',
   VARIANT_LIMIT: 'Supported variant count',
@@ -137,6 +137,11 @@ export function ProductLifecycle({
       aria-label="Product publication and archival"
     >
       <h2>Publication readiness</h2>
+      <p className="catalog-note">
+        {product.productType === 'SIMPLE'
+          ? 'The default active variant and inventory are created with the draft.'
+          : 'Create and activate at least one variant before publication.'}
+      </p>
       <ul className="readiness-list">
         {readiness.known.map((item) => (
           <li key={item.label}>

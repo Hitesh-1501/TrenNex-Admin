@@ -1,6 +1,14 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-11, C5 accepted
+## Current project position — 2026-12-11, C6.3 local implementation
+
+C5 remains accepted. C6.1 architecture and C6.2 trusted banner backend preceded the locally implemented C6.3 Banner Admin UI. The promotions-scoped Banner routes, typed destination/media selection, lifecycle, scheduling and trusted recovery await backend integration, hosted CI and C6.7 staging/browser acceptance. C6.4 campaign/coupon and Home-section backend is next after technical review; C6.5–C6.7 remain planned. Major milestone C remains open; D is next. Earlier owner requirements and deferrals remain unchanged.
+
+## Historical project position — 2026-12-11, C6.1 architecture
+
+C5 is accepted for staging. The backend `ADMIN_C6_MARKETING_ARCHITECTURE.md` defines C6.1 contracts for banners, campaigns, coupons, dynamic Home and trusted checkout. C6.2 banner backend awaits review; C6.3 owns banner Admin UI, C6.4 owns promotion/coupon and Home backend, C6.5 owns their Admin UI, C6.6 owns Android/checkout integration, and C6.7 owns testing/deployment/acceptance. No C6 runtime feature, route or dependency was added. Future C7 owns orders, delivery/shipment simulation, cancellation/returns/refunds and review moderation. Major milestone C remains open, D is next, and all earlier owner requirements/deferrals remain tracked.
+
+## Historical project position — 2026-12-11, C5 accepted
 
 C5 Media Library and Inventory is accepted after backend staging deployment #12, owner-confirmed live Web Admin/Android/COD testing and read-only inventory, catalog and media verification. SIMPLE products have direct SKU/pricing backed by a trusted default variant and inventory; VARIABLE products retain manual variant management. The old expired upload ticket awaits separately authorized cleanup, and numeric price validation wording is a minor usability follow-up. C6 — Banners and Promotions is next for planning; no implementation has begun. Major milestone C remains open and D is the next major milestone. Original owner requirements, A+B deferrals and prior conditional limitations remain unchanged. See `DEVELOPMENT_STATUS.md`.
 

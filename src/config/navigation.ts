@@ -94,6 +94,18 @@ export const navigation: NavigationGroup[] = [
       },
     ],
   },
+  {
+    label: 'Marketing',
+    items: [
+      {
+        label: 'Banners',
+        path: '/banners',
+        icon: GalleryVerticalEnd,
+        milestone: 'C6',
+        permission: 'promotions',
+      },
+    ],
+  },
 ];
 
 export const previewRoutes: NavigationItem[] = navigation.flatMap(

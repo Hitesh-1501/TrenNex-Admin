@@ -2,7 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { navigation, navigationItemForPath } from '@/config/navigation';
+import {
+  navigation,
+  navigationItemForPath,
+  permittedNavigation,
+} from '@/config/navigation';
 import AdminLayout from '@/layouts/AdminLayout';
 
 describe('route-aware catalog navigation', () => {
@@ -20,6 +24,19 @@ describe('route-aware catalog navigation', () => {
       'Categories',
     );
     expect(navigationItemForPath(navigation, '/')?.label).toBe('Overview');
+    expect(navigationItemForPath(navigation, '/banners/new')?.label).toBe(
+      'Banners',
+    );
+    expect(
+      permittedNavigation(['promotions'])
+        .flatMap((group) => group.items)
+        .some((item) => item.path === '/banners'),
+    ).toBe(true);
+    expect(
+      permittedNavigation(['catalog'])
+        .flatMap((group) => group.items)
+        .some((item) => item.path === '/banners'),
+    ).toBe(false);
   });
 
   it('shows Products on a detail route and keeps its navigation link working', async () => {

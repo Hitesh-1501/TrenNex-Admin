@@ -13,6 +13,11 @@ import { BrandsPage } from '@/features/brands';
 import { ProductsPage, ProductDetailPage } from '@/features/products';
 import { MediaPage } from '@/features/media';
 import { InventoryPage } from '@/features/inventory';
+import {
+  BannersPage,
+  BannerDetailPage,
+  BannerOperationProvider,
+} from '@/features/marketing';
 import { permittedNavigation, previewRoutes } from '@/config/navigation';
 import AdminLayout from '@/layouts/AdminLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
@@ -40,15 +45,17 @@ export function AuthorizationGate() {
     <Routes>
       <Route
         element={
-          <AdminLayout
-            key={sessionKey}
-            groups={groups}
-            staging
-            identityLabel={identity.user?.email ?? state.session.uid}
-            onSignOut={() => {
-              void signOut();
-            }}
-          />
+          <BannerOperationProvider key={sessionKey} session={state.session}>
+            <AdminLayout
+              key={sessionKey}
+              groups={groups}
+              staging
+              identityLabel={identity.user?.email ?? state.session.uid}
+              onSignOut={() => {
+                void signOut();
+              }}
+            />
+          </BannerOperationProvider>
         }
       >
         <Route index element={<DashboardPage />} />
@@ -100,6 +107,22 @@ export function AuthorizationGate() {
             </PermissionGate>
           }
         />
+        <Route
+          path="/banners"
+          element={
+            <PermissionGate permission="promotions">
+              <BannersPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/banners/:bannerId"
+          element={
+            <PermissionGate permission="promotions">
+              <BannerDetailPage />
+            </PermissionGate>
+          }
+        />
         {previewRoutes
           .filter(
             (item) =>
@@ -108,7 +131,8 @@ export function AuthorizationGate() {
               item.path !== '/brands' &&
               item.path !== '/products' &&
               item.path !== '/media' &&
-              item.path !== '/inventory',
+              item.path !== '/inventory' &&
+              item.path !== '/banners',
           )
           .map((item) => (
             <Route

@@ -211,6 +211,22 @@ describe('trusted authorization and protected routes', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('denies a direct banner URL to a catalog-only grant', async () => {
+    const f = fixture(
+      '/banners/new',
+      vi.fn(async (uid: string) => admin(uid, ['catalog'])),
+    );
+    await restore(f);
+    expect(
+      await screen.findByRole('heading', {
+        name: 'This area is outside your permissions.',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Create banner draft' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('denies a normal identity and handles an unavailable service with retry', async () => {
     const verify = vi
       .fn()

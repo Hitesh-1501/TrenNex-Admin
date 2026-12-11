@@ -1,6 +1,10 @@
 # TrenNex Admin — Milestone C development roadmap
 
-**Current Milestone C position (2026-12-11):** C5 Media Library and Inventory is accepted after successful backend staging deployment #12, owner-confirmed live acceptance and final read-only verification. SIMPLE product pricing and SKU map to a trusted default variant/inventory; VARIABLE products retain manual variants and existing products need no type migration. C6 — Banners and Promotions is next but has not begun. Major milestone C remains open and D is next. Expired-ticket cleanup and numeric price-message wording are deferred follow-ups. See `DEVELOPMENT_STATUS.md`. Original owner requirements, A+B deferrals and prior conditional limits remain tracked.
+**Current position (2026-12-11):** C6.3 Banner Admin UI is locally implemented for review after C6.2 trusted backend. C6.4 campaign/coupon/Home backend is next; C6.7 owns reviewed integration, deployment and live acceptance. The new marketing callable and publication cap need hosted emulator validation and a C6 deployment manifest. C5 remains accepted; C6 and major milestone C remain open, with D next. Prior owner requirements and deferrals remain tracked.
+
+**Historical Milestone C position (2026-12-11):** C5 is accepted. C6.1 marketing architecture is documented in the backend `ADMIN_C6_MARKETING_ARCHITECTURE.md`; no C6 runtime feature is implemented. C6.2 banner backend awaits technical review, C6.4 owns Home section backend and C6.7 owns deployment/live acceptance. Future C7 covers order management, shipment/simulated delivery tracking, cancellations/returns/refunds and review moderation. Major milestone C remains open and D is next. Original owner requirements, A+B deferrals and prior conditional limits remain tracked.
+
+**Historical C5 acceptance position (2026-12-11):** C5 Media Library and Inventory was accepted after backend staging deployment #12, owner-confirmed live acceptance and final read-only verification. SIMPLE product pricing and SKU map to a trusted default variant/inventory; VARIABLE products retain manual variants and existing products need no type migration. Expired-ticket cleanup and numeric price-message wording remained deferred follow-ups. See `DEVELOPMENT_STATUS.md`.
 
 **Historical C5.6.4 position (2026-12-11):** SIMPLE/VARIABLE product support was locally implemented and verified across Web Admin, backend and Android. Reviewed branch integration, hosted CI and live staging/browser/Android acceptance were still open; C5 and major milestone C were not closed and C6 was on hold. Existing products required no type migration.
 
@@ -43,9 +47,16 @@ This web roadmap refines Milestone C in the Android project's larger A–K roadm
 | C4.4                           | Product listing, detail and draft editing UI                                                       | Locally implemented; live acceptance C4.6                       |
 | C4.5                           | Variant UI and guarded product publishing/archival                                                 | Locally implemented; live acceptance C4.6                       |
 | C4.6                           | Combined staging deployment and acceptance                                                         | One owner-gated acceptance cycle                                |
-| C5                             | Media and inventory management                                                                     | Scoped writes and audit trail                                   |
-| C6                             | Banners and promotions                                                                             | Scoped publishing                                               |
-| C7                             | Order management                                                                                   | Protected customer records and auditable transitions            |
+| C5                             | Media and inventory management                                                                     | Accepted for staging; deferred maintenance recorded             |
+| C6                             | Banners, promotions, coupons and dynamic Home                                                      | Scoped publishing and trusted checkout pricing                  |
+| C6.1                           | Architecture and contracts                                                                         | Approved architecture; C6.2 followed                            |
+| C6.2                           | Banner backend                                                                                     | Locally implemented; hosted CI and staging pending              |
+| C6.3                           | Banner Admin UI                                                                                    | Locally implemented; technical review pending                   |
+| C6.4                           | Promotion, coupon and Home section backend                                                         | Bounded pricing, redemption and section contracts               |
+| C6.5                           | Promotion, coupon and Home section Admin UI                                                        | Scoped forms, listing and recovery                              |
+| C6.6                           | Android and trusted checkout integration                                                           | Typed Home, navigation, prices and atomic coupon redemption     |
+| C6.7                           | Testing, deployment and acceptance                                                                 | Owner-gated staging release and live verification               |
+| C7                             | Orders, simulated delivery, cancellation/returns/refunds and review moderation                     | Protected customer records and auditable transitions            |
 | C8                             | Audit viewer and security hardening                                                                | Immutable audit records                                         |
 | C9                             | Integrated tests, CI/CD and staging Hosting deployment                                             | Owner-gated staging release                                     |
 

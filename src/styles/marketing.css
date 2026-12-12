@@ -1,6 +1,54 @@
 .banner-page .page-heading {
   align-items: flex-start;
 }
+.marketing-page .page-heading {
+  align-items: flex-start;
+}
+.marketing-form {
+  padding: 24px;
+  min-width: 0;
+}
+.marketing-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.marketing-form-grid > label,
+.marketing-picker label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.marketing-form-grid .field {
+  width: 100%;
+}
+.marketing-picker-field {
+  grid-column: 1 / -1;
+  border: 1px solid var(--warm-stone);
+  border-radius: 8px;
+  min-width: 0;
+  padding: 16px;
+}
+.marketing-picker {
+  display: grid;
+  gap: 8px;
+}
+.marketing-picker .marketing-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.marketing-preview {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--warm-stone);
+  border-radius: 8px;
+  background: var(--warm-ivory);
+}
+.marketing-preview h3 {
+  margin: 0 0 8px;
+}
 .banner-filters {
   display: flex;
   gap: 16px;
@@ -156,8 +204,14 @@
     grid-template-columns: 1fr;
   }
 }
+@media (max-width: 700px) {
+  .marketing-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 480px) {
   .banner-form,
+  .marketing-form,
   .banner-preview-section,
   .banner-summary,
   .banner-legacy {

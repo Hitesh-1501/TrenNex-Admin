@@ -144,21 +144,12 @@ export function BannerDetailPage() {
               banners including legacy banners. The backend checks current state
               before every change.
             </p>
-            {managed.destination.type === 'PROMOTION' && (
-              <p role="status">
-                Promotion destinations remain draft only until C6.4.
-              </p>
-            )}
           </div>
           {managed.status !== 'ARCHIVED' && (
             <div className="catalog-actions">
               {managed.status === 'DRAFT' && (
                 <Button
-                  disabled={
-                    !!recovery ||
-                    busy ||
-                    managed.destination.type === 'PROMOTION'
-                  }
+                  disabled={!!recovery || busy}
                   onClick={() => setAction('PUBLISH')}
                 >
                   Publish

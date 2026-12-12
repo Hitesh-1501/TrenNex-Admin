@@ -87,6 +87,20 @@ beforeEach(() => {
 });
 
 describe('trusted banner operation lifecycle', () => {
+  it('blocks a new banner ID while another marketing operation remains unresolved', () => {
+    sessionStorage.setItem(
+      'trennex.marketing.operation.v1',
+      JSON.stringify({
+        owner: 'admin:1:promotions',
+        operationId,
+        entity: 'coupon',
+        action: 'CREATE',
+      }),
+    );
+    show();
+    fireEvent.click(screen.getByText('Save'));
+    expect(saveBanner).not.toHaveBeenCalled();
+  });
   it('clears the marker only after confirmed success', async () => {
     saveBanner.mockResolvedValue({
       schemaVersion: 1,

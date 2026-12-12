@@ -1,3 +1,10 @@
 export { BannersPage } from './banners/pages/BannersPage';
 export { BannerDetailPage } from './banners/pages/BannerDetailPage';
 export { BannerOperationProvider } from './banners/context/BannerOperationProvider';
+export { MarketingOperationProvider } from './shared/context/MarketingOperationProvider';
+export { CampaignsPage } from './campaigns/pages/CampaignsPage';
+export { CampaignDetailPage } from './campaigns/pages/CampaignDetailPage';
+export { CouponsPage } from './coupons/pages/CouponsPage';
+export { CouponDetailPage } from './coupons/pages/CouponDetailPage';
+export { HomeSectionsPage } from './home-sections/pages/HomeSectionsPage';
+export { HomeSectionDetailPage } from './home-sections/pages/HomeSectionDetailPage';

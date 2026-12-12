@@ -1,5 +1,9 @@
 # TrenNex Admin architecture
 
+## Current C6.5 marketing structure (2026-12-12)
+
+`features/marketing` owns C6.3 banners plus C6.5 campaigns, coupons and Home sections. Feature pages/components compose strict shared marketing schemas, trusted callable services, grant-scoped Query hooks and operation recovery; route composition and protected navigation remain in the app shell. The new bounded promotions-only catalog reference remains a backend callable, never a direct client Firestore read. It admits active out-of-stock campaign products while banner/Home selectors retain stock eligibility. Coupon creation codes exist only in transient dialog memory and never enter Query cache. All privileged writes remain backend-owned. See `ADMIN_C6_MARKETING_C65_IMPLEMENTATION.md`; structures below are historical snapshots.
+
 ## C6.3 banner feature boundary (local, 2026-12-11)
 
 `features/marketing/banners` owns banner schemas, callable services, scoped Query hooks, recovery context, form helpers, presentation and pages. The app shell owns protected routes and marketing Query-cache eviction. `features/media` exposes its existing approved picker using the promotions-only banner-media callable; it never grants full media management. Only trusted backend callables mutate banners. Grant-scoped recovery markers retain an operation ID without persisting payloads. The C1 local preview remains disconnected. See `ADMIN_C6_BANNER_C63_IMPLEMENTATION.md` for the populated structure and exact contracts.

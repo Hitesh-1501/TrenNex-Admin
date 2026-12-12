@@ -15,6 +15,7 @@ import { useBannerDestinations } from '../hooks/useBanners';
 import { useBannerOperation } from '../hooks/useBannerOperation';
 import { defaultBannerValues, saveRequest } from '../utils/banner-form';
 import { BannerPreview } from './BannerPreview';
+import { CampaignPicker } from '../../shared/components/CampaignPicker';
 
 export function BannerForm({ record }: { record: ManagedBanner | null }) {
   const navigate = useNavigate();
@@ -168,7 +169,7 @@ export function BannerForm({ record }: { record: ManagedBanner | null }) {
               <option value="PRODUCT">Product</option>
               <option value="CATEGORY">Category</option>
               <option value="BRAND">Brand</option>
-              <option value="PROMOTION">Promotion (draft only)</option>
+              <option value="PROMOTION">Promotion</option>
             </select>
           </label>
           {selectable && (
@@ -217,18 +218,15 @@ export function BannerForm({ record }: { record: ManagedBanner | null }) {
             </Button>
           )}
           {targetType === 'PROMOTION' && (
-            <>
-              <label>
-                Promotion ID{' '}
-                <Input
-                  {...register('destinationId')}
-                  placeholder="Campaign identifier for a draft"
-                />
-              </label>
-              <p className="catalog-note">
-                Promotion destinations cannot publish until C6.4.
-              </p>
-            </>
+            <CampaignPicker
+              value={values.destinationId}
+              onChange={(id) =>
+                setValue('destinationId', id, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+            />
           )}
           {errors.destinationId && (
             <p role="alert" className="field-error">

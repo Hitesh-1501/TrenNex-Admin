@@ -25,6 +25,7 @@ import {
   rememberRecovery,
   type RecoveryState,
 } from '../utils/banner-recovery';
+import { hasOtherMarketingRecovery } from '../../shared/utils/marketing-recovery-lock';
 
 export function BannerOperationProvider({
   session,
@@ -63,6 +64,8 @@ export function BannerOperationProvider({
     return archiveBanner(request as TransitionBanner);
   };
   const execute: BannerOperationValue['execute'] = async (action, request) => {
+    if (hasOtherMarketingRecovery('banner'))
+      throw new Error('Reconcile the previous marketing operation first.');
     if (busyRef.current)
       throw new Error('A banner operation is already running.');
     const current = readRecovery(owner);

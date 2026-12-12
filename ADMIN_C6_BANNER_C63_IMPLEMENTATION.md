@@ -1,5 +1,7 @@
 # C6.3 — Banner Management Admin UI
 
+> **Historical C6.3 snapshot:** C6.5 now supports published PROMOTION banner destinations through trusted campaign selection. The draft-only statements below describe the earlier C6.3 checkpoint; see `ADMIN_C6_MARKETING_C65_IMPLEMENTATION.md` for current local behavior.
+
 **Status (11 December 2026):** locally implemented for technical review. No C6 staging deployment or live acceptance is claimed. The backend C6.2 source and C6.3 followups must be integrated and deployed before authenticated browser acceptance.
 
 ## Feature ownership and routes

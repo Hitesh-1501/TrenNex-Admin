@@ -11,7 +11,7 @@ export function BannerPreview({
     values.destinationType === 'DISPLAY_ONLY'
       ? 'Display only · no tap action'
       : values.destinationType === 'PROMOTION'
-        ? 'Promotion destination · draft only'
+        ? 'Promotion destination'
         : `${values.destinationType.toLowerCase()} · ${values.destinationId || 'Choose a target'}`;
   return (
     <section

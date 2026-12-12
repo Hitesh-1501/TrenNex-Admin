@@ -1,6 +1,14 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-11, C6.3 local implementation
+## Current project position — 2026-12-12, C6.5 Web Admin local
+
+C6.5 campaign, coupon and managed Home section Admin UI is implemented locally for technical review against C6.4 backend contracts. A promotions-only target reference callable adds one local backend export (66 total); no C6 staging deployment occurred. C6.6 Android/trusted checkout integration and C6.7 hosted verification, reviewed artifact, staging deployment and live acceptance remain next. Current customer checkout applies no promotional discounts. C5 remains accepted, milestone C open and D next; original requirements and deferrals remain unchanged.
+
+## Historical project position — 2026-12-11, C6.4 backend local
+
+C6.4 campaign, coupon, pricing and Home-section backend is implemented locally in the separate backend repository for review. The existing C6.3 Banner Admin UI remains local; no C6.5 campaign/coupon/Home Web UI has begun. The backend has 65 local Functions exports; hosted Node 22 and C6.7 reviewed staging deployment/live acceptance remain pending. Current checkout still applies no promotional discounts. C5 remains accepted, milestone C open and D next; earlier owner requirements and deferrals remain unchanged.
+
+## Historical project position — 2026-12-11, C6.3 local implementation
 
 C5 remains accepted. C6.1 architecture and C6.2 trusted banner backend preceded the locally implemented C6.3 Banner Admin UI. The promotions-scoped Banner routes, typed destination/media selection, lifecycle, scheduling and trusted recovery await backend integration, hosted CI and C6.7 staging/browser acceptance. C6.4 campaign/coupon and Home-section backend is next after technical review; C6.5–C6.7 remain planned. Major milestone C remains open; D is next. Earlier owner requirements and deferrals remain unchanged.
 

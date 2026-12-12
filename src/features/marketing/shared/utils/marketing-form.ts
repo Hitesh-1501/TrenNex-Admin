@@ -103,6 +103,18 @@ export const offerFormSchema = z
       });
     const start = value.startLocal ? Date.parse(value.startLocal) : null;
     const end = value.endLocal ? Date.parse(value.endLocal) : null;
+    if (value.kind === 'FLASH_SALE' && start === null)
+      context.addIssue({
+        code: 'custom',
+        path: ['startLocal'],
+        message: 'Flash sales require a start time.',
+      });
+    if (value.kind === 'FLASH_SALE' && end === null)
+      context.addIssue({
+        code: 'custom',
+        path: ['endLocal'],
+        message: 'Flash sales require an expiry time.',
+      });
     if (start !== null && !Number.isFinite(start))
       context.addIssue({
         code: 'custom',

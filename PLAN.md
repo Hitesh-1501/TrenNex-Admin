@@ -1,6 +1,10 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-12, C6.5 Web Admin local
+## Current project position — 2026-12-12, C6.6 backend/Android local
+
+C6.6 is locally implemented in the separate backend/Android repository, with C5 staging checkout preserved and C6 discounts enabled only in explicit demo-emulator builds. The C6.5 Web Admin UI remains locally implemented and unchanged. C6.7 next owns hosted verification, a new reviewed deployment artifact, staging release and live acceptance; no C6 deployment is claimed. C5 remains accepted, milestone C open and D next. Earlier requirements and deferrals remain unchanged.
+
+## Historical project position — 2026-12-12, C6.5 Web Admin local
 
 C6.5 campaign, coupon and managed Home section Admin UI is implemented locally for technical review against C6.4 backend contracts. A promotions-only target reference callable adds one local backend export (66 total); no C6 staging deployment occurred. C6.6 Android/trusted checkout integration and C6.7 hosted verification, reviewed artifact, staging deployment and live acceptance remain next. Current customer checkout applies no promotional discounts. C5 remains accepted, milestone C open and D next; original requirements and deferrals remain unchanged.
 

@@ -161,6 +161,17 @@ describe('marketing forms and exact unit conversions', () => {
     };
     expect(offerFormSchema.safeParse(offer).success).toBe(true);
     expect(
+      offerFormSchema.safeParse({ ...offer, kind: 'FLASH_SALE' }).success,
+    ).toBe(false);
+    expect(
+      offerFormSchema.safeParse({
+        ...offer,
+        kind: 'FLASH_SALE',
+        startLocal: '2026-12-12T11:00',
+        endLocal: '2026-12-12T12:00',
+      }).success,
+    ).toBe(true);
+    expect(
       offerFormSchema.safeParse({ ...offer, targetIds: [], globalLimit: 0 })
         .success,
     ).toBe(false);

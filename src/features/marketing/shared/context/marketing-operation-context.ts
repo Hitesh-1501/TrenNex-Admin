@@ -5,6 +5,7 @@ import type {
   MutationRequest,
   MutationResult,
 } from '../services/marketing.service';
+import type { Coupon } from '../schemas/marketing.schema';
 
 export type MarketingMarker = {
   owner: string;
@@ -29,10 +30,11 @@ export type MarketingOperationValue = {
     request: MutationRequest,
   ) => Promise<MutationResult>;
   retry: () => Promise<MutationResult | null>;
-  reconcile: () => Promise<{
-    state: 'COMMITTED' | 'UNCONFIRMED';
-    result?: MutationResult;
-  }>;
+  reconcile: () => Promise<
+    | { state: 'COMMITTED'; result: MutationResult }
+    | { state: 'UNCONFIRMED' }
+    | { state: 'RECOVERY_EXPIRED'; coupon: Coupon }
+  >;
 };
 export const MarketingOperationContext =
   createContext<MarketingOperationValue | null>(null);

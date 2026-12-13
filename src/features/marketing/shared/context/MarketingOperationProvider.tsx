@@ -145,9 +145,13 @@ export function MarketingOperationProvider({
       }
       const uncertain =
         !(error instanceof CatalogFailure) ||
-        ['uncertain', 'offline', 'invalid-response', 'duplicate'].includes(
-          error.kind,
-        );
+        [
+          'uncertain',
+          'offline',
+          'invalid-response',
+          'duplicate',
+          'recovery-expired',
+        ].includes(error.kind);
       if (!uncertain && alive.current) {
         clear(owner, request.operationId);
         setRecovery(null);
@@ -178,6 +182,22 @@ export function MarketingOperationProvider({
     setBusy(true);
     try {
       const response = await reconcileMarketing(current.operationId);
+      if (response.result.operationId !== current.operationId)
+        throw new CatalogFailure('invalid-response');
+      if (response.result.state === 'RECOVERY_EXPIRED') {
+        if (current.entity !== 'coupon' || current.action !== 'CREATE')
+          throw new CatalogFailure('invalid-response');
+        if (alive.current) {
+          clear(owner, current.operationId);
+          setRecovery(null);
+          setPending(null);
+          await invalidate();
+        }
+        return {
+          state: 'RECOVERY_EXPIRED',
+          coupon: response.result.result.coupon,
+        };
+      }
       if (response.result.state === 'COMMITTED') {
         const result = response.result.result;
         const valid =

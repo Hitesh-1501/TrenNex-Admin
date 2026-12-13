@@ -93,9 +93,14 @@ export type MutationResult =
 const campaignMutation = campaignDetail;
 const couponMutation = couponDetail;
 const sectionMutation = envelope(z.strictObject({ section: managedSection }));
-const operation = envelope(
+export const marketingOperation = envelope(
   z.discriminatedUnion('state', [
     z.strictObject({ state: z.literal('UNCONFIRMED'), operationId: z.uuid() }),
+    z.strictObject({
+      state: z.literal('RECOVERY_EXPIRED'),
+      operationId: z.uuid(),
+      result: couponDetail.shape.result,
+    }),
     z.strictObject({
       state: z.literal('COMMITTED'),
       operationId: z.uuid(),
@@ -155,7 +160,11 @@ export const listHomeProducts = (cursor?: string, signal?: AbortSignal) =>
     signal,
   );
 export const reconcileMarketing = (operationId: string) =>
-  callCatalog('reconcileAdminMarketingOperation', { operationId }, operation);
+  callCatalog(
+    'reconcileAdminMarketingOperation',
+    { operationId },
+    marketingOperation,
+  );
 
 export async function mutateMarketing(
   entity: Entity,

@@ -216,6 +216,20 @@ describe('C4.2.1 category and brand contract', () => {
     await expect(listCategories({})).rejects.toMatchObject({
       kind: 'restricted',
     });
+    invoke.mockRejectedValueOnce({
+      code: 'functions/failed-precondition',
+      details: { reason: 'COUPON_RECOVERY_EXPIRED' },
+    });
+    await expect(listCategories({})).rejects.toMatchObject({
+      kind: 'recovery-expired',
+    });
+    invoke.mockRejectedValueOnce({
+      code: 'functions/failed-precondition',
+      details: { reason: 'OTHER_REASON' },
+    });
+    await expect(listCategories({})).rejects.toMatchObject({
+      kind: 'restricted',
+    });
   });
   it('discards a response arriving after the protected query was cancelled', async () => {
     let release: ((value: unknown) => void) | undefined;

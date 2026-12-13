@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { catalogMessage } from '@/lib/catalog/catalog';
+import { CatalogFailure, catalogMessage } from '@/lib/catalog/catalog';
 import { useMarketingOperation } from '../context/marketing-operation-context';
 import { CouponCodeDialog } from './CouponCodeDialog';
 
@@ -8,8 +9,34 @@ export function MarketingRecoveryNotice() {
   const { recovery, pending, busy, retry, reconcile } = useMarketingOperation();
   const [message, setMessage] = useState('');
   const [code, setCode] = useState<string | null>(null);
+  const [expiredCoupon, setExpiredCoupon] = useState<{
+    id: string;
+    label: string;
+    codeLast4: string;
+  } | null>(null);
+  const [retryExpired, setRetryExpired] = useState(false);
   if (!recovery)
-    return <CouponCodeDialog code={code} onClose={() => setCode(null)} />;
+    return (
+      <>
+        {expiredCoupon && (
+          <section className="surface catalog-state" role="status">
+            <h2>Coupon code recovery expired</h2>
+            <p>
+              The trusted backend confirmed this coupon. Its generated code is
+              no longer recoverable. Do not create another coupon for this
+              operation.
+            </p>
+            <p>
+              {expiredCoupon.label} · Code ••••{expiredCoupon.codeLast4}
+            </p>
+            <Link to={`/coupons/${expiredCoupon.id}`}>
+              Manage the existing coupon
+            </Link>
+          </section>
+        )}
+        <CouponCodeDialog code={code} onClose={() => setCode(null)} />
+      </>
+    );
   const owned = recovery !== 'corrupt' && recovery !== 'foreign';
   const resolved = (
     result: { coupon?: { id: string }; code?: string } | null,
@@ -18,6 +45,40 @@ export function MarketingRecoveryNotice() {
     setMessage(
       'The trusted backend confirmed the change. Marketing data is refreshing.',
     );
+  };
+  const checkStatus = async () => {
+    try {
+      const response = await reconcile();
+      if (response.state === 'RECOVERY_EXPIRED') {
+        setCode(null);
+        setExpiredCoupon({
+          id: response.coupon.id,
+          label: response.coupon.label,
+          codeLast4: response.coupon.codeLast4,
+        });
+        setMessage(
+          'Coupon code recovery expired. The existing coupon remains available to manage.',
+        );
+      } else if (response.state === 'COMMITTED') {
+        resolved('coupon' in response.result ? response.result : null);
+      } else {
+        setMessage(
+          'Still unconfirmed. Preserve the operation ID and request operator review.',
+        );
+      }
+    } catch (error) {
+      setMessage(catalogMessage(error));
+    }
+  };
+  const retrySame = async () => {
+    try {
+      const result = await retry();
+      resolved(result && 'coupon' in result ? result : null);
+    } catch (error) {
+      if (error instanceof CatalogFailure && error.kind === 'recovery-expired')
+        setRetryExpired(true);
+      setMessage(catalogMessage(error));
+    }
   };
   return (
     <section className="surface catalog-state" role="alert">
@@ -40,37 +101,14 @@ export function MarketingRecoveryNotice() {
       {message && <p role="status">{message}</p>}
       {owned && !recovery.collision && (
         <div className="catalog-actions">
-          <Button
-            busy={busy}
-            onClick={() =>
-              void reconcile()
-                .then((response) =>
-                  response.state === 'COMMITTED'
-                    ? resolved(
-                        response.result && 'coupon' in response.result
-                          ? response.result
-                          : null,
-                      )
-                    : setMessage(
-                        'Still unconfirmed. Preserve the operation ID and request operator review.',
-                      ),
-                )
-                .catch((error: unknown) => setMessage(catalogMessage(error)))
-            }
-          >
+          <Button busy={busy} onClick={() => void checkStatus()}>
             Check trusted status
           </Button>
-          {pending && (
+          {pending && !retryExpired && (
             <Button
               variant="secondary"
               disabled={busy}
-              onClick={() =>
-                void retry()
-                  .then((result) =>
-                    resolved(result && 'coupon' in result ? result : null),
-                  )
-                  .catch((error: unknown) => setMessage(catalogMessage(error)))
-              }
+              onClick={() => void retrySame()}
             >
               Retry identical request
             </Button>

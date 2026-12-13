@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { marketingOperation } from '../services/marketing.service';
 import {
   campaignList,
   couponCreated,
@@ -94,6 +95,48 @@ describe('C6.4 marketing wire contracts', () => {
     expect(
       couponCreated.parse(wrap({ coupon, code: 'TN12345678' })).result.code,
     ).toBe('TN12345678');
+  });
+  it('accepts only code-free expired coupon recovery and preserves other states', () => {
+    const operationId = '961e3919-3661-400e-8c52-530b25223d2c';
+    const expired = wrap({
+      state: 'RECOVERY_EXPIRED',
+      operationId,
+      result: { coupon },
+    });
+    expect(marketingOperation.parse(expired).result.state).toBe(
+      'RECOVERY_EXPIRED',
+    );
+    expect(
+      marketingOperation.safeParse(
+        wrap({
+          state: 'RECOVERY_EXPIRED',
+          operationId,
+          result: { coupon, code: 'TN12345678' },
+        }),
+      ).success,
+    ).toBe(false);
+    expect(
+      marketingOperation.safeParse(
+        wrap({
+          state: 'RECOVERY_EXPIRED',
+          operationId,
+          result: { coupon: { ...coupon, code: 'TN12345678' } },
+        }),
+      ).success,
+    ).toBe(false);
+    expect(
+      marketingOperation.parse(wrap({ state: 'UNCONFIRMED', operationId }))
+        .result.state,
+    ).toBe('UNCONFIRMED');
+    expect(
+      marketingOperation.parse(
+        wrap({
+          state: 'COMMITTED',
+          operationId,
+          result: { coupon, code: 'TN12345678' },
+        }),
+      ).result.state,
+    ).toBe('COMMITTED');
   });
   it('accepts managed and read-only legacy sections and bounded eligible targets', () => {
     const legacy = {

@@ -1,6 +1,10 @@
 # TrenNex Admin development status
 
-## C6.7 Step 1.1 — Coupon recovery integration, 2026-12-13
+## Current Milestone C position — C6.7 phase-wise preparation, 2026-12-13
+
+The backend/Android repository locally implements a guarded staging-only C6 build opt-in; default staging and release remain C6-off, and no device or cloud feature was activated. Its reviewed C6 manifest protects 68 Functions, 36 composite indexes and five overrides. This Web Admin repository has **no application source changes** in the phase-wise review. Node 22.24.0 Web typecheck, lint, non-writing format, **284/284 tests across 47 files**, and production build passed locally. The existing Node 22 PR workflow remains disconnected from live Firebase and retains a strict zero-finding audit gate. The Web development branch is locally one commit behind and eight ahead of its remote-tracking master; a fresh remote fetch and reviewed integration are required. Hosted CI and browser acceptance remain unverified. Separate owner approval is still required for the prepared read-only staging preflight; no Phase 4 deployment or C6 activation is authorized. C5 accepted; C6 and major milestone C open. Obsidian & Copper, feature boundaries, original owner requirements and deferrals remain unchanged.
+
+## Historical C6.7 position — Step 1.1 coupon recovery integration, 2026-12-13
 
 The marketing service now strictly accepts `RECOVERY_EXPIRED` with a code-free coupon result alongside existing `COMMITTED` and `UNCONFIRMED` states. The grant-scoped provider validates that the marker is an owned coupon CREATE operation, clears that exact marker after trusted expired confirmation and refreshes marketing/dashboard queries. The recovery notice explains that the full generated code is unavailable, shows the coupon label and masked last four characters, and links to the existing coupon detail. No replacement coupon is created automatically. A same-ID replay with the backend's exact `COUPON_RECOVERY_EXPIRED` reason keeps its marker until trusted reconciliation. The shared callable error mapping remains strict; Inventory's exhaustive error text map was updated for the new kind. No presentation component invokes Firebase directly.
 

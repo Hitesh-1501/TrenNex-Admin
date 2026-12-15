@@ -15,6 +15,8 @@ export function inventoryMessage(error: unknown) {
     validation: 'Review the adjustment fields and try again.',
     'invalid-response':
       'The trusted response was unexpected. The stock change remains unconfirmed.',
+    'recovery-expired':
+      'A recovery deadline passed. Check trusted operation status before another change.',
     offline: 'You are offline. Reconnect and reconcile the same operation.',
     uncertain:
       'The stock change could not be confirmed. Keep the operation ID and check its trusted status.',

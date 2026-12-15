@@ -94,7 +94,10 @@ describe('media library and catalog picker', () => {
   it('allows catalog-only selection without exposing media management navigation', () => {
     render(<ApprovedAssetPicker onSelect={mocks.select} />);
     fireEvent.click(screen.getByRole('button', { name: 'Select image' }));
-    expect(mocks.select).toHaveBeenCalledWith(`med_${'a'.repeat(24)}`);
+    expect(mocks.select).toHaveBeenCalledWith(`med_${'a'.repeat(24)}`, {
+      url: 'https://example.test/asset.webp',
+      altText: 'Copper portrait',
+    });
     expect(screen.queryByRole('link', { name: /Media Library/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Load more images' }));
     expect(mocks.fetchNextPage).toHaveBeenCalledOnce();

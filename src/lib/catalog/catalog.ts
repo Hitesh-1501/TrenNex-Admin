@@ -249,6 +249,7 @@ export type CatalogFailureKind =
   | 'restricted'
   | 'validation'
   | 'invalid-response'
+  | 'recovery-expired'
   | 'offline'
   | 'uncertain';
 export class CatalogFailure extends Error {
@@ -270,6 +271,8 @@ export function catalogMessage(error: unknown) {
     validation: 'Review the submitted fields and try again.',
     'invalid-response':
       'The server returned an unexpected response. No change is confirmed.',
+    'recovery-expired':
+      'Coupon code recovery expired. Check trusted status to view the existing coupon; do not create another coupon for this operation.',
     offline: 'You are offline. Reconnect before trying again.',
     uncertain:
       'The result could not be confirmed. Retry the same action to check its outcome.',
@@ -289,6 +292,17 @@ function classify(error: unknown): CatalogFailure {
     return new CatalogFailure('duplicate');
   if (code === 'functions/not-found') return new CatalogFailure('not-found');
   if (code === 'functions/aborted') return new CatalogFailure('conflict');
+  if (
+    code === 'functions/failed-precondition' &&
+    typeof error === 'object' &&
+    error !== null &&
+    'details' in error &&
+    typeof error.details === 'object' &&
+    error.details !== null &&
+    'reason' in error.details &&
+    error.details.reason === 'COUPON_RECOVERY_EXPIRED'
+  )
+    return new CatalogFailure('recovery-expired');
   if (code === 'functions/failed-precondition')
     return new CatalogFailure('restricted');
   if (code === 'functions/invalid-argument')

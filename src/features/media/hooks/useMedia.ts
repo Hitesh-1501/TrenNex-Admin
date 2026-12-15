@@ -7,20 +7,17 @@ import {
 import { STAGING_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
-import {
-  CatalogFailure,
-  catalogKey,
-  catalogOwner,
-} from '@/lib/catalog/catalog';
+import { CatalogFailure, catalogOwner } from '@/lib/catalog/catalog';
 import {
   archiveMedia,
   listApprovedMedia,
+  listApprovedBannerMedia,
   listMedia,
   listPendingMedia,
   type MediaFilters,
 } from '../services/media.service';
 
-export function useMediaSession(scope: 'media' | 'catalog') {
+export function useMediaSession(scope: 'media' | 'catalog' | 'promotions') {
   const { session: identity } = useAuth();
   const { state } = useAuthorization();
   return state.status === 'authorized' &&
@@ -73,6 +70,7 @@ export function useMedia(filters: Omit<MediaFilters, 'cursor'>) {
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ['adminMedia'] });
       await client.invalidateQueries({ queryKey: ['adminCatalog'] });
+      await client.invalidateQueries({ queryKey: ['adminMarketing'] });
     },
   });
   useMediaError(archive.error);
@@ -84,6 +82,7 @@ export function useMedia(filters: Omit<MediaFilters, 'cursor'>) {
     confirmed: async () => {
       await client.invalidateQueries({ queryKey: ['adminMedia'] });
       await client.invalidateQueries({ queryKey: ['adminCatalog'] });
+      await client.invalidateQueries({ queryKey: ['adminMarketing'] });
     },
     pendingChanged: () =>
       session
@@ -99,19 +98,29 @@ export function useMedia(filters: Omit<MediaFilters, 'cursor'>) {
   };
 }
 
-export function useApprovedMediaAssets(search: string) {
-  const session = useMediaSession('catalog');
+export function useApprovedMediaAssets(
+  search: string,
+  scope: 'catalog' | 'promotions' = 'catalog',
+) {
+  const session = useMediaSession(scope);
   const query = useInfiniteQuery({
     queryKey: session
-      ? catalogKey(session, STAGING_PROJECT_ID, 'products', [
+      ? [
+          scope === 'catalog' ? 'adminCatalog' : 'adminMarketing',
+          STAGING_PROJECT_ID,
+          catalogOwner(session),
           'approved-media-assets',
           search,
-        ])
-      : ['adminCatalog', 'inactive', 'media-assets'],
+        ]
+      : [
+          scope === 'catalog' ? 'adminCatalog' : 'adminMarketing',
+          'inactive',
+          'media-assets',
+        ],
     enabled: Boolean(session),
     initialPageParam: '' as string,
     queryFn: ({ pageParam, signal }) =>
-      listApprovedMedia(
+      (scope === 'catalog' ? listApprovedMedia : listApprovedBannerMedia)(
         {
           limit: 25,
           ...(search ? { searchPrefix: search } : {}),

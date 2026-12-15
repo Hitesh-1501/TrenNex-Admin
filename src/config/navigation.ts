@@ -8,6 +8,8 @@ import {
   Package,
   ShieldCheck,
   Tags,
+  TicketPercent,
+  Rows3,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Permission } from '@/types/permission';
@@ -91,6 +93,32 @@ export const navigation: NavigationGroup[] = [
         icon: ShieldCheck,
         milestone: 'C8',
         permission: 'audit',
+      },
+    ],
+  },
+  {
+    label: 'Marketing',
+    items: [
+      {
+        label: 'Banners',
+        path: '/banners',
+        icon: GalleryVerticalEnd,
+        milestone: 'C6',
+        permission: 'promotions',
+      },
+      {
+        label: 'Coupons',
+        path: '/coupons',
+        icon: TicketPercent,
+        milestone: 'C6',
+        permission: 'promotions',
+      },
+      {
+        label: 'Home sections',
+        path: '/home-sections',
+        icon: Rows3,
+        milestone: 'C6',
+        permission: 'promotions',
       },
     ],
   },

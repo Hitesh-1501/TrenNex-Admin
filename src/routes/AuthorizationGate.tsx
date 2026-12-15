@@ -13,6 +13,18 @@ import { BrandsPage } from '@/features/brands';
 import { ProductsPage, ProductDetailPage } from '@/features/products';
 import { MediaPage } from '@/features/media';
 import { InventoryPage } from '@/features/inventory';
+import {
+  BannersPage,
+  BannerDetailPage,
+  BannerOperationProvider,
+  MarketingOperationProvider,
+  CampaignsPage,
+  CampaignDetailPage,
+  CouponsPage,
+  CouponDetailPage,
+  HomeSectionsPage,
+  HomeSectionDetailPage,
+} from '@/features/marketing';
 import { permittedNavigation, previewRoutes } from '@/config/navigation';
 import AdminLayout from '@/layouts/AdminLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
@@ -40,15 +52,22 @@ export function AuthorizationGate() {
     <Routes>
       <Route
         element={
-          <AdminLayout
-            key={sessionKey}
-            groups={groups}
-            staging
-            identityLabel={identity.user?.email ?? state.session.uid}
-            onSignOut={() => {
-              void signOut();
-            }}
-          />
+          <BannerOperationProvider key={sessionKey} session={state.session}>
+            <MarketingOperationProvider
+              key={sessionKey}
+              session={state.session}
+            >
+              <AdminLayout
+                key={sessionKey}
+                groups={groups}
+                staging
+                identityLabel={identity.user?.email ?? state.session.uid}
+                onSignOut={() => {
+                  void signOut();
+                }}
+              />
+            </MarketingOperationProvider>
+          </BannerOperationProvider>
         }
       >
         <Route index element={<DashboardPage />} />
@@ -100,6 +119,70 @@ export function AuthorizationGate() {
             </PermissionGate>
           }
         />
+        <Route
+          path="/banners"
+          element={
+            <PermissionGate permission="promotions">
+              <BannersPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/banners/:bannerId"
+          element={
+            <PermissionGate permission="promotions">
+              <BannerDetailPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/promotions"
+          element={
+            <PermissionGate permission="promotions">
+              <CampaignsPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/promotions/:campaignId"
+          element={
+            <PermissionGate permission="promotions">
+              <CampaignDetailPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/coupons"
+          element={
+            <PermissionGate permission="promotions">
+              <CouponsPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/coupons/:couponId"
+          element={
+            <PermissionGate permission="promotions">
+              <CouponDetailPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/home-sections"
+          element={
+            <PermissionGate permission="promotions">
+              <HomeSectionsPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/home-sections/:sectionId"
+          element={
+            <PermissionGate permission="promotions">
+              <HomeSectionDetailPage />
+            </PermissionGate>
+          }
+        />
         {previewRoutes
           .filter(
             (item) =>
@@ -108,7 +191,11 @@ export function AuthorizationGate() {
               item.path !== '/brands' &&
               item.path !== '/products' &&
               item.path !== '/media' &&
-              item.path !== '/inventory',
+              item.path !== '/inventory' &&
+              item.path !== '/banners' &&
+              item.path !== '/promotions' &&
+              item.path !== '/coupons' &&
+              item.path !== '/home-sections',
           )
           .map((item) => (
             <Route

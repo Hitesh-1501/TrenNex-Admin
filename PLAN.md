@@ -1,6 +1,30 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-11, C5.6.4 product-type verification
+## Current project position — 2026-12-12, C6.6 backend/Android local
+
+C6.6 is locally implemented in the separate backend/Android repository, with C5 staging checkout preserved and C6 discounts enabled only in explicit demo-emulator builds. The C6.5 Web Admin UI remains locally implemented and unchanged. C6.7 next owns hosted verification, a new reviewed deployment artifact, staging release and live acceptance; no C6 deployment is claimed. C5 remains accepted, milestone C open and D next. Earlier requirements and deferrals remain unchanged.
+
+## Historical project position — 2026-12-12, C6.5 Web Admin local
+
+C6.5 campaign, coupon and managed Home section Admin UI is implemented locally for technical review against C6.4 backend contracts. A promotions-only target reference callable adds one local backend export (66 total); no C6 staging deployment occurred. C6.6 Android/trusted checkout integration and C6.7 hosted verification, reviewed artifact, staging deployment and live acceptance remain next. Current customer checkout applies no promotional discounts. C5 remains accepted, milestone C open and D next; original requirements and deferrals remain unchanged.
+
+## Historical project position — 2026-12-11, C6.4 backend local
+
+C6.4 campaign, coupon, pricing and Home-section backend is implemented locally in the separate backend repository for review. The existing C6.3 Banner Admin UI remains local; no C6.5 campaign/coupon/Home Web UI has begun. The backend has 65 local Functions exports; hosted Node 22 and C6.7 reviewed staging deployment/live acceptance remain pending. Current checkout still applies no promotional discounts. C5 remains accepted, milestone C open and D next; earlier owner requirements and deferrals remain unchanged.
+
+## Historical project position — 2026-12-11, C6.3 local implementation
+
+C5 remains accepted. C6.1 architecture and C6.2 trusted banner backend preceded the locally implemented C6.3 Banner Admin UI. The promotions-scoped Banner routes, typed destination/media selection, lifecycle, scheduling and trusted recovery await backend integration, hosted CI and C6.7 staging/browser acceptance. C6.4 campaign/coupon and Home-section backend is next after technical review; C6.5–C6.7 remain planned. Major milestone C remains open; D is next. Earlier owner requirements and deferrals remain unchanged.
+
+## Historical project position — 2026-12-11, C6.1 architecture
+
+C5 is accepted for staging. The backend `ADMIN_C6_MARKETING_ARCHITECTURE.md` defines C6.1 contracts for banners, campaigns, coupons, dynamic Home and trusted checkout. C6.2 banner backend awaits review; C6.3 owns banner Admin UI, C6.4 owns promotion/coupon and Home backend, C6.5 owns their Admin UI, C6.6 owns Android/checkout integration, and C6.7 owns testing/deployment/acceptance. No C6 runtime feature, route or dependency was added. Future C7 owns orders, delivery/shipment simulation, cancellation/returns/refunds and review moderation. Major milestone C remains open, D is next, and all earlier owner requirements/deferrals remain tracked.
+
+## Historical project position — 2026-12-11, C5 accepted
+
+C5 Media Library and Inventory is accepted after backend staging deployment #12, owner-confirmed live Web Admin/Android/COD testing and read-only inventory, catalog and media verification. SIMPLE products have direct SKU/pricing backed by a trusted default variant and inventory; VARIABLE products retain manual variant management. The old expired upload ticket awaits separately authorized cleanup, and numeric price validation wording is a minor usability follow-up. C6 — Banners and Promotions is next for planning; no implementation has begun. Major milestone C remains open and D is the next major milestone. Original owner requirements, A+B deferrals and prior conditional limitations remain unchanged. See `DEVELOPMENT_STATUS.md`.
+
+## Historical project position — 2026-12-11, C5.6.4 product-type verification
 
 Local SIMPLE/VARIABLE product support and final verification passed across the Web Admin, trusted backend and Android client. The development branches still need reviewed master integration, hosted CI and live acceptance; no product migration or deployment has occurred. C5 and major milestone C remain open, C6 is on hold and D is the next major milestone. See `DEVELOPMENT_STATUS.md`. Original owner requirements, A+B deferrals and prior conditional limitations remain unchanged.
 

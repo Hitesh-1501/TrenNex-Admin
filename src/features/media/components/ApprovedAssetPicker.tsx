@@ -8,9 +8,14 @@ import { searchPrefix } from '../utils/media-upload';
 export function ApprovedAssetPicker({
   onSelect,
   selectedIds = [],
+  scope = 'catalog',
 }: {
-  onSelect: (assetId: string) => void;
+  onSelect: (
+    assetId: string,
+    preview?: { url: string; altText: string },
+  ) => void;
   selectedIds?: readonly string[];
+  scope?: 'catalog' | 'promotions';
 }) {
   const [input, setInput] = useState('');
   const [search, setSearch] = useState('');
@@ -18,7 +23,7 @@ export function ApprovedAssetPicker({
     const timer = window.setTimeout(() => setSearch(searchPrefix(input)), 350);
     return () => window.clearTimeout(timer);
   }, [input]);
-  const { session, query } = useApprovedMediaAssets(search);
+  const { session, query } = useApprovedMediaAssets(search, scope);
   const items = query.data?.pages.flatMap((page) => page.result.items) ?? [];
   return (
     <div className="catalog-media-picker">
@@ -58,7 +63,9 @@ export function ApprovedAssetPicker({
             <Button
               variant="secondary"
               disabled={selectedIds.includes(item.id)}
-              onClick={() => onSelect(item.id)}
+              onClick={() =>
+                onSelect(item.id, { url: item.full.url, altText: item.altText })
+              }
             >
               {selectedIds.includes(item.id) ? 'Selected' : 'Select image'}
             </Button>

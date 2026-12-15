@@ -41,6 +41,16 @@ export const listApprovedMedia = (
   signal?: AbortSignal,
 ) =>
   callCatalog('listAdminApprovedMedia', request, mediaSelectionSchema, signal);
+export const listApprovedBannerMedia = (
+  request: Omit<MediaFilters, 'status'>,
+  signal?: AbortSignal,
+) =>
+  callCatalog(
+    'listAdminApprovedBannerMedia',
+    request,
+    mediaSelectionSchema,
+    signal,
+  );
 export const listPendingMedia = (cursor?: string, signal?: AbortSignal) =>
   callCatalog(
     'listAdminPendingMediaUploads',

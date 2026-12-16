@@ -29,7 +29,15 @@ export function CouponDetailPage() {
   const [perUserLimit, setPerUserLimit] = useState<number | null>(null);
   const [archive, setArchive] = useState(false);
   const [notice, setNotice] = useState('');
+  const [refreshMessage, setRefreshMessage] = useState('');
   const submitting = useRef(false);
+  const refresh = async () => {
+    setRefreshMessage('');
+    const refreshed = await query.refetch();
+    setRefreshMessage(
+      refreshed.isError ? 'Coupon refresh failed.' : 'Coupon is up to date.',
+    );
+  };
   const run = async (kind: 'UPDATE' | 'ARCHIVE') => {
     if (!record || submitting.current || busy || recovery) return;
     submitting.current = true;
@@ -71,18 +79,21 @@ export function CouponDetailPage() {
           <h1>
             {creating ? 'Create coupon' : (record?.label ?? 'Coupon detail')}
           </h1>
-          <p>
-            Codes are generated only by the trusted backend. Redemption remains
-            C6.6 work.
-          </p>
+          <p>Codes are generated only by the trusted backend.</p>
         </div>
         {!creating && (
-          <Button variant="secondary" onClick={() => void query.refetch()}>
+          <Button
+            variant="secondary"
+            busy={query.isFetching}
+            busyLabel="Refreshing…"
+            onClick={() => void refresh()}
+          >
             Refresh
           </Button>
         )}
       </header>
       <MarketingRecoveryNotice />
+      {refreshMessage && <p role="status">{refreshMessage}</p>}
       {!valid && (
         <section role="alert" className="surface catalog-state">
           Invalid coupon identifier.

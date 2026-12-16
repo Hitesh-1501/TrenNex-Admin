@@ -44,6 +44,7 @@ export function MarketingList({ entity }: { entity: Entity }) {
   const [active, setActive] = useState('all');
   const [cursors, setCursors] = useState(['']);
   const [page, setPage] = useState(0);
+  const [refreshMessage, setRefreshMessage] = useState('');
   const { recovery, busy } = useMarketingOperation();
   const query = useMarketingList(entity, {
     ...(status !== 'all' ? { status } : {}),
@@ -56,8 +57,18 @@ export function MarketingList({ entity }: { entity: Entity }) {
   const reset = () => {
     setPage(0);
     setCursors(['']);
+    setRefreshMessage('');
   };
   const labels = meta[entity];
+  const refresh = async () => {
+    setRefreshMessage('');
+    const result = await query.refetch();
+    setRefreshMessage(
+      result.isError
+        ? `${labels.title} refresh failed.`
+        : `${labels.title} list is up to date.`,
+    );
+  };
   return (
     <div className="page-stack catalog-page marketing-page">
       <header className="page-heading">
@@ -132,9 +143,19 @@ export function MarketingList({ entity }: { entity: Entity }) {
             <option value="inactive">Inactive</option>
           </select>
         </label>
-        <Button variant="secondary" onClick={() => void query.refetch()}>
+        <Button
+          variant="secondary"
+          busy={query.isFetching}
+          busyLabel="Refreshing…"
+          onClick={() => void refresh()}
+        >
           Refresh
         </Button>
+        {refreshMessage && (
+          <p className="marketing-refresh-status" role="status">
+            {refreshMessage}
+          </p>
+        )}
       </div>
       {query.isPending && (
         <CatalogLoading label={`Loading ${labels.title.toLowerCase()}`} />

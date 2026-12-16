@@ -203,11 +203,13 @@ export function BannerDetailPage() {
         description="This trusted operation uses the displayed revision. Review the outcome before making another change."
         busy={busy}
       >
-        <p>
-          Changes may affect the Android Home banner. The backend will validate
-          media, destination eligibility, schedule and slot capacity.
-        </p>
-        <div className="catalog-actions">
+        <div className="dialog-body">
+          <p>
+            Changes may affect the Android Home banner. The backend will
+            validate media, destination eligibility, schedule and slot capacity.
+          </p>
+        </div>
+        <div className="catalog-actions banner-dialog-actions">
           <Button
             variant="secondary"
             disabled={busy}

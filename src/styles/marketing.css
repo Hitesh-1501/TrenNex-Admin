@@ -105,6 +105,11 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+.banner-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .banner-summary h2,
 .banner-legacy h2 {
   margin: 0 0 12px;

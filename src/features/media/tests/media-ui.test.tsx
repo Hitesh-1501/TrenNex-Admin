@@ -121,6 +121,35 @@ describe('media library and catalog picker', () => {
     ).toBe('_blank');
   });
 
+  it('restores a saved selection preview from an approved loaded result', () => {
+    const onSelectedPreview = vi.fn();
+    render(
+      <ApprovedAssetPicker
+        onSelect={mocks.select}
+        onSelectedPreview={onSelectedPreview}
+        selectedIds={[`med_${'a'.repeat(24)}`]}
+        scope="promotions"
+      />,
+    );
+    expect(onSelectedPreview).toHaveBeenCalledWith({
+      url: 'https://example.test/asset.webp',
+      altText: 'Copper portrait',
+    });
+    expect(mocks.select).not.toHaveBeenCalled();
+  });
+
+  it('does not invent a preview when the saved asset is absent', () => {
+    const onSelectedPreview = vi.fn();
+    render(
+      <ApprovedAssetPicker
+        onSelect={mocks.select}
+        onSelectedPreview={onSelectedPreview}
+        selectedIds={[`med_${'b'.repeat(24)}`]}
+      />,
+    );
+    expect(onSelectedPreview).not.toHaveBeenCalled();
+  });
+
   it('renders media details, bounded pagination and image preview', () => {
     render(<MediaPage />);
     expect(screen.getByRole('heading', { name: 'Media library' })).toBeTruthy();

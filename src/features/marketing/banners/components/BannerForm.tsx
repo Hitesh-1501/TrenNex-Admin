@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -22,6 +22,10 @@ export function BannerForm({ record }: { record: ManagedBanner | null }) {
   const { execute, recovery, busy } = useBannerOperation();
   const [message, setMessage] = useState('');
   const [imageUrl, setImageUrl] = useState(record?.image?.url ?? null);
+  const showSelectedPreview = useCallback(
+    (preview: { url: string; altText: string }) => setImageUrl(preview.url),
+    [],
+  );
   const submitting = useRef(false);
   const {
     register,
@@ -126,8 +130,9 @@ export function BannerForm({ record }: { record: ManagedBanner | null }) {
             )}
             {record && record.mediaAssetId && !imageUrl && (
               <p className="catalog-note">
-                This draft has no saved image preview. Re-select a currently
-                approved image to preview it; publication rechecks approval.
+                Preview unavailable in the loaded approved images. Load more
+                images or re-select an approved image to preview it; publication
+                rechecks approval.
               </p>
             )}
             <p className="catalog-id">
@@ -141,6 +146,7 @@ export function BannerForm({ record }: { record: ManagedBanner | null }) {
             <ApprovedAssetPicker
               scope="promotions"
               selectedIds={values.mediaAssetId ? [values.mediaAssetId] : []}
+              onSelectedPreview={showSelectedPreview}
               onSelect={(assetId, preview) => {
                 setValue('mediaAssetId', assetId, {
                   shouldValidate: true,

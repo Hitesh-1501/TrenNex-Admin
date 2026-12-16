@@ -7,6 +7,7 @@ import { searchPrefix } from '../utils/media-upload';
 
 export function ApprovedAssetPicker({
   onSelect,
+  onSelectedPreview,
   selectedIds = [],
   scope = 'catalog',
 }: {
@@ -14,6 +15,7 @@ export function ApprovedAssetPicker({
     assetId: string,
     preview?: { url: string; altText: string },
   ) => void;
+  onSelectedPreview?: (preview: { url: string; altText: string }) => void;
   selectedIds?: readonly string[];
   scope?: 'catalog' | 'promotions';
 }) {
@@ -25,6 +27,13 @@ export function ApprovedAssetPicker({
   }, [input]);
   const { session, query } = useApprovedMediaAssets(search, scope);
   const items = query.data?.pages.flatMap((page) => page.result.items) ?? [];
+  const selected = items.find((item) => selectedIds.includes(item.id));
+  const selectedUrl = selected?.full.url;
+  const selectedAltText = selected?.altText;
+  useEffect(() => {
+    if (selectedUrl && onSelectedPreview)
+      onSelectedPreview({ url: selectedUrl, altText: selectedAltText ?? '' });
+  }, [selectedUrl, selectedAltText, onSelectedPreview]);
   return (
     <div className="catalog-media-picker">
       <label>

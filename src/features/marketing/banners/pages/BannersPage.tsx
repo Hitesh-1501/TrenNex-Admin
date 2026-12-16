@@ -73,6 +73,7 @@ export function BannersPage() {
   const [active, setActive] = useState('all');
   const [cursors, setCursors] = useState(['']);
   const [page, setPage] = useState(0);
+  const [refreshMessage, setRefreshMessage] = useState('');
   const { recovery, busy } = useBannerOperation();
   const { query } = useBanners({
     placement: 'HOME_HERO',
@@ -89,6 +90,14 @@ export function BannersPage() {
   const reset = () => {
     setCursors(['']);
     setPage(0);
+    setRefreshMessage('');
+  };
+  const refresh = async () => {
+    setRefreshMessage('');
+    const result = await query.refetch();
+    setRefreshMessage(
+      result.isError ? 'Banner refresh failed.' : 'Banner list is up to date.',
+    );
   };
   return (
     <div className="page-stack catalog-page banner-page">
@@ -140,9 +149,19 @@ export function BannersPage() {
             <option value="inactive">Inactive</option>
           </select>
         </label>
-        <Button variant="secondary" onClick={() => void query.refetch()}>
+        <Button
+          variant="secondary"
+          busy={query.isFetching}
+          busyLabel="Refreshing…"
+          onClick={() => void refresh()}
+        >
           <RefreshCw size={16} aria-hidden="true" /> Refresh
         </Button>
+        {refreshMessage && (
+          <p className="banner-refresh-status" role="status">
+            {refreshMessage}
+          </p>
+        )}
       </div>
       {query.isPending && <CatalogLoading label="Loading banners" />}
       {query.isError && (

@@ -1,5 +1,9 @@
 # TrenNex Admin development status
 
+## C6 banner list refresh feedback — 2026-12-16
+
+The owner reported that the Banners Refresh button appeared to do nothing. The existing handler already called the grant-scoped banner query's `refetch`, so a successful request returning unchanged rows produced no visible indication. The banner list page now shows button progress during the request and an accessible success or failure message after it settles. This change stays in `src/features/marketing/banners/pages/BannersPage.tsx` and `src/styles/marketing.css`; the banner service, backend, and data contract are unchanged. Typecheck, lint, format check, production build, and `git diff --check` passed. Automated tests and live button acceptance remain for the owner's manual testing workflow. No deployment, commit, or push was performed.
+
 ## C6.7 manual banner acceptance follow-up — 2026-12-16
 
 Owner screenshots subsequently confirmed the banner lifecycle button gap and restored approved image preview. A later owner screenshot showed the banner publication confirmation text and action buttons crowded together before submission. With owner approval, `BannerDetailPage.tsx` now uses the existing dialog body spacing, and `marketing.css` gives the banner dialog actions a 12px gap. Typecheck, lint, non-writing format check, production build and `git diff --check` passed. Automated tests remain unrun under the owner's manual acceptance preference; visual confirmation of this second spacing correction and the banner publication result remain pending.

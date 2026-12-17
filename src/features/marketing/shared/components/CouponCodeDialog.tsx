@@ -18,11 +18,11 @@ export function CouponCodeDialog({
       description="Copy the code now. Ordinary coupon list and detail requests show only the last four characters."
     >
       {code && (
-        <>
+        <div className="dialog-body marketing-coupon-code">
           <p className="catalog-id" aria-label="Generated coupon code">
             {code}
           </p>
-          <div className="catalog-actions">
+          <div className="marketing-dialog-actions">
             <Button
               variant="secondary"
               onClick={() => void navigator.clipboard.writeText(code)}
@@ -31,7 +31,7 @@ export function CouponCodeDialog({
             </Button>
             <Button onClick={onClose}>Done</Button>
           </div>
-        </>
+        </div>
       )}
     </CatalogDialog>
   );

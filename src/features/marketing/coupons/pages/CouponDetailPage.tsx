@@ -113,8 +113,8 @@ export function CouponDetailPage() {
       {creating && <OfferForm entity="coupon" record={null} />}
       {record && (
         <>
-          <section className="surface banner-summary">
-            <div>
+          <section className="surface banner-summary marketing-coupon-summary">
+            <div className="marketing-coupon-summary-content">
               <h2>{record.label}</h2>
               <p>
                 Code ••••{record.codeLast4} · {record.status} ·{' '}
@@ -138,7 +138,7 @@ export function CouponDetailPage() {
             </div>
           </section>
           {record.status !== 'ARCHIVED' && (
-            <section className="surface catalog-form">
+            <section className="surface catalog-form marketing-coupon-edit">
               <h2>Edit supported coupon fields</h2>
               <div className="marketing-form-grid">
                 <label>
@@ -192,7 +192,7 @@ export function CouponDetailPage() {
                   />
                 </label>
               </div>
-              <div className="catalog-actions">
+              <div className="marketing-dialog-actions marketing-coupon-edit-actions">
                 <Button
                   disabled={
                     !!recovery ||
@@ -224,7 +224,7 @@ export function CouponDetailPage() {
             description="Archive is terminal. Review the current revision before proceeding."
             busy={busy}
           >
-            <div className="catalog-actions">
+            <div className="dialog-body marketing-dialog-actions">
               <Button variant="secondary" onClick={() => setArchive(false)}>
                 Cancel
               </Button>

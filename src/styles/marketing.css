@@ -135,6 +135,37 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+.marketing-coupon-code {
+  display: grid;
+  gap: 16px;
+}
+.marketing-coupon-code .catalog-id {
+  margin: 0;
+}
+.marketing-coupon-summary-content {
+  display: grid;
+  gap: 6px;
+}
+.marketing-coupon-summary-content h2,
+.marketing-coupon-summary-content p {
+  margin: 0;
+}
+.marketing-coupon-summary-content h2 {
+  margin-bottom: 6px;
+}
+.marketing-coupon-summary-content .catalog-note {
+  margin-top: 6px;
+}
+.marketing-coupon-edit {
+  gap: 20px;
+  padding: 24px;
+}
+.marketing-coupon-edit h2 {
+  margin: 0;
+}
+.marketing-coupon-edit-actions {
+  margin-top: 4px;
+}
 .banner-summary h2,
 .banner-legacy h2 {
   margin: 0 0 12px;

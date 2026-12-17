@@ -94,7 +94,7 @@ export function LifecycleActions({
         description="This operation uses the displayed revision. Review its trusted outcome before another change."
         busy={busy}
       >
-        <div className="catalog-actions">
+        <div className="dialog-body marketing-dialog-actions">
           <Button variant="secondary" onClick={() => setAction(null)}>
             Cancel
           </Button>

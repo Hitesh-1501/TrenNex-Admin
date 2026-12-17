@@ -270,9 +270,8 @@ export function OfferForm({
         </p>
         <p className="catalog-note">
           Original MRP and catalog MRP savings depend on the product. A valid
-          coupon replaces an automatic promotion. Checkout remains
-          authoritative; customer coupon redemption and automatic promotional
-          pricing are C6.6 work.
+          coupon replaces an automatic promotion. Trusted checkout quotes are
+          authoritative for current eligibility and totals.
         </p>
       </section>
       {entity === 'campaign' && (

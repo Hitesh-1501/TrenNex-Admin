@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { CatalogLoading } from '@/components/catalog/CatalogStates';
@@ -9,6 +10,7 @@ import { useMarketingDetail } from '../../shared/hooks/useMarketingData';
 import { validId } from '../../shared/services/marketing.service';
 
 export function HomeSectionDetailPage() {
+  const [refreshMessage, setRefreshMessage] = useState('');
   const { sectionId = '' } = useParams();
   const creating = sectionId === 'new';
   const valid = validId(sectionId);
@@ -18,6 +20,15 @@ export function HomeSectionDetailPage() {
   );
   const result = query.data?.result;
   const record = result && 'section' in result ? result.section : null;
+  const refresh = async () => {
+    setRefreshMessage('');
+    const refreshed = await query.refetch();
+    setRefreshMessage(
+      refreshed.isError
+        ? 'Home section refresh failed.'
+        : 'Home section is up to date.',
+    );
+  };
   return (
     <div className="page-stack catalog-page marketing-page">
       <header className="page-heading">
@@ -34,12 +45,18 @@ export function HomeSectionDetailPage() {
           <p>Manage reviewed Android Home placements.</p>
         </div>
         {!creating && (
-          <Button variant="secondary" onClick={() => void query.refetch()}>
+          <Button
+            variant="secondary"
+            busy={query.isFetching}
+            busyLabel="Refreshing…"
+            onClick={() => void refresh()}
+          >
             Refresh
           </Button>
         )}
       </header>
       <MarketingRecoveryNotice />
+      {refreshMessage && <p role="status">{refreshMessage}</p>}
       {!valid && (
         <section role="alert" className="surface catalog-state">
           Invalid section identifier.

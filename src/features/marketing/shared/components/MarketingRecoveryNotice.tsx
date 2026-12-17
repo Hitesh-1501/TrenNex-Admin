@@ -81,7 +81,10 @@ export function MarketingRecoveryNotice() {
     }
   };
   return (
-    <section className="surface catalog-state" role="alert">
+    <section
+      className="surface catalog-state marketing-recovery-notice"
+      role="alert"
+    >
       <h2>Marketing operation requires reconciliation</h2>
       <p>
         {recovery === 'corrupt'

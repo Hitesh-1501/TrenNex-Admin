@@ -29,7 +29,15 @@ export function CouponDetailPage() {
   const [perUserLimit, setPerUserLimit] = useState<number | null>(null);
   const [archive, setArchive] = useState(false);
   const [notice, setNotice] = useState('');
+  const [refreshMessage, setRefreshMessage] = useState('');
   const submitting = useRef(false);
+  const refresh = async () => {
+    setRefreshMessage('');
+    const refreshed = await query.refetch();
+    setRefreshMessage(
+      refreshed.isError ? 'Coupon refresh failed.' : 'Coupon is up to date.',
+    );
+  };
   const run = async (kind: 'UPDATE' | 'ARCHIVE') => {
     if (!record || submitting.current || busy || recovery) return;
     submitting.current = true;
@@ -71,18 +79,21 @@ export function CouponDetailPage() {
           <h1>
             {creating ? 'Create coupon' : (record?.label ?? 'Coupon detail')}
           </h1>
-          <p>
-            Codes are generated only by the trusted backend. Redemption remains
-            C6.6 work.
-          </p>
+          <p>Codes are generated only by the trusted backend.</p>
         </div>
         {!creating && (
-          <Button variant="secondary" onClick={() => void query.refetch()}>
+          <Button
+            variant="secondary"
+            busy={query.isFetching}
+            busyLabel="Refreshing…"
+            onClick={() => void refresh()}
+          >
             Refresh
           </Button>
         )}
       </header>
       <MarketingRecoveryNotice />
+      {refreshMessage && <p role="status">{refreshMessage}</p>}
       {!valid && (
         <section role="alert" className="surface catalog-state">
           Invalid coupon identifier.
@@ -102,8 +113,8 @@ export function CouponDetailPage() {
       {creating && <OfferForm entity="coupon" record={null} />}
       {record && (
         <>
-          <section className="surface banner-summary">
-            <div>
+          <section className="surface banner-summary marketing-coupon-summary">
+            <div className="marketing-coupon-summary-content">
               <h2>{record.label}</h2>
               <p>
                 Code ••••{record.codeLast4} · {record.status} ·{' '}
@@ -127,7 +138,7 @@ export function CouponDetailPage() {
             </div>
           </section>
           {record.status !== 'ARCHIVED' && (
-            <section className="surface catalog-form">
+            <section className="surface catalog-form marketing-coupon-edit">
               <h2>Edit supported coupon fields</h2>
               <div className="marketing-form-grid">
                 <label>
@@ -181,7 +192,7 @@ export function CouponDetailPage() {
                   />
                 </label>
               </div>
-              <div className="catalog-actions">
+              <div className="marketing-dialog-actions marketing-coupon-edit-actions">
                 <Button
                   disabled={
                     !!recovery ||
@@ -213,7 +224,7 @@ export function CouponDetailPage() {
             description="Archive is terminal. Review the current revision before proceeding."
             busy={busy}
           >
-            <div className="catalog-actions">
+            <div className="dialog-body marketing-dialog-actions">
               <Button variant="secondary" onClick={() => setArchive(false)}>
                 Cancel
               </Button>

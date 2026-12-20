@@ -2,7 +2,7 @@
 
 ## Latest local position — C7.2.5 verification
 
-Dashboard v2 remains explicitly unverified and v3 renders distinct current, as-of, pending, initializing, reconciliation, invalid and unavailable states. The new presentation matrix passes locally. Backend metric integrity and staging release gates remain under owner review; `/orders` is still a protected placeholder and C7.3 has not started. No staging action is authorized.
+Dashboard v2 remains explicitly unverified and v3 renders distinct current, as-of, pending, initializing, reconciliation, invalid and unavailable states. The presentation matrix and targeted backend recovery checks pass locally; C7.2 local technical closure is recommended pending owner approval. Staging release and environmental gates remain separate. `/orders` is still a protected placeholder, C7.3 has not started, and no staging action is authorized.
 
 ## Current project position — C7.2.5 local outbox metrics
 

@@ -2,7 +2,7 @@
 
 ## Latest local checkpoint — C7.2.5 final verification
 
-The existing Web dashboard v2/v3 compatibility work now has a seven-state v3 presentation test matrix, including verified empty and unavailable counts/money. `npm run typecheck`, `npm run lint`, `npm test` (295/295 in 47 files) and the production build passed locally; the repository format script still flags only three pre-existing untracked handover documents. No authenticated browser visual check was available. The backend final verification and future ledger-before-writer staging sequence are in `D:\AndroidStudioProjects\TrenNex\C7_2_5_TRUSTED_DASHBOARD_METRICS_AND_FINAL_VERIFICATION.md`. No C7.3 order UI, live deployment, commit or push occurred. C7.2/C7/Milestone C remain open.
+The Web dashboard v2/v3 compatibility and seven-state v3 presentation matrix remain locally verified. The C7.2.5 backend targeted recovery checks passed; C7.2 local technical closure is recommended pending owner approval, not staging acceptance. This batch made no Web source change. `npm run typecheck`, `npm run lint`, `npm test -- --reporter=dot` (295/295 in 47 files) and `npm run build` passed; repository-wide `npm run format` still flags only the same three existing handover documents. Authenticated browser visual verification remains open. The backend report `D:\AndroidStudioProjects\TrenNex\C7_2_5_TRUSTED_DASHBOARD_METRICS_AND_FINAL_VERIFICATION.md` records recovery evidence, 531 dashboard reads, backlog limits and future ledger-before-writer staging order. No C7.3 order UI, live access, deployment, commit or push occurred. C7.2/C7/Milestone C remain open for owner review.
 
 ## C7.2.3 dashboard v2 local compatibility — C7.2.4 verification
 

@@ -8,11 +8,11 @@ TrenNex is an Android shopping application and a separate protected Web Admin st
 
 ## Repositories and runtime boundaries
 
-| Part | Source | Actual role |
-| --- | --- | --- |
-| Android app | `D:\AndroidStudioProjects\TrenNex\app` | Customer UI, local state and Firebase client calls. |
+| Part             | Source                                                                                                     | Actual role                                                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Android app      | `D:\AndroidStudioProjects\TrenNex\app`                                                                     | Customer UI, local state and Firebase client calls.                                                                       |
 | Firebase backend | `D:\AndroidStudioProjects\TrenNex\functions`, `firestore.rules`, `storage.rules`, `firestore.indexes.json` | Trusted callable and trigger operations, authorization, transactions, pricing, inventory, Firestore/Storage access rules. |
-| Web Admin | `D:\web projects\TrenNex-Admin\src` | Staging administrator UI, validation, protected routes and calls to trusted Functions. |
+| Web Admin        | `D:\web projects\TrenNex-Admin\src`                                                                        | Staging administrator UI, validation, protected routes and calls to trusted Functions.                                    |
 
 Android and Web Admin are separate clients of the **staging Firebase project `trennex-staging-ebbeb`**. The web app does not call the Android app or perform privileged Firestore writes. Firebase Auth identifies users; Cloud Functions verify current admin grants and perform privileged writes. Firebase SDKs attach credentials and App Check tokens where configured. The production project `trennex-ebbeb` is outside the authorized C6 staging release.
 

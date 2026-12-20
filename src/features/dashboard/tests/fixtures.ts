@@ -1,5 +1,5 @@
 import type { AdminSession } from '@/features/authorization';
-import type { DashboardResponse } from '../schemas/dashboard.schema';
+import type { DashboardResponseV2 } from '../schemas/dashboard.schema';
 
 export const fullSession: AdminSession = {
   schemaVersion: 1,
@@ -10,8 +10,8 @@ export const fullSession: AdminSession = {
   verifiedAt: 1,
 };
 
-export const fullResponse: DashboardResponse = {
-  schemaVersion: 1,
+export const fullResponse: DashboardResponseV2 = {
+  schemaVersion: 2,
   generatedAt: Date.parse('2026-12-02T12:00:00.000Z'),
   timezone: 'UTC',
   currency: 'INR',
@@ -33,15 +33,24 @@ export const fullResponse: DashboardResponse = {
       ],
     },
     orders: {
-      totalApplicableOrders: 1,
-      countsByStatus: { CONFIRMED: 1 },
+      totalPlacedOrders: 1,
+      cancelledOrders: 0,
+      nonCancelledOrders: 1,
+      cohortIntegrity: 'QUERY_MATCHED_UNVERIFIED',
       activity: Array.from({ length: 7 }, (_, index) => ({
         date: new Date(Date.UTC(2026, 10, 26 + index))
           .toISOString()
           .slice(0, 10),
         count: index === 6 ? 1 : 0,
       })),
-      applicableOrderValue: { available: true, minor: 12345, currency: 'INR' },
+      placedOrderValue: {
+        available: false,
+        reason: 'UNVERIFIED_ORDER_INTEGRITY',
+      },
+      nonCancelledOrderValue: {
+        available: false,
+        reason: 'UNVERIFIED_ORDER_INTEGRITY',
+      },
       collectedPaymentValue: {
         available: false,
         reason: 'NO_SETTLEMENT_LEDGER',

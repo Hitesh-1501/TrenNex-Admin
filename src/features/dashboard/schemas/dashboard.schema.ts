@@ -11,6 +11,8 @@ const unavailableValue = z.strictObject({
     'NO_SETTLEMENT_LEDGER',
     'INCOMPLETE_ORDER_VALUE',
     'INVALID_ORDER_VALUE',
+    'UNVERIFIED_ORDER_INTEGRITY',
+    'METRICS_UNAVAILABLE',
   ]),
 });
 const money = z.union([
@@ -22,8 +24,8 @@ const money = z.union([
   unavailableValue,
 ]);
 
-export const dashboardResponseSchema = z.strictObject({
-  schemaVersion: z.literal(1),
+const dashboardResponseV2Schema = z.strictObject({
+  schemaVersion: z.literal(2),
   generatedAt: z.number().int().safe().positive(),
   timezone: z.literal('UTC'),
   currency: z.literal('INR'),
@@ -58,15 +60,18 @@ export const dashboardResponseSchema = z.strictObject({
       .optional(),
     orders: z
       .strictObject({
-        totalApplicableOrders: count,
-        countsByStatus: z.strictObject({ CONFIRMED: count }),
+        totalPlacedOrders: count,
+        cancelledOrders: count,
+        nonCancelledOrders: count,
+        cohortIntegrity: z.literal('QUERY_MATCHED_UNVERIFIED'),
         activity: z
           .array(z.strictObject({ date: z.iso.date(), count }))
           .length(7)
           .or(
             z.array(z.strictObject({ date: z.iso.date(), count })).length(30),
           ),
-        applicableOrderValue: money,
+        placedOrderValue: money,
+        nonCancelledOrderValue: money,
         collectedPaymentValue: unavailableValue.refine(
           (value) => value.reason === 'NO_SETTLEMENT_LEDGER',
         ),
@@ -74,7 +79,15 @@ export const dashboardResponseSchema = z.strictObject({
           .array(
             z.strictObject({
               orderId: identifier,
-              status: z.literal('CONFIRMED'),
+              status: z.enum([
+                'CONFIRMED',
+                'PACKED',
+                'SHIPPED',
+                'OUT_FOR_DELIVERY',
+                'DELIVERY_EXCEPTION',
+                'DELIVERED',
+                'CANCELLED',
+              ]),
               placedAt: instant,
               totalMinor: count.nullable(),
             }),
@@ -88,4 +101,45 @@ export const dashboardResponseSchema = z.strictObject({
   }),
 });
 
+const orderV2 = dashboardResponseV2Schema.shape.sections.shape.orders.unwrap();
+const orderV3 = z.strictObject({
+  integrityState: z.enum([
+    'UNINITIALIZED',
+    'INITIALIZING',
+    'VERIFIED_COMPLETE',
+    'VERIFIED_AS_OF',
+    'PENDING_CONTRIBUTIONS',
+    'RECONCILIATION_REQUIRED',
+    'INVALID',
+    'METRICS_UNAVAILABLE',
+  ]),
+  generation: identifier.nullable(),
+  verifiedAsOf: instant.nullable(),
+  coverageBoundary: instant.nullable(),
+  pendingContributions: count.nullable(),
+  totalPlacedOrders: count.nullable(),
+  cancelledOrders: count.nullable(),
+  nonCancelledOrders: count.nullable(),
+  activity: orderV2.shape.activity.nullable(),
+  placedOrderValue: money,
+  cancelledPlacedValue: money,
+  nonCancelledOrderValue: money,
+  collectedPaymentValue: orderV2.shape.collectedPaymentValue,
+  recent: orderV2.shape.recent,
+});
+const dashboardResponseV3Schema = z.strictObject({
+  ...dashboardResponseV2Schema.shape,
+  schemaVersion: z.literal(3),
+  sections: z.strictObject({
+    ...dashboardResponseV2Schema.shape.sections.shape,
+    orders: orderV3.optional(),
+  }),
+});
+
+export const dashboardResponseSchema = z.discriminatedUnion('schemaVersion', [
+  dashboardResponseV2Schema,
+  dashboardResponseV3Schema,
+]);
+
 export type DashboardResponse = z.infer<typeof dashboardResponseSchema>;
+export type DashboardResponseV2 = z.infer<typeof dashboardResponseV2Schema>;

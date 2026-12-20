@@ -23,10 +23,47 @@ vi.mock('@/lib/firebase/functions', () => ({
 }));
 
 describe('C3.1 dashboard contract', () => {
+  it('accepts v3 unavailable and certified order metrics without inventing zeros', () => {
+    const orders = fullResponse.sections.orders!;
+    const unavailable = { available: false, reason: 'METRICS_UNAVAILABLE' };
+    const v3 = {
+      ...fullResponse,
+      schemaVersion: 3,
+      sections: {
+        ...fullResponse.sections,
+        orders: {
+          integrityState: 'INITIALIZING',
+          generation: null,
+          verifiedAsOf: null,
+          coverageBoundary: null,
+          pendingContributions: null,
+          totalPlacedOrders: null,
+          cancelledOrders: null,
+          nonCancelledOrders: null,
+          activity: null,
+          placedOrderValue: unavailable,
+          cancelledPlacedValue: unavailable,
+          nonCancelledOrderValue: unavailable,
+          collectedPaymentValue: orders.collectedPaymentValue,
+          recent: orders.recent,
+        },
+      },
+    };
+    expect(dashboardResponseSchema.safeParse(v3).success).toBe(true);
+    expect(
+      dashboardResponseSchema.safeParse({
+        ...v3,
+        sections: {
+          ...v3.sections,
+          orders: { ...v3.sections.orders, integrityState: 'UNKNOWN' },
+        },
+      }).success,
+    ).toBe(false);
+  });
   it('accepts the exact versioned response and rejects unsupported or malformed data', () => {
     expect(dashboardResponseSchema.safeParse(fullResponse).success).toBe(true);
     expect(
-      dashboardResponseSchema.safeParse({ ...fullResponse, schemaVersion: 2 })
+      dashboardResponseSchema.safeParse({ ...fullResponse, schemaVersion: 1 })
         .success,
     ).toBe(false);
     expect(
@@ -99,6 +136,58 @@ describe('C3.1 dashboard contract', () => {
     expect(formatRupees(-1)).toBe('Unavailable');
   });
 
+  it('accepts recognized lifecycle labels and rejects fabricated historical money', () => {
+    const orders = fullResponse.sections.orders!;
+    const packed = {
+      ...fullResponse,
+      sections: {
+        ...fullResponse.sections,
+        orders: {
+          ...orders,
+          recent: [{ ...orders.recent[0], status: 'PACKED' }],
+        },
+      },
+    };
+    expect(dashboardResponseSchema.safeParse(packed).success).toBe(true);
+    const cancelled = {
+      ...packed,
+      sections: {
+        ...packed.sections,
+        orders: {
+          ...packed.sections.orders,
+          recent: [{ ...orders.recent[0], status: 'CANCELLED' }],
+        },
+      },
+    };
+    expect(dashboardResponseSchema.safeParse(cancelled).success).toBe(true);
+    const unknown = {
+      ...packed,
+      sections: {
+        ...packed.sections,
+        orders: {
+          ...packed.sections.orders,
+          recent: [{ ...orders.recent[0], status: 'UNKNOWN' }],
+        },
+      },
+    };
+    expect(dashboardResponseSchema.safeParse(unknown).success).toBe(false);
+    const fabricated = {
+      ...packed,
+      sections: {
+        ...packed.sections,
+        orders: {
+          ...packed.sections.orders,
+          placedOrderValue: {
+            available: true,
+            minor: Number.MAX_SAFE_INTEGER + 1,
+            currency: 'INR',
+          },
+        },
+      },
+    };
+    expect(dashboardResponseSchema.safeParse(fabricated).success).toBe(false);
+  });
+
   it('uses the named callable with only bounded options', async () => {
     callable.mockImplementation((phase) =>
       phase === 'request' ? Promise.resolve({ data: fullResponse }) : undefined,
@@ -124,7 +213,7 @@ describe('C3.1 dashboard contract', () => {
   it('rejects invalid and unauthorized wire responses and late results', async () => {
     callable.mockImplementation((phase) =>
       phase === 'request'
-        ? Promise.resolve({ data: { ...fullResponse, schemaVersion: 2 } })
+        ? Promise.resolve({ data: { ...fullResponse, schemaVersion: 1 } })
         : undefined,
     );
     await expect(

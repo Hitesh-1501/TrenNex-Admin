@@ -1,6 +1,34 @@
 # TrenNex Admin plan
 
-## Current project position — 2026-12-12, C6.6 backend/Android local
+## Latest local position — C7.2.5 verification
+
+Dashboard v2 remains explicitly unverified and v3 renders distinct current, as-of, pending, initializing, reconciliation, invalid and unavailable states. The new presentation matrix passes locally. Backend metric integrity and staging release gates remain under owner review; `/orders` is still a protected placeholder and C7.3 has not started. No staging action is authorized.
+
+## Current project position — C7.2.5 local outbox metrics
+
+The owner approved a local transactional outbox design. The backend now has a local checkout contribution, bounded processor, generation/reconciliation tools and dashboard v3 response; Web Dashboard accepts v2 as unverified and v3 with explicit coverage states. This is not deployed or staging accepted. C7.2/C7/Milestone C remain open; C7.3 has not started. See the backend `C7_2_5_TRUSTED_DASHBOARD_METRICS_AND_FINAL_VERIFICATION.md` for verification and outstanding gates.
+
+## Previous project position — C7.2.3 dashboard compatibility, C7.2.4 local verification
+
+C7.2.1 and C7.2.2 are owner-approved local backend implementations. C7.2.3 locally coordinates dashboard response schema v2, corrected placement labels, backend Rules and indexes. The Web `/orders` placeholder is unchanged. Query-matched historical counts are explicitly unverified, and nonempty monetary values stay unavailable pending a separately approved integrity design. C7.2.4 local verification found a dashboard integrity blocker; hosted/staging/owner gates remain open. C7.3, C7 and Milestone C are not complete; C6 and A+B deferrals stand.
+
+## Current project position — C7.2.2 backend local technical review
+
+C7.1 is owner approved. The backend locally implements C7.2.1 reads and C7.2.2 packing/reconciliation; see its `C7_2_2_TRUSTED_ORDER_MUTATIONS_AND_RECOVERY.md`. Web `/orders` remains a protected placeholder with no source/UI change. C7.2.3 must close direct Admin order Rules reads, dashboard v1/v2 compatibility and indexes before C7.2.4 reviewed staging rollout. C7.2, C7 and major Milestone C remain open, with C6 and A+B deferrals unchanged.
+
+## Historical project position — C7.2.1 trusted backend reads in technical review
+
+The owner closed C7.1 architecture and authorized only C7.2.1. The backend repository locally registers `listAdminOrders`, `getAdminOrder` and `listAdminOrderEvents` with validation, signed cursors and rechecked orders-scope authorization. No Web Admin source/UI change occurred; `/orders` remains a protected placeholder. Backend C7.2.2 mutation, C7.2.3 Rules/dashboard/index work and C7.2.4 reviewed staging rollout are pending. The named signing secret is not provisioned. See backend `C7_2_1_TRUSTED_ORDER_BACKEND_FOUNDATION.md`. C7.2, C7 and Milestone C remain open; C6 and A+B deferrals are unchanged. No production access.
+
+## Historical project position — 2026-12-17, C7.1 architecture finalized awaiting owner closure
+
+The backend `C7_1_ORDER_MANAGEMENT_ARCHITECTURE.md` and local `ADMIN_C7_1_ORDER_MANAGEMENT_ARCHITECTURE.md` integrate five owner-approved decisions: `CONFIRMED`/single `status`, inclusive v1/v2 dashboard metrics with no invented revenue, callable-only Admin access and C7.2 Rules closure preserving owner reads, C7.2 `MARK_PACKED` only, and validated current/legacy order treatment without migration. Revision zero, customer-safe events, global operation identity and grant-renewal recovery, signed bounded cursors, precise DTOs and staging index gates are specified. **C7.1 architecture is finalized awaiting final owner closure; C7.2 and Admin order UI have not started.** `/orders` remains a placeholder. C7.4/C7.5/review policies are deferred; C6 acceptance/deferrals stand and Milestone C remains open. Only documentation was changed; no Firebase/live/production access.
+
+## Historical project position — 2026-12-17, C6 accepted for staging
+
+The owner marked development phase C6 complete after the reviewed backend release reached staging and the main Banner, Home section, promotion, checkout and coupon flows passed owner-led live checks. Remaining C6 edge-case and Admin visual checks are deferred, not passed; see `DEVELOPMENT_STATUS.md`. C7 is next. Major Milestone C remains open, and no production release is claimed.
+
+## Historical project position — 2026-12-12, C6.6 backend/Android local
 
 C6.6 is locally implemented in the separate backend/Android repository, with C5 staging checkout preserved and C6 discounts enabled only in explicit demo-emulator builds. The C6.5 Web Admin UI remains locally implemented and unchanged. C6.7 next owns hosted verification, a new reviewed deployment artifact, staging release and live acceptance; no C6 deployment is claimed. C5 remains accepted, milestone C open and D next. Earlier requirements and deferrals remain unchanged.
 

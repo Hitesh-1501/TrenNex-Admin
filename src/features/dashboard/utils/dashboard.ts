@@ -52,19 +52,24 @@ export function validateDashboardSections(
   )
     return false;
   if (
-    response.sections.orders?.activity.length !== undefined &&
+    response.sections.orders?.activity != null &&
     response.sections.orders.activity.length !== options.days
   )
     return false;
   if (
     response.sections.orders &&
+    response.sections.orders.activity !== null &&
     !orderActivitySeries(response.sections.orders, response.orderActivityRange)
   )
     return false;
   if (
     response.sections.orders &&
-    response.sections.orders.countsByStatus.CONFIRMED !==
-      response.sections.orders.totalApplicableOrders
+    response.sections.orders.totalPlacedOrders !== null &&
+    response.sections.orders.cancelledOrders !== null &&
+    response.sections.orders.nonCancelledOrders !== null &&
+    response.sections.orders.cancelledOrders +
+      response.sections.orders.nonCancelledOrders !==
+      response.sections.orders.totalPlacedOrders
   )
     return false;
   if (response.sections.inventory) {

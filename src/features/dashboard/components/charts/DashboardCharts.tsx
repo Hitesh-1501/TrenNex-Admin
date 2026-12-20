@@ -52,24 +52,24 @@ export function OrderActivityChart({
 }) {
   const series = orderActivitySeries(orders, range);
   return (
-    <ChartSurface title="Confirmed order activity (UTC)">
+    <ChartSurface title="Placed order activity (UTC)">
       {!series ? (
         <Unavailable />
       ) : (
         <>
           <p className="dashboard-chart-summary">
-            {series.total} confirmed orders in this {series.points.length}-day
+            {series.total} placed orders in this {series.points.length}-day
             window. All-time totals are shown above.
           </p>
           {series.total === 0 ? (
             <p className="dashboard-chart-state">
-              No confirmed orders in the selected window.
+              No placed orders in the selected window.
             </p>
           ) : (
             <div
               className="dashboard-chart-plot"
               role="img"
-              aria-label={`Daily confirmed order counts across ${series.points.length} UTC days`}
+              aria-label={`Daily placed order counts across ${series.points.length} UTC days`}
             >
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart
@@ -101,10 +101,7 @@ export function OrderActivityChart({
                     }}
                   />
                   <Tooltip
-                    formatter={(value) => [
-                      `${value} confirmed orders`,
-                      'Count',
-                    ]}
+                    formatter={(value) => [`${value} placed orders`, 'Count']}
                     labelFormatter={(label) => `${label} UTC`}
                   />
                   <Bar
@@ -128,7 +125,7 @@ export function OrderActivityChart({
                 <thead>
                   <tr>
                     <th scope="col">Date (UTC)</th>
-                    <th scope="col">Confirmed orders</th>
+                    <th scope="col">Placed orders</th>
                   </tr>
                 </thead>
                 <tbody>

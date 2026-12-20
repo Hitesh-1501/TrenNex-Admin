@@ -48,7 +48,7 @@ export function operationalInsights(
       found.push({
         id: 'no-orders-in-window',
         tone: 'neutral',
-        title: 'No confirmed orders in the selected window',
+        title: 'No placed orders in the selected window',
         detail:
           'This describes the selected UTC dates only; all-time totals may differ.',
         priority: 50,
@@ -59,7 +59,7 @@ export function operationalInsights(
         tone: 'neutral',
         title: 'Collected payment value unavailable',
         detail:
-          'No authoritative settlement ledger is connected. Placed COD order value is not revenue.',
+          'No authoritative settlement ledger is connected. Placed order value is not revenue.',
         priority: 70,
       });
   }

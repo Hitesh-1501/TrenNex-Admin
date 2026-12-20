@@ -14,6 +14,9 @@ export function orderActivitySeries(
   orders: Orders,
   range: DashboardResponse['orderActivityRange'],
 ) {
+  if (orders.activity === null || orders.totalPlacedOrders === null)
+    return null;
+  const activity = orders.activity;
   const start = Date.parse(range.start);
   const end = Date.parse(range.endExclusive);
   if (
@@ -21,23 +24,23 @@ export function orderActivitySeries(
     !Number.isFinite(end) ||
     start % dayMs !== 0 ||
     end % dayMs !== 0 ||
-    end - start !== orders.activity.length * dayMs ||
-    ![7, 30].includes(orders.activity.length)
+    end - start !== activity.length * dayMs ||
+    ![7, 30].includes(activity.length)
   )
     return null;
-  const points = orders.activity.map((day, index) => ({
+  const points = activity.map((day, index) => ({
     date: new Date(start + index * dayMs).toISOString().slice(0, 10),
     count: day.count,
   }));
   if (
     points.some(
       (point, index) =>
-        point.date !== orders.activity[index].date || !validCount(point.count),
+        point.date !== activity[index].date || !validCount(point.count),
     )
   )
     return null;
   const total = points.reduce((sum, point) => sum + point.count, 0);
-  if (!Number.isSafeInteger(total) || total > orders.totalApplicableOrders)
+  if (!Number.isSafeInteger(total) || total > orders.totalPlacedOrders)
     return null;
   return { points, total };
 }

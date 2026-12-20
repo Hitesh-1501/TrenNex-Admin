@@ -12,6 +12,7 @@ import { fullResponse, fullSession } from './fixtures';
 import { dashboardDefaults, dashboardIdentity } from '../utils/dashboard';
 import { STAGING_PROJECT_ID } from '@/config/environment';
 import { catalogKey } from '@/lib/catalog/catalog';
+import type { DashboardResponse } from '../schemas/dashboard.schema';
 
 const cacheObserver = vi.fn<(client: QueryClient) => void>();
 function cacheClient(): QueryClient {
@@ -105,6 +106,67 @@ beforeEach(() => {
 });
 
 describe('trusted dashboard presentation and lifecycle', () => {
+  it.each([
+    'VERIFIED_COMPLETE',
+    'VERIFIED_AS_OF',
+    'PENDING_CONTRIBUTIONS',
+    'INITIALIZING',
+    'RECONCILIATION_REQUIRED',
+    'INVALID',
+    'METRICS_UNAVAILABLE',
+  ] as const)(
+    'renders v3 %s without inventing missing totals',
+    async (state) => {
+      context.session = { ...fullSession, scopes: ['orders'] };
+      const verified =
+        state === 'VERIFIED_COMPLETE' || state === 'VERIFIED_AS_OF';
+      const empty = state === 'VERIFIED_COMPLETE';
+      const unavailable = {
+        available: false as const,
+        reason: 'METRICS_UNAVAILABLE' as const,
+      };
+      const money = verified
+        ? { available: true as const, minor: 0, currency: 'INR' as const }
+        : unavailable;
+      const response: DashboardResponse = {
+        ...fullResponse,
+        schemaVersion: 3,
+        sections: {
+          orders: {
+            integrityState: state,
+            generation: 'g1',
+            verifiedAsOf: verified ? '2026-12-02T12:00:00.000Z' : null,
+            coverageBoundary: empty ? '2026-12-02T12:00:00.000Z' : null,
+            pendingContributions: state === 'VERIFIED_AS_OF' ? 1 : null,
+            totalPlacedOrders: verified ? 0 : null,
+            cancelledOrders: verified ? 0 : null,
+            nonCancelledOrders: verified ? 0 : null,
+            activity: verified ? fullResponse.sections.orders!.activity : null,
+            placedOrderValue: money,
+            cancelledPlacedValue: money,
+            nonCancelledOrderValue: money,
+            collectedPaymentValue: {
+              available: false,
+              reason: 'NO_SETTLEMENT_LEDGER',
+            },
+            recent: [],
+          },
+        },
+      };
+      vi.mocked(fetchAdminDashboard).mockResolvedValue(response);
+      show();
+      expect(
+        await screen.findByRole('heading', { name: 'Placed orders' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('No settlement ledger')).toBeInTheDocument();
+      if (verified) {
+        expect(screen.getAllByText('₹0.00').length).toBeGreaterThan(0);
+      } else {
+        expect(screen.getAllByText('Unavailable').length).toBeGreaterThan(3);
+        expect(screen.queryByText('₹0.00')).not.toBeInTheDocument();
+      }
+    },
+  );
   it('never requests before authorization and shows no-metrics for other scopes', () => {
     context.session = null;
     const view = show();
@@ -121,15 +183,19 @@ describe('trusted dashboard presentation and lifecycle', () => {
     show();
     expect(await screen.findByText('Catalog overview')).toBeInTheDocument();
     expect(screen.getByText('Stock position')).toBeInTheDocument();
-    expect(screen.getByText('Confirmed orders')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Placed orders' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Banner status')).toBeInTheDocument();
     expect(screen.getByText('No settlement ledger')).toBeInTheDocument();
     expect(screen.getByText('Unclassified')).toBeInTheDocument();
-    expect(screen.getAllByText('₹123.45')).toHaveLength(2);
+    expect(screen.getAllByText('Historical pricing unverified')).toHaveLength(
+      2,
+    );
     expect(fetchAdminDashboard).toHaveBeenCalledTimes(1);
     expect(
       await screen.findByRole('heading', {
-        name: 'Confirmed order activity (UTC)',
+        name: 'Placed order activity (UTC)',
       }),
     ).toBeInTheDocument();
     expect(
@@ -164,7 +230,7 @@ describe('trusted dashboard presentation and lifecycle', () => {
     expect(
       screen.queryByLabelText('Low-stock threshold'),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText('Confirmed orders')).not.toBeInTheDocument();
+    expect(screen.queryByText('Placed orders')).not.toBeInTheDocument();
     expect(
       await screen.findByText('No catalog records in these categories.'),
     ).toBeInTheDocument();
@@ -187,7 +253,7 @@ describe('trusted dashboard presentation and lifecycle', () => {
       show();
       expect(
         await screen.findByRole('heading', {
-          name: scope === 'inventory' ? 'Stock position' : 'Confirmed orders',
+          name: scope === 'inventory' ? 'Stock position' : 'Placed orders',
         }),
       ).toBeInTheDocument();
       expect(screen.queryByText('Catalog overview')).not.toBeInTheDocument();
@@ -359,7 +425,7 @@ describe('trusted dashboard presentation and lifecycle', () => {
         expect.any(AbortSignal),
       ),
     );
-    expect(screen.queryByText('Confirmed orders')).not.toBeInTheDocument();
+    expect(screen.queryByText('Placed orders')).not.toBeInTheDocument();
     context.uid = null;
     context.session = null;
     view.rerender(tree());
@@ -389,7 +455,7 @@ describe('trusted dashboard presentation and lifecycle', () => {
     view.rerender(tree());
     expect(cacheClient().getQueryData(oldKey)).toBeUndefined();
     expect(
-      await screen.findByRole('heading', { name: 'Confirmed orders' }),
+      await screen.findByRole('heading', { name: 'Placed orders' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Catalog overview')).not.toBeInTheDocument();
   });

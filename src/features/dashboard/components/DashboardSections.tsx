@@ -151,7 +151,7 @@ export function DashboardSections({ data }: { data: DashboardResponse }) {
           <div className="section-heading">
             <div>
               <span className="eyebrow">ORDERS</span>
-              <h2 id="orders-title">Confirmed orders</h2>
+              <h2 id="orders-title">Placed orders</h2>
             </div>
             <span className="section-aside">
               All-time totals · Activity window{' '}
@@ -164,26 +164,80 @@ export function DashboardSections({ data }: { data: DashboardResponse }) {
               UTC
             </span>
           </div>
+          <p className="dashboard-notice" role="status">
+            {'integrityState' in orders
+              ? orders.integrityState === 'VERIFIED_COMPLETE'
+                ? `Verified through ${orders.coverageBoundary ?? 'a trusted snapshot'}.`
+                : orders.integrityState === 'VERIFIED_AS_OF'
+                  ? `Verified as of ${orders.verifiedAsOf ?? 'an earlier snapshot'}; ${orders.pendingContributions ? `${orders.pendingContributions} contributions pending.` : 'a current certificate is pending.'}`
+                  : `Order metrics unavailable: ${orders.integrityState.replaceAll('_', ' ').toLowerCase()}.`
+              : 'Query-matched order counts; historical integrity is unverified.'}
+          </p>
           <div className="metric-grid">
             <MetricCard
-              label="Applicable orders"
-              value={orders.totalApplicableOrders}
-              detail="All-time confirmed · INR"
+              label={
+                'integrityState' in orders
+                  ? 'Placed orders'
+                  : 'Query-matched placed orders'
+              }
+              value={orders.totalPlacedOrders ?? 'Unavailable'}
+              detail={
+                'integrityState' in orders
+                  ? orders.integrityState.replaceAll('_', ' ')
+                  : 'All-time · Historical integrity unverified'
+              }
             />
             <MetricCard
-              label="Confirmed"
-              value={orders.countsByStatus.CONFIRMED}
-              detail="Supported order status"
+              label="Cancelled orders"
+              value={orders.cancelledOrders ?? 'Unavailable'}
+              detail="Included in placed count"
             />
             <MetricCard
-              label="Placed COD order value"
+              label="Placed order value"
               value={
-                orders.applicableOrderValue.available
-                  ? formatRupees(orders.applicableOrderValue.minor)
+                orders.placedOrderValue.available
+                  ? formatRupees(orders.placedOrderValue.minor)
                   : 'Unavailable'
               }
-              detail="All-time · Not collected revenue"
+              detail={
+                'integrityState' in orders
+                  ? 'Original payable value'
+                  : 'Historical pricing unverified'
+              }
             />
+            <MetricCard
+              label="Non-cancelled orders"
+              value={orders.nonCancelledOrders ?? 'Unavailable'}
+              detail={
+                'integrityState' in orders
+                  ? 'Original placement cohort'
+                  : 'All-time query matches'
+              }
+            />
+            <MetricCard
+              label="Non-cancelled order value"
+              value={
+                orders.nonCancelledOrderValue.available
+                  ? formatRupees(orders.nonCancelledOrderValue.minor)
+                  : 'Unavailable'
+              }
+              detail={
+                'integrityState' in orders
+                  ? 'Original payable value'
+                  : 'Historical pricing unverified'
+              }
+            />
+            {'integrityState' in orders && (
+              <MetricCard
+                label="Cancelled placed value"
+                value={
+                  orders.cancelledPlacedValue.available
+                    ? formatRupees(orders.cancelledPlacedValue.minor)
+                    : 'Unavailable'
+                }
+                detail="Original payable value"
+              />
+            )}
             <MetricCard
               label="Collected payment value"
               value="Unavailable"
@@ -197,7 +251,7 @@ export function DashboardSections({ data }: { data: DashboardResponse }) {
             />
           </Suspense>
           <div className="surface dashboard-list">
-            <h3>Recent confirmed orders</h3>
+            <h3>Recent placed orders</h3>
             {orders.recent.length ? (
               <div
                 className="table-scroll"
@@ -231,7 +285,7 @@ export function DashboardSections({ data }: { data: DashboardResponse }) {
                 </table>
               </div>
             ) : (
-              <p>No applicable confirmed orders yet.</p>
+              <p>No query-matched placed orders yet.</p>
             )}
           </div>
         </section>

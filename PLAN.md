@@ -1,5 +1,9 @@
 # TrenNex Admin plan
 
+## Current C7.3 position — API foundation
+
+C7.3.1 adds strict Web Admin order callable contracts, service wrappers, scoped read hooks and a pure operation-recovery foundation without replacing the `/orders` placeholder. C7.3.2 listing, C7.3.3 detail/timeline, C7.3.4 packing/recovery UI and C7.3.5 consolidated verification remain separate owner-review steps. No C7 staging deployment or C7.3 completion is implied. See `ADMIN_C7_3_1_ORDER_API_FOUNDATION.md`.
+
 ## Latest local position — C7.2.5 verification
 
 Dashboard v2 remains explicitly unverified and v3 renders distinct current, as-of, pending, initializing, reconciliation, invalid and unavailable states. The presentation matrix and targeted backend recovery checks pass locally; C7.2 local technical closure is recommended pending owner approval. Staging release and environmental gates remain separate. `/orders` is still a protected placeholder, C7.3 has not started, and no staging action is authorized.

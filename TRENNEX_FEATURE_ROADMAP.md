@@ -1,5 +1,7 @@
 # TrenNex Admin — Milestone C development roadmap
 
+> **C7.3.1 local checkpoint:** The order API foundation is implemented in Web Admin with strict C7.2 contracts and grant-scoped cache isolation. `/orders` is still a protected placeholder. C7.3.2–C7.3.5 and staging acceptance remain open; C7 and Milestone C are not complete.
+
 **Latest local checkpoint:** C7.2.5 Web dashboard v2/v3 compatibility and targeted backend recovery checks pass locally. C7.2 local technical closure is recommended pending owner approval; staging and environmental gates remain separate. No C7.3 order UI or staging deployment has begun; C7.2/C7/Milestone C remain open.
 
 **Current local checkpoint:** C7.2.1/C7.2.2 are owner-approved local backend implementations. C7.2.3 dashboard v2 Web compatibility and backend security/index changes are local; C7.2.4 verification found a dashboard integrity blocker. Exact historical monetary integrity, hosted CI, staging readiness and owner acceptance remain open. `/orders` remains a placeholder; C7.3, C7 and Milestone C are open, with C5/C6 and A+B deferrals preserved.

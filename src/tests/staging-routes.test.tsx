@@ -58,32 +58,37 @@ const staging = () => {
 };
 
 describe('application environment routing', () => {
-  it('denies a direct product-detail URL without a trusted catalog grant', async () => {
-    staging();
-    const client: AuthClient = {
-      subscribe: (listener) => {
-        listener({ uid: 'test-user', email: null });
-        return vi.fn();
-      },
-      signIn: vi.fn(),
-      sendReset: vi.fn(),
-      signOut: vi.fn(async () => undefined),
-    };
-    vi.mocked(createStagingAuthClient).mockResolvedValue(client);
-    render(
-      <MemoryRouter initialEntries={['/products/prd_abc']}>
-        <App />
-      </MemoryRouter>,
-    );
-    expect(
-      await screen.findByRole(
-        'heading',
-        { name: 'Administrator access is unavailable.' },
-        { timeout: 3000 },
-      ),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('Edit product metadata')).not.toBeInTheDocument();
-  });
+  it.each(['/products/prd_abc', '/orders', '/orders/ord_1'])(
+    'denies direct management URL %s without a trusted grant',
+    async (path) => {
+      staging();
+      const client: AuthClient = {
+        subscribe: (listener) => {
+          listener({ uid: 'test-user', email: null });
+          return vi.fn();
+        },
+        signIn: vi.fn(),
+        sendReset: vi.fn(),
+        signOut: vi.fn(async () => undefined),
+      };
+      vi.mocked(createStagingAuthClient).mockResolvedValue(client);
+      render(
+        <MemoryRouter initialEntries={[path]}>
+          <App />
+        </MemoryRouter>,
+      );
+      expect(
+        await screen.findByRole(
+          'heading',
+          { name: 'Administrator access is unavailable.' },
+          { timeout: 3000 },
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText('Edit product metadata'),
+      ).not.toBeInTheDocument();
+    },
+  );
   it('blocks all management and showcase paths in staging, even with a signed-in identity', async () => {
     staging();
     const client: AuthClient = {

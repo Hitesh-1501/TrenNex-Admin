@@ -100,11 +100,11 @@ describe('order read authorization and cache isolation', () => {
     expect(access.list).toHaveBeenCalledTimes(1);
   });
   it('clears cached orders on grant or account change and prevents late restoration', async () => {
-    let resolve!: (value: unknown) => void;
+    const resolves: Array<(value: unknown) => void> = [];
     access.list.mockImplementation(
       () =>
         new Promise((done) => {
-          resolve = done;
+          resolves.push(done);
         }),
     );
     const view = renderHook(() => useOrderList({ limit: 25 }), { wrapper });
@@ -121,18 +121,48 @@ describe('order read authorization and cache isolation', () => {
     });
     expect(client.getQueryData(oldKey)).toBeUndefined();
     await act(async () => {
-      resolve({ schemaVersion: 1, result: { items: [], nextCursor: null } });
+      resolves[0]({
+        schemaVersion: 1,
+        result: { items: [], nextCursor: null },
+      });
     });
     expect(client.getQueryData(oldKey)).toBeUndefined();
+    await waitFor(() => expect(access.list).toHaveBeenCalledTimes(2));
+    const grantKey = orderKey(
+      { uid: 'admin-a', grantVersion: 2, scopes: ['orders'] },
+      'trennex-staging-ebbeb',
+      'list',
+      { limit: 25 },
+    );
     act(() => {
       access.uid = 'admin-b';
       view.rerender();
     });
-    expect(client.getQueryData(oldKey)).toBeUndefined();
+    await act(async () => {
+      resolves[1]({
+        schemaVersion: 1,
+        result: { items: [], nextCursor: null },
+      });
+    });
+    expect(client.getQueryData(grantKey)).toBeUndefined();
+    await waitFor(() => expect(access.list).toHaveBeenCalledTimes(3));
+    const accountKey = orderKey(
+      { uid: 'admin-b', grantVersion: 2, scopes: ['orders'] },
+      'trennex-staging-ebbeb',
+      'list',
+      { limit: 25 },
+    );
     act(() => {
       access.status = 'denied';
       view.rerender();
     });
+    await act(async () => {
+      resolves[2]({
+        schemaVersion: 1,
+        result: { items: [], nextCursor: null },
+      });
+    });
+    expect(client.getQueryData(accountKey)).toBeUndefined();
     expect(view.result.current.session).toBeNull();
   });
 });

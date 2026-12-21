@@ -82,7 +82,6 @@ export const purchasedItemSchema = z.strictObject({
   unitPriceMinor: money,
   unitMrpMinor: money,
   lineTotalMinor: money,
-  discountMinor: money,
   imageUrl: z.string().max(2048).nullable(),
 });
 const shippingAddress = z.strictObject({

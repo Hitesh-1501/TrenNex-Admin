@@ -85,7 +85,6 @@ beforeEach(() => {
             unitPriceMinor: 1000,
             unitMrpMinor: 1200,
             lineTotalMinor: 800,
-            discountMinor: 200,
             imageUrl: null,
           },
         ],

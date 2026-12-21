@@ -36,7 +36,6 @@ const item = {
   unitPriceMinor: 189900,
   unitMrpMinor: 349900,
   lineTotalMinor: 189900,
-  discountMinor: 160000,
   imageUrl: null,
 };
 const detail = {
@@ -223,6 +222,12 @@ describe('C7 order contracts', () => {
     expect(
       sameOrderAttempt(attempt, { ...request, operationId: 'op_9999999999' }),
     ).toBe(false);
+    expect(sameOrderAttempt(attempt, { ...request, orderId: 'ord_2' })).toBe(
+      false,
+    );
+    expect(sameOrderAttempt(attempt, { ...request, expectedRevision: 1 })).toBe(
+      false,
+    );
     expect(
       applyOrderRecovery(attempt, {
         schemaVersion: 1,
@@ -236,6 +241,15 @@ describe('C7 order contracts', () => {
         result: {
           state: 'COMMITTED',
           result: { ...committed.result.result, orderId: 'ord_other' },
+        },
+      }),
+    ).toThrow();
+    expect(() =>
+      applyOrderRecovery(attempt, {
+        schemaVersion: 1,
+        result: {
+          state: 'COMMITTED',
+          result: { ...committed.result.result, revision: 2 },
         },
       }),
     ).toThrow();

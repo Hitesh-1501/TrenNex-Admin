@@ -1,6 +1,31 @@
 .order-page .page-heading {
   align-items: flex-start;
 }
+.order-action-area,
+.order-operation {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px 0;
+}
+.order-action-area p,
+.order-operation p,
+.order-packing-dialog p {
+  margin: 0;
+}
+.order-operation {
+  border-top: 1px solid var(--warm-stone);
+}
+.order-packing-dialog {
+  display: grid;
+  gap: 16px;
+  padding-top: 16px;
+}
+.order-recovery-hint {
+  display: block;
+  color: var(--warning);
+  font-size: 12px;
+}
 .order-wrap,
 .order-page dd,
 .order-item-copy {

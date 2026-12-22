@@ -10,9 +10,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardQueryProvider } from '@/app/providers/DashboardQueryProvider';
 import { PermissionGate } from '@/routes/PermissionGate';
 import { OrderListProvider } from '../context/OrderListContext';
+import { OrderOperationProvider } from '../context/OrderOperationProvider';
+import { useOrderOperations } from '../context/order-operation-context';
 import { OrdersPage } from '../pages/OrdersPage';
 import { OrderDetailPage } from '../pages/OrderDetailPage';
 import { OrderFailure } from '../services/orders.service';
+import {
+  createOrderJournal,
+  journalForAttempt,
+  journalKey,
+} from '../utils/order-recovery-journal';
 
 const access = vi.hoisted(() => ({
   uid: 'admin-a' as string | null,
@@ -22,6 +29,8 @@ const access = vi.hoisted(() => ({
   list: vi.fn(),
   detail: vi.fn(),
   events: vi.fn(),
+  transition: vi.fn(),
+  reconcile: vi.fn(),
 }));
 vi.mock('@/features/auth', () => ({
   useAuth: () => ({
@@ -60,6 +69,8 @@ vi.mock('../services/orders.service', () => ({
   listOrders: (...args: unknown[]) => access.list(...args),
   getOrder: (...args: unknown[]) => access.detail(...args),
   listOrderEvents: (...args: unknown[]) => access.events(...args),
+  transitionOrder: (...args: unknown[]) => access.transition(...args),
+  reconcileOrderOperation: (...args: unknown[]) => access.reconcile(...args),
 }));
 
 const row = {
@@ -119,26 +130,28 @@ function routeTree(path: string) {
   return (
     <MemoryRouter initialEntries={[path]}>
       <DashboardQueryProvider>
-        <OrderListProvider>
-          <Routes>
-            <Route
-              path="/orders"
-              element={
-                <PermissionGate permission="orders">
-                  <OrdersPage />
-                </PermissionGate>
-              }
-            />
-            <Route
-              path="/orders/:orderId"
-              element={
-                <PermissionGate permission="orders">
-                  <OrderDetailPage />
-                </PermissionGate>
-              }
-            />
-          </Routes>
-        </OrderListProvider>
+        <OrderOperationProvider>
+          <OrderListProvider>
+            <Routes>
+              <Route
+                path="/orders"
+                element={
+                  <PermissionGate permission="orders">
+                    <OrdersPage />
+                  </PermissionGate>
+                }
+              />
+              <Route
+                path="/orders/:orderId"
+                element={
+                  <PermissionGate permission="orders">
+                    <OrderDetailPage />
+                  </PermissionGate>
+                }
+              />
+            </Routes>
+          </OrderListProvider>
+        </OrderOperationProvider>
       </DashboardQueryProvider>
     </MemoryRouter>
   );
@@ -149,6 +162,7 @@ function renderRoute(path = '/orders') {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   access.uid = 'admin-a';
   access.status = 'authorized';
   access.grantVersion = 1;
@@ -161,6 +175,19 @@ beforeEach(() => {
   access.events.mockReset().mockResolvedValue({
     schemaVersion: 1,
     result: { events: [], nextCursor: null },
+  });
+  access.transition.mockReset().mockResolvedValue({
+    schemaVersion: 1,
+    result: {
+      orderId: 'ord_1',
+      revision: 1,
+      status: 'PACKED',
+      eventId: `evt_${'a'.repeat(32)}`,
+    },
+  });
+  access.reconcile.mockReset().mockResolvedValue({
+    schemaVersion: 1,
+    result: { state: 'UNCONFIRMED', result: null },
   });
 });
 
@@ -572,5 +599,547 @@ describe('C7.3.3 order detail and timeline', () => {
     expect(
       screen.queryByRole('button', { name: /Mark packed/i }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('C7.3.4 trusted packing and recovery', () => {
+  function eligibleDetail() {
+    return {
+      ...detail,
+      result: {
+        ...detail.result,
+        allowedActions: ['MARK_PACKED'],
+        readOnlyReason: null,
+      },
+    };
+  }
+  function packedDetail() {
+    return {
+      ...detail,
+      result: {
+        ...detail.result,
+        order: { ...detail.result.order, status: 'PACKED', revision: 1 },
+        allowedActions: [],
+        readOnlyReason: 'ORDER_NOT_ELIGIBLE',
+      },
+    };
+  }
+  it('requires trusted eligibility and never offers packing for a read-only or packed order', async () => {
+    access.detail.mockResolvedValue({
+      ...detail,
+      result: {
+        ...detail.result,
+        allowedActions: [],
+        readOnlyReason: 'ORDER_NOT_ELIGIBLE',
+      },
+    });
+    const view = renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    expect(
+      screen.queryByRole('button', { name: 'Mark as packed' }),
+    ).not.toBeInTheDocument();
+    view.unmount();
+    access.detail.mockResolvedValue(packedDetail());
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    expect(
+      screen.queryByRole('button', { name: 'Mark as packed' }),
+    ).not.toBeInTheDocument();
+    expect(access.transition).not.toHaveBeenCalled();
+  });
+  it('cancels confirmation without mutation and submits one exact request without an optimistic status', async () => {
+    let finish!: (value: unknown) => void;
+    let journalExistedAtCall = false;
+    access.detail.mockResolvedValue(eligibleDetail());
+    access.transition.mockImplementation(
+      (request: { operationId: string }) =>
+        new Promise((resolve) => {
+          journalExistedAtCall =
+            window.localStorage.getItem(journalKey(request.operationId)) !==
+            null;
+          finish = resolve;
+        }),
+    );
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Confirmed → Packed');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(access.transition).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    await waitFor(() => expect(access.transition).toHaveBeenCalledTimes(1));
+    const request = access.transition.mock.calls[0][0];
+    expect(request).toMatchObject({
+      orderId: 'ord_1',
+      action: 'MARK_PACKED',
+      expectedRevision: 0,
+    });
+    expect(request.operationId).toMatch(/^[a-f0-9-]{36}$/);
+    expect(journalExistedAtCall).toBe(true);
+    expect(screen.getByText('Packing in progress')).toBeInTheDocument();
+    expect(
+      screen.getByText('Confirmed', { selector: '.status' }),
+    ).toBeInTheDocument();
+    await act(async () => {
+      finish({
+        schemaVersion: 1,
+        result: {
+          orderId: 'ord_1',
+          revision: 1,
+          status: 'PACKED',
+          eventId: `evt_${'a'.repeat(32)}`,
+        },
+      });
+    });
+    expect(access.transition).toHaveBeenCalledTimes(1);
+  });
+  it('keeps an uncertain attempt across navigation and reuses its exact identity for retry', async () => {
+    access.detail.mockResolvedValue(eligibleDetail());
+    access.transition.mockRejectedValueOnce(new OrderFailure('uncertain'));
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    expect(
+      await screen.findByText('Packing outcome unconfirmed'),
+    ).toBeInTheDocument();
+    const original = access.transition.mock.calls[0][0];
+    fireEvent.click(screen.getByRole('link', { name: '← Orders' }));
+    await screen.findByText('TNX-2026-1');
+    expect(
+      screen.getByText('Packing outcome needs review'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: /View details/ }));
+    await screen.findByText('Packing outcome unconfirmed');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Retry exact request' }),
+    );
+    await waitFor(() => expect(access.transition).toHaveBeenCalledTimes(2));
+    expect(access.transition.mock.calls[1][0]).toEqual(original);
+    expect(
+      screen.queryByRole('button', { name: 'Mark as packed' }),
+    ).not.toBeInTheDocument();
+  });
+  it('does not trust a successful mutation response for another order', async () => {
+    access.detail.mockResolvedValue(eligibleDetail());
+    access.transition.mockResolvedValue({
+      schemaVersion: 1,
+      result: {
+        orderId: 'ord_other',
+        revision: 1,
+        status: 'PACKED',
+        eventId: `evt_${'a'.repeat(32)}`,
+      },
+    });
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    expect(
+      await screen.findByText('Packing outcome unconfirmed'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Confirmed', { selector: '.status' }),
+    ).toBeInTheDocument();
+    expect(access.detail).toHaveBeenCalledTimes(1);
+  });
+  it('keeps UNCONFIRMED and mismatched COMMITTED recovery unresolved', async () => {
+    access.detail.mockResolvedValue(eligibleDetail());
+    access.transition.mockRejectedValueOnce(new OrderFailure('uncertain'));
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    await screen.findByText('Packing outcome unconfirmed');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check operation status' }),
+    );
+    await waitFor(() => expect(access.reconcile).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(/still unconfirmed/)).toBeInTheDocument();
+    access.reconcile.mockResolvedValue({
+      schemaVersion: 1,
+      result: {
+        state: 'COMMITTED',
+        result: {
+          orderId: 'ord_other',
+          revision: 1,
+          status: 'PACKED',
+          eventId: `evt_${'a'.repeat(32)}`,
+        },
+      },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check operation status' }),
+    );
+    expect(
+      await screen.findByText(/Trusted operation status is unavailable/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Packing confirmed')).not.toBeInTheDocument();
+    expect(access.transition).toHaveBeenCalledTimes(1);
+  });
+  it('accepts matching COMMITTED reconciliation and refreshes authoritative detail', async () => {
+    access.detail
+      .mockResolvedValueOnce(eligibleDetail())
+      .mockResolvedValue(packedDetail());
+    access.transition.mockRejectedValueOnce(new OrderFailure('uncertain'));
+    access.reconcile.mockImplementation(() =>
+      Promise.resolve({
+        schemaVersion: 1,
+        result: {
+          state: 'COMMITTED',
+          result: {
+            orderId: 'ord_1',
+            revision: 1,
+            status: 'PACKED',
+            eventId: `evt_${'a'.repeat(32)}`,
+          },
+        },
+      }),
+    );
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    await screen.findByText('Packing outcome unconfirmed');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check operation status' }),
+    );
+    expect(await screen.findByText('Packing confirmed')).toBeInTheDocument();
+    expect(access.reconcile.mock.calls[0][0]).toBe(
+      access.transition.mock.calls[0][0].operationId,
+    );
+    expect(access.transition).toHaveBeenCalledTimes(1);
+    expect(access.detail).toHaveBeenCalledTimes(2);
+    expect(
+      screen.queryByRole('button', { name: 'Mark as packed' }),
+    ).not.toBeInTheDocument();
+  });
+  it('preserves committed evidence when authoritative detail refresh fails', async () => {
+    access.detail
+      .mockResolvedValueOnce(eligibleDetail())
+      .mockRejectedValue(new OrderFailure('offline'));
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    expect(await screen.findByText('Packing confirmed')).toBeInTheDocument();
+    expect(
+      await screen.findByText(/latest order detail could not be loaded/),
+    ).toBeInTheDocument();
+    expect(access.transition).toHaveBeenCalledTimes(1);
+  });
+  it('requires the original grant for retry after a same-actor grant change', async () => {
+    access.detail.mockResolvedValue(eligibleDetail());
+    access.transition.mockRejectedValueOnce(new OrderFailure('uncertain'));
+    const view = renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    await screen.findByText('Packing outcome unconfirmed');
+    act(() => {
+      access.grantVersion = 2;
+      view.refresh();
+    });
+    expect(
+      screen.queryByRole('button', { name: 'Retry exact request' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Check operation status' }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check operation status' }),
+    );
+    await waitFor(() => expect(access.reconcile).toHaveBeenCalledTimes(1));
+    expect(access.reconcile.mock.calls[0][0]).toBe(
+      access.transition.mock.calls[0][0].operationId,
+    );
+    expect(access.transition).toHaveBeenCalledTimes(1);
+  });
+  it('treats a trusted revision conflict as rejected and requires a fresh detail review', async () => {
+    access.detail.mockResolvedValue(eligibleDetail());
+    access.transition.mockRejectedValue(new OrderFailure('conflict'));
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    expect(
+      await screen.findByText('Packing not completed'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Retry exact request' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Refresh latest order' }),
+    ).toBeInTheDocument();
+  });
+  it('blocks confirmation when the trusted order changes while the dialog is open', async () => {
+    access.detail.mockResolvedValueOnce(eligibleDetail()).mockResolvedValue({
+      ...eligibleDetail(),
+      result: {
+        ...eligibleDetail().result,
+        order: { ...detail.result.order, revision: 1 },
+      },
+    });
+    const view = renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    act(() => {
+      access.grantVersion = 2;
+      view.refresh();
+    });
+    expect(
+      await screen.findByText(/changed while this confirmation was open/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Confirm packing' }),
+    ).toBeDisabled();
+    expect(access.transition).not.toHaveBeenCalled();
+  });
+  it('discards late mutation results after an account switch', async () => {
+    let finish!: (value: unknown) => void;
+    access.detail.mockResolvedValue(eligibleDetail());
+    access.transition.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const view = renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    await screen.findByText('Packing in progress');
+    act(() => {
+      access.uid = 'admin-b';
+      view.refresh();
+    });
+    await act(async () => {
+      finish({
+        schemaVersion: 1,
+        result: {
+          orderId: 'ord_1',
+          revision: 1,
+          status: 'PACKED',
+          eventId: `evt_${'a'.repeat(32)}`,
+        },
+      });
+    });
+    expect(screen.queryByText('Packing confirmed')).not.toBeInTheDocument();
+  });
+  it('keeps per-order unresolved identities and refuses a twenty-first entry', async () => {
+    function Probe() {
+      const operation = useOrderOperations();
+      return (
+        <div>
+          <output>{Object.keys(operation.entries).length}</output>
+          {Array.from({ length: 21 }, (_, index) => (
+            <button
+              key={index}
+              onClick={() => void operation.start(`ord_${index}`, 0)}
+            >
+              Start {index}
+            </button>
+          ))}
+        </div>
+      );
+    }
+    access.transition.mockRejectedValue(new OrderFailure('uncertain'));
+    render(
+      <DashboardQueryProvider>
+        <OrderOperationProvider>
+          <Probe />
+        </OrderOperationProvider>
+      </DashboardQueryProvider>,
+    );
+    for (let index = 0; index < 21; index += 1)
+      fireEvent.click(screen.getByRole('button', { name: `Start ${index}` }));
+    expect(
+      await screen.findByText('20', { selector: 'output' }),
+    ).toBeInTheDocument();
+    expect(access.transition).toHaveBeenCalledTimes(20);
+    expect(
+      new Set(access.transition.mock.calls.map((call) => call[0].operationId))
+        .size,
+    ).toBe(20);
+  });
+  it('restores an uncertain attempt after remount for reconciliation only', async () => {
+    access.detail
+      .mockResolvedValueOnce({
+        ...detail,
+        result: {
+          ...detail.result,
+          allowedActions: ['MARK_PACKED'],
+          readOnlyReason: null,
+        },
+      })
+      .mockResolvedValue(packedDetail());
+    access.transition.mockRejectedValueOnce(new OrderFailure('uncertain'));
+    const view = renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    await screen.findByText('Packing outcome unconfirmed');
+    const operationId = access.transition.mock.calls[0][0].operationId;
+    expect(window.localStorage.getItem(journalKey(operationId))).not.toBeNull();
+    view.unmount();
+    renderRoute('/orders/ord_1');
+    expect(
+      await screen.findByText('Packing outcome unconfirmed'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Retry exact request' }),
+    ).not.toBeInTheDocument();
+    expect(access.transition).toHaveBeenCalledTimes(1);
+    access.reconcile.mockResolvedValue({
+      schemaVersion: 1,
+      result: {
+        state: 'COMMITTED',
+        result: {
+          orderId: 'ord_1',
+          revision: 1,
+          status: 'PACKED',
+          eventId: `evt_${'a'.repeat(32)}`,
+        },
+      },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check operation status' }),
+    );
+    expect(await screen.findByText('Packing confirmed')).toBeInTheDocument();
+    expect(access.reconcile.mock.calls[0][0]).toBe(operationId);
+    await waitFor(() =>
+      expect(window.localStorage.getItem(journalKey(operationId))).toBeNull(),
+    );
+  });
+  it('hides a prior actor journal after account switching and never mutates from restoration', async () => {
+    const prior = journalForAttempt('admin-a', 1, {
+      orderId: 'ord_1',
+      action: 'MARK_PACKED',
+      expectedRevision: 0,
+      operationId: 'operation_prior_admin',
+    });
+    expect(createOrderJournal(window.localStorage, prior)).toBe(true);
+    access.uid = 'admin-b';
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    expect(
+      screen.queryByText('Packing outcome unconfirmed'),
+    ).not.toBeInTheDocument();
+    expect(access.reconcile).not.toHaveBeenCalled();
+    expect(access.transition).not.toHaveBeenCalled();
+  });
+  it('blocks submission when durable journal persistence fails', async () => {
+    access.detail.mockResolvedValue(eligibleDetail());
+    const write = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new Error('quota');
+      });
+    try {
+      renderRoute('/orders/ord_1');
+      await screen.findByText('Historical Saree');
+      fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+      expect(
+        await screen.findByText('Order recovery storage unavailable'),
+      ).toBeInTheDocument();
+      expect(access.transition).not.toHaveBeenCalled();
+    } finally {
+      write.mockRestore();
+    }
+  });
+  it('discovers a same-actor cross-tab journal without automatically mutating', async () => {
+    access.detail.mockResolvedValue(eligibleDetail());
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    const otherTab = journalForAttempt('admin-a', 1, {
+      orderId: 'ord_1',
+      action: 'MARK_PACKED',
+      expectedRevision: 0,
+      operationId: 'operation_other_tab',
+    });
+    expect(createOrderJournal(window.localStorage, otherTab)).toBe(true);
+    fireEvent(
+      window,
+      new StorageEvent('storage', { key: journalKey(otherTab.operationId) }),
+    );
+    expect(
+      await screen.findByText('Packing outcome unconfirmed'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Retry exact request' }),
+    ).not.toBeInTheDocument();
+    expect(access.transition).not.toHaveBeenCalled();
+  });
+  it('keeps the original uncertain attempt when its exact retry receives a conflict', async () => {
+    access.detail.mockResolvedValue(eligibleDetail());
+    access.transition
+      .mockRejectedValueOnce(new OrderFailure('uncertain'))
+      .mockRejectedValueOnce(new OrderFailure('conflict'));
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as packed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm packing' }));
+    await screen.findByText('Packing outcome unconfirmed');
+    const first = access.transition.mock.calls[0][0];
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Retry exact request' }),
+    );
+    await waitFor(() => expect(access.transition).toHaveBeenCalledTimes(2));
+    expect(access.transition.mock.calls[1][0]).toEqual(first);
+    expect(
+      await screen.findByText(/earlier outcome remains unconfirmed/),
+    ).toBeInTheDocument();
+    expect(
+      window.localStorage.getItem(journalKey(first.operationId)),
+    ).not.toBeNull();
+  });
+  it('releases terminal capacity only after an authoritative packed detail refresh', async () => {
+    access.detail.mockResolvedValue(packedDetail());
+    access.transition.mockImplementation(
+      async (request: { orderId: string }) => ({
+        schemaVersion: 1,
+        result: {
+          orderId: request.orderId,
+          revision: 1,
+          status: 'PACKED',
+          eventId: `evt_${'a'.repeat(32)}`,
+        },
+      }),
+    );
+    function Probe() {
+      const operations = useOrderOperations();
+      return (
+        <>
+          <button
+            onClick={() =>
+              void (async () => {
+                for (let index = 0; index < 21; index += 1)
+                  await operations.start(`ord_${index}`, 0);
+              })()
+            }
+          >
+            Run accepted operations
+          </button>
+          <output>{Object.keys(operations.entries).length}</output>
+        </>
+      );
+    }
+    render(
+      <DashboardQueryProvider>
+        <OrderOperationProvider>
+          <Probe />
+        </OrderOperationProvider>
+      </DashboardQueryProvider>,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Run accepted operations' }),
+    );
+    await waitFor(() => expect(access.transition).toHaveBeenCalledTimes(21));
+    expect(window.localStorage.length).toBe(0);
+    expect(
+      Number(screen.getByText(/\d+/, { selector: 'output' }).textContent),
+    ).toBeLessThanOrEqual(20);
   });
 });

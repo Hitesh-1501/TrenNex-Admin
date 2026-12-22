@@ -7,6 +7,7 @@ import { CatalogLoading } from '@/components/catalog/CatalogStates';
 import { STAGING_PROJECT_ID } from '@/config/environment';
 import { useOrderList } from '../hooks/useOrders';
 import { useOrderListContext } from '../context/order-list-context';
+import { useOrderOperations } from '../context/order-operation-context';
 import { OrderFailure, orderMessage } from '../services/orders.service';
 import { orderKey } from '../utils/order-keys';
 import {
@@ -19,6 +20,7 @@ import {
 
 export function OrdersPage() {
   const list = useOrderListContext();
+  const operations = useOrderOperations();
   const [draft, setDraft] = useState<OrderFilters>(list.filters);
   const [errors, setErrors] = useState<{ from?: string; through?: string }>({});
   const [notice, setNotice] = useState('');
@@ -233,6 +235,12 @@ export function OrdersPage() {
                         <strong className="order-wrap">
                           {order.orderNumber}
                         </strong>
+                        {operations.entries[order.id]?.phase ===
+                          'unconfirmed' && (
+                          <span className="order-recovery-hint">
+                            Packing outcome needs review
+                          </span>
+                        )}
                       </td>
                       <td>{orderTime(order.placedAt)}</td>
                       <td>

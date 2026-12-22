@@ -11,10 +11,14 @@ import { DashboardQueryProvider } from '@/app/providers/DashboardQueryProvider';
 import { PermissionGate } from '@/routes/PermissionGate';
 import { OrderListProvider } from '../context/OrderListContext';
 import { OrderOperationProvider } from '../context/OrderOperationProvider';
-import { useOrderOperations } from '../context/order-operation-context';
+import {
+  OrderOperationContext,
+  useOrderOperations,
+} from '../context/order-operation-context';
 import { OrdersPage } from '../pages/OrdersPage';
 import { OrderDetailPage } from '../pages/OrderDetailPage';
 import { OrderFailure } from '../services/orders.service';
+import { beginOrderAttempt } from '../utils/order-attempt';
 import {
   createOrderJournal,
   journalForAttempt,
@@ -927,6 +931,51 @@ describe('C7.3.4 trusted packing and recovery', () => {
     });
     expect(screen.queryByText('Packing confirmed')).not.toBeInTheDocument();
   });
+  it('never renders another actor operation notice under the current authorized session', async () => {
+    access.uid = 'admin-b';
+    const foreignOperation = {
+      actorUid: 'admin-a',
+      grantVersion: 1,
+      scopes: 'orders',
+      attempt: beginOrderAttempt({
+        orderId: 'ord_1',
+        action: 'MARK_PACKED' as const,
+        expectedRevision: 0,
+        operationId: 'operation_prior_actor',
+      }),
+      restored: false,
+      refreshed: false,
+      phase: 'unconfirmed' as const,
+      message: 'Prior actor operation',
+    };
+    render(
+      <MemoryRouter initialEntries={['/orders/ord_1']}>
+        <DashboardQueryProvider>
+          <OrderOperationContext.Provider
+            value={{
+              entries: { ord_1: foreignOperation },
+              journalIssue: false,
+              start: async () => {},
+              reconcile: async () => {},
+              retry: async () => {},
+              dismiss: () => {},
+            }}
+          >
+            <Routes>
+              <Route path="/orders/:orderId" element={<OrderDetailPage />} />
+            </Routes>
+          </OrderOperationContext.Provider>
+        </DashboardQueryProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByText('Historical Saree');
+    expect(screen.queryByText('Prior actor operation')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Check operation status' }),
+    ).not.toBeInTheDocument();
+    expect(access.reconcile).not.toHaveBeenCalled();
+    expect(access.transition).not.toHaveBeenCalled();
+  });
   it('keeps per-order unresolved identities and refuses a twenty-first entry', async () => {
     function Probe() {
       const operation = useOrderOperations();
@@ -991,6 +1040,15 @@ describe('C7.3.4 trusted packing and recovery', () => {
       screen.queryByRole('button', { name: 'Retry exact request' }),
     ).not.toBeInTheDocument();
     expect(access.transition).toHaveBeenCalledTimes(1);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check operation status' }),
+    );
+    expect(
+      await screen.findByText(/this restored attempt cannot be retried/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Retry exact request' }),
+    ).not.toBeInTheDocument();
     access.reconcile.mockResolvedValue({
       schemaVersion: 1,
       result: {

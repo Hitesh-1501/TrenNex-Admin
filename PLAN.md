@@ -2,6 +2,8 @@
 
 ## C7.3.4/C7.3.5 local checkpoint — conditional
 
+Final local functional closure check: the actor-isolation regression and restored-UNCONFIRMED notice correction are covered by the 355-pass, 2-skip Web suite; typecheck, lint, format and build pass. Manual browser, hosted Node 22 and staging gates remain pending. The 20-slot unresolved-journal capacity policy awaits owner acceptance. See the C7.3.4/C7.3.5 reports.
+
 The Orders detail page has guarded MARK_PACKED confirmation and a bounded, minimal localStorage recovery journal. Reloaded operations are reconciliation-only; a failed journal write blocks mutation. Actual Web SDK service and Zod contracts passed against guarded `demo-trennex` emulators. Manual browser UI and authenticated browser workflows, hosted Node 22 CI and staging acceptance remain pending. No C7.4 work is implied. See `ADMIN_C7_3_4_PACKING_AND_OPERATION_RECOVERY.md` and `ADMIN_C7_3_5_CONSOLIDATED_ORDERS_VERIFICATION.md`; previous checkpoints below are historical.
 
 ## Current C7.3 position — Orders listing and detail

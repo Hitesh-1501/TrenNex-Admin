@@ -478,8 +478,9 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
         update(orderId, {
           ...entry,
           phase: 'unconfirmed',
-          message:
-            'The outcome is still unconfirmed. You may check again or retry the exact request when eligible.',
+          message: entry.restored
+            ? 'The outcome is still unconfirmed. Check trusted operation status again later; this restored attempt cannot be retried.'
+            : 'The outcome is still unconfirmed. You may check again or retry the exact request when eligible.',
         });
     } catch (error) {
       if (!active(entry, false)) return;

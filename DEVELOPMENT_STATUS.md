@@ -2,6 +2,8 @@
 
 ## C7.3.4/C7.3.5 local packing and verification — conditional
 
+Final local regression after the actor-isolation and restored-UNCONFIRMED notice corrections: `npm test -- --no-file-parallelism --reporter=dot` passed 355 tests, skipped 2 emulator-only tests and failed 0 across 54 files; `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build` and both repository `git diff --check` passed. The prior actual Web SDK-to-`demo-trennex` integration passed and was not rerun for this regression-only check. Functional implementation and automated local verification are complete for C7.3.4/C7.3.5. Manual browser acceptance, hosted Node 22 CI and staging acceptance remain pending. The fail-closed 20-slot unresolved-journal policy awaits owner acceptance.
+
 The Web Orders packing flow now writes a bounded minimal recovery journal before mutation. A restored same-actor operation can be explicitly reconciled under a current orders grant, never automatically retried; storage failures block new packing. The guarded `demo-trennex` runner passed real Web Auth/Functions SDK and Orders service/Zod tests, including lost-response reconciliation, plus its no-Secret-Manager check. Functional implementation and automated verification results are in the C7.3.4/C7.3.5 reports. Manual browser UI, authenticated browser workflows, hosted Node 22 CI and staging acceptance remain pending. No backend/Android functional source changed; C7.4 has not started.
 
 ## C7.3.2 + C7.3.3 local Orders pages — owner review pending

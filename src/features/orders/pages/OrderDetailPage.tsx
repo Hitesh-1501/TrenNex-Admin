@@ -1,6 +1,8 @@
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { CatalogLoading } from '@/components/catalog/CatalogStates';
+import { CatalogDialog } from '@/components/catalog/CatalogDialog';
 import {
   useOrderDetail,
   useOrderEvents,
@@ -10,6 +12,13 @@ import { orderDetailRequestSchema } from '../schemas/orders.schema';
 import { OrderFailure, orderMessage } from '../services/orders.service';
 import { OrderItemImage } from '../components/OrderItemImage';
 import { orderMoney, orderTime } from '../utils/order-view';
+import { useOrderOperations } from '../context/order-operation-context';
+
+type ReviewedOrder = {
+  orderNumber: string;
+  status: 'CONFIRMED';
+  revision: number;
+};
 
 export function OrderDetailPage() {
   const { orderId = '' } = useParams();
@@ -19,6 +28,27 @@ export function OrderDetailPage() {
   const timeline = useOrderEvents(valid && detail.data ? orderId : null);
   const data = session ? detail.data?.result : null;
   const order = data?.order;
+  const operations = useOrderOperations();
+  const operation = operations.entries[orderId];
+  const [reviewed, setReviewed] = useState<ReviewedOrder | null>(null);
+  const confirming = useRef(false);
+  const eligible = Boolean(
+    session &&
+    order?.status === 'CONFIRMED' &&
+    order.revision < Number.MAX_SAFE_INTEGER &&
+    data?.allowedActions.includes('MARK_PACKED') &&
+    !data.readOnlyReason &&
+    !operations.journalIssue &&
+    !operation,
+  );
+  const unchanged = Boolean(
+    reviewed &&
+    eligible &&
+    order &&
+    reviewed.orderNumber === order.orderNumber &&
+    reviewed.status === order.status &&
+    reviewed.revision === order.revision,
+  );
   const events =
     timeline.data?.pages.flatMap((page) => page.result.events) ?? [];
   const uniqueEvents = Array.from(
@@ -29,6 +59,92 @@ export function OrderDetailPage() {
     void detail.refetch();
     if (data) void timeline.refetch();
   }
+  function confirmPacking() {
+    if (
+      confirming.current ||
+      !unchanged ||
+      !reviewed ||
+      !session ||
+      !data?.allowedActions.includes('MARK_PACKED') ||
+      data.readOnlyReason
+    )
+      return;
+    confirming.current = true;
+    setReviewed(null);
+    void operations.start(orderId, reviewed.revision).finally(() => {
+      confirming.current = false;
+    });
+  }
+  const operationNotice =
+    operation && session && operation.actorUid === session.uid ? (
+      <section
+        className="surface order-operation"
+        role="status"
+        aria-live="polite"
+      >
+        <strong>
+          {operation.phase === 'committed' ||
+          operation.phase === 'committed-refresh-failed'
+            ? 'Packing confirmed'
+            : operation.phase === 'rejected'
+              ? 'Packing not completed'
+              : operation.phase === 'submitting'
+                ? 'Packing in progress'
+                : operation.phase === 'reconciling'
+                  ? 'Checking operation status'
+                  : 'Packing outcome unconfirmed'}
+        </strong>
+        <p>{operation.message}</p>
+        {(operation.phase === 'unconfirmed' ||
+          operation.phase === 'authorization-unavailable') && (
+          <div className="catalog-form-actions">
+            <Button
+              variant="secondary"
+              onClick={() => void operations.reconcile(orderId)}
+            >
+              Check operation status
+            </Button>
+            {session.grantVersion === operation.grantVersion &&
+              !operation.restored &&
+              [...session.scopes].sort().join(',') === operation.scopes &&
+              operation.phase === 'unconfirmed' && (
+                <Button
+                  variant="secondary"
+                  onClick={() => void operations.retry(orderId)}
+                >
+                  Retry exact request
+                </Button>
+              )}
+          </div>
+        )}
+        {(operation.phase === 'committed-refresh-failed' ||
+          operation.phase === 'rejected') && (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              void detail.refetch().then((result) => {
+                if (
+                  !result.isError &&
+                  result.data &&
+                  (operation.phase === 'rejected' ||
+                    (result.data.result.order.status === 'PACKED' &&
+                      result.data.result.order.revision ===
+                        operation.attempt.request.expectedRevision + 1))
+                )
+                  operations.dismiss(orderId);
+              });
+            }}
+          >
+            Refresh latest order
+          </Button>
+        )}
+        {operation.phase === 'committed' && order?.status === 'PACKED' && (
+          <Button variant="ghost" onClick={() => operations.dismiss(orderId)}>
+            Dismiss confirmation
+          </Button>
+        )}
+      </section>
+    ) : null;
 
   return (
     <div className="page-stack catalog-page order-page">
@@ -52,6 +168,18 @@ export function OrderDetailPage() {
           </Button>
         )}
       </header>
+
+      {valid && operationNotice}
+      {valid && session && operations.journalIssue && (
+        <section className="surface catalog-state" role="alert">
+          <h2>Order recovery storage unavailable</h2>
+          <p>
+            New packing is paused because the local recovery journal cannot be
+            verified. Existing operations may still be checked by trusted
+            status.
+          </p>
+        </section>
+      )}
 
       {!valid ? (
         <section className="surface catalog-state" role="alert">
@@ -93,6 +221,22 @@ export function OrderDetailPage() {
                 {order.status === 'PACKED' ? 'Packed' : 'Confirmed'}
               </span>
             </div>
+            {eligible && (
+              <div className="order-action-area">
+                <p>Purchased items ready for a trusted packing confirmation.</p>
+                <Button
+                  onClick={() =>
+                    setReviewed({
+                      orderNumber: order.orderNumber,
+                      status: 'CONFIRMED',
+                      revision: order.revision,
+                    })
+                  }
+                >
+                  Mark as packed
+                </Button>
+              </div>
+            )}
             <dl className="order-facts">
               <div>
                 <dt>Order number</dt>
@@ -120,6 +264,43 @@ export function OrderDetailPage() {
               </p>
             )}
           </section>
+
+          <CatalogDialog
+            open={reviewed !== null}
+            onOpenChange={(open) => {
+              if (!open) setReviewed(null);
+            }}
+            title="Confirm packing"
+            description="Review the current order and confirm the purchased items have been packed."
+          >
+            <div className="order-packing-dialog">
+              <p>
+                Order{' '}
+                <strong className="order-wrap">{reviewed?.orderNumber}</strong>
+              </p>
+              <p>
+                Status: <strong>Confirmed → Packed</strong>
+              </p>
+              <p>
+                Packing does not dispatch the order, collect payment or change
+                its original pricing.
+              </p>
+              {!unchanged && (
+                <p role="alert" className="catalog-error">
+                  The order changed while this confirmation was open. Close and
+                  review the latest order before packing.
+                </p>
+              )}
+              <div className="catalog-form-actions">
+                <Button variant="secondary" onClick={() => setReviewed(null)}>
+                  Cancel
+                </Button>
+                <Button disabled={!unchanged} onClick={confirmPacking}>
+                  Confirm packing
+                </Button>
+              </div>
+            </div>
+          </CatalogDialog>
 
           <section className="surface order-panel">
             <h2>Purchased items</h2>

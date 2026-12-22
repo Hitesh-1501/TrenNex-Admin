@@ -1,5 +1,9 @@
 # TrenNex Admin plan
 
+## C7.3.4/C7.3.5 local checkpoint — conditional
+
+The Orders detail page has guarded MARK_PACKED confirmation and a bounded, minimal localStorage recovery journal. Reloaded operations are reconciliation-only; a failed journal write blocks mutation. Actual Web SDK service and Zod contracts passed against guarded `demo-trennex` emulators. Manual browser UI and authenticated browser workflows, hosted Node 22 CI and staging acceptance remain pending. No C7.4 work is implied. See `ADMIN_C7_3_4_PACKING_AND_OPERATION_RECOVERY.md` and `ADMIN_C7_3_5_CONSOLIDATED_ORDERS_VERIFICATION.md`; previous checkpoints below are historical.
+
 ## Current C7.3 position — Orders listing and detail
 
 C7.3.2 and C7.3.3 now provide protected staging Orders listing, detail and recorded PACKED timeline pages using the existing C7.3.1 read contracts. C7.3.4 packing/recovery controls and C7.3.5 consolidated verification remain open. This is local Web implementation, not staging acceptance; no backend or Android functional source changed. See `ADMIN_C7_3_2_ORDERS_LISTING_PAGE.md` and `ADMIN_C7_3_3_ORDER_DETAILS_AND_TIMELINE.md`. Earlier checkpoints below remain historical.

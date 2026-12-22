@@ -1,5 +1,7 @@
 # TrenNex Admin — Milestone C development roadmap
 
+> **C7.3.4/C7.3.5 local checkpoint:** Packing confirmation and a bounded durable operation journal are implemented in Web Admin. Actual Web SDK service/Zod integration passed against guarded `demo-trennex` emulators; restored attempts are reconciliation-only. Automated verification is complete at the local service/component level. Manual browser UI and authenticated browser workflows, hosted Node 22 CI and staging acceptance remain pending. C7.4 has not started; earlier checkpoints below are historical.
+
 > **C7.3.2/C7.3.3 local checkpoint:** Protected Orders listing, read-only details and PACKED timeline are implemented in Web Admin. Local Web verification passed 332/332 tests. The guarded five-callable `demo-trennex` backend emulator run passed with process-only JBR 21 and no Secret Manager lookup; actual Web-to-emulator and authenticated browser review remain open. C7.3.4 packing/recovery, C7.3.5, staging acceptance, C7 and Milestone C remain open. Earlier checkpoints below are historical.
 
 > **C7.3.1 local checkpoint:** The order API foundation is implemented in Web Admin with strict C7.2 contracts and grant-scoped cache isolation. `/orders` is still a protected placeholder. C7.3.2–C7.3.5 and staging acceptance remain open; C7 and Milestone C are not complete.

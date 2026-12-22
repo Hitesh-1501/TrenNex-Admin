@@ -4,6 +4,7 @@ import {
   listOrderEvents,
   listOrders,
   orderMessage,
+  orderReadMessage,
   OrderFailure,
   reconcileOrderOperation,
   transitionOrder,
@@ -180,6 +181,26 @@ describe('trusted order callable wrappers', () => {
     mock.error = { code: 'functions/unavailable', stack: 'secret stack' };
     await expect(listOrders({})).rejects.toMatchObject({ kind: 'uncertain' });
     expect(orderMessage(mock.error)).not.toContain('secret stack');
+  });
+  it('keeps read failures separate from mutation recovery wording', () => {
+    expect(orderReadMessage(new OrderFailure('uncertain'))).toBe(
+      'Could not load order data. Try again later.',
+    );
+    expect(orderReadMessage(new OrderFailure('invalid-response'))).toBe(
+      'The service returned order data that did not match the approved contract.',
+    );
+    expect(orderReadMessage(new OrderFailure('not-found'))).toBe(
+      'Order data is unavailable. Try again later.',
+    );
+    expect(orderReadMessage({ message: 'Private address' })).not.toContain(
+      'Private address',
+    );
+    expect(orderReadMessage(new OrderFailure('uncertain'))).not.toMatch(
+      /operation|unconfirmed|trusted status/i,
+    );
+    expect(orderMessage(new OrderFailure('uncertain'))).toContain(
+      'operation outcome is unconfirmed',
+    );
   });
   it('rejects a response delivered after query cancellation', async () => {
     const controller = new AbortController();

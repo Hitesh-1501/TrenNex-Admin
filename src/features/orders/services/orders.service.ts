@@ -51,6 +51,24 @@ export function orderMessage(error: unknown): string {
       'The operation outcome is unconfirmed. Check trusted status before another action.',
   }[kind];
 }
+/** Read failures must never imply that a lifecycle mutation was attempted. */
+export function orderReadMessage(error: unknown): string {
+  const kind = error instanceof OrderFailure ? error.kind : 'uncertain';
+  return {
+    expired: 'Your session expired. Sign in again.',
+    denied: 'Your order access is no longer available.',
+    validation: 'The order request was rejected. Refresh and try again.',
+    'invalid-response':
+      'The service returned order data that did not match the approved contract.',
+    'not-found': 'Order data is unavailable. Try again later.',
+    conflict: 'Order data changed. Refresh and try again.',
+    restricted: 'Order data is unavailable. Try again later.',
+    identity: 'Order data is unavailable. Try again later.',
+    busy: 'The order service is busy. Try again later.',
+    offline: 'You are offline. Reconnect and try again.',
+    uncertain: 'Could not load order data. Try again later.',
+  }[kind];
+}
 function classify(error: unknown): OrderFailure {
   if (error instanceof OrderFailure) return error;
   const code =

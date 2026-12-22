@@ -70,6 +70,12 @@ vi.mock('../services/orders.service', () => ({
     error.kind === 'not-found'
       ? 'This order was not found.'
       : 'Order service unavailable.',
+  orderReadMessage: (error: { kind?: string }) =>
+    error.kind === 'not-found'
+      ? 'Order data is unavailable. Try again later.'
+      : error.kind === 'invalid-response'
+        ? 'The service returned order data that did not match the approved contract.'
+        : 'Could not load order data. Try again later.',
   listOrders: (...args: unknown[]) => access.list(...args),
   getOrder: (...args: unknown[]) => access.detail(...args),
   listOrderEvents: (...args: unknown[]) => access.events(...args),
@@ -376,6 +382,10 @@ describe('C7.3.2 order listing', () => {
     access.list.mockRejectedValue(new OrderFailure('uncertain'));
     renderRoute();
     expect(await screen.findByText('Orders unavailable')).toBeInTheDocument();
+    expect(
+      screen.getByText('Could not load order data. Try again later.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/operation outcome is unconfirmed/)).toBeNull();
     expect(screen.queryByText('No orders yet')).not.toBeInTheDocument();
   });
   it('offers a first-page restart when a cursor is rejected', async () => {
@@ -436,7 +446,11 @@ describe('C7.3.3 order detail and timeline', () => {
     access.events.mockRejectedValue(new OrderFailure('uncertain'));
     renderRoute('/orders/ord_1');
     expect(await screen.findByText('Historical Saree')).toBeInTheDocument();
-    expect(await screen.findByText(/Timeline unavailable/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'Timeline unavailable. Could not load order data. Try again later.',
+      ),
+    ).toBeInTheDocument();
   });
   it('renders nullable v2 fields and a read-only reason without a packing control', async () => {
     access.detail.mockResolvedValue({
@@ -516,6 +530,11 @@ describe('C7.3.3 order detail and timeline', () => {
     renderRoute('/orders/ord_1');
     expect(
       await screen.findByText('Order detail unavailable'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'The service returned order data that did not match the approved contract.',
+      ),
     ).toBeInTheDocument();
   });
   it('hides detail PII after permission loss even if an older response resolves', async () => {

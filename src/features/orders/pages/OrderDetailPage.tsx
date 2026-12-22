@@ -9,7 +9,7 @@ import {
   useOrderSession,
 } from '../hooks/useOrders';
 import { orderDetailRequestSchema } from '../schemas/orders.schema';
-import { OrderFailure, orderMessage } from '../services/orders.service';
+import { OrderFailure, orderReadMessage } from '../services/orders.service';
 import { OrderItemImage } from '../components/OrderItemImage';
 import { orderMoney, orderTime } from '../utils/order-view';
 import { useOrderOperations } from '../context/order-operation-context';
@@ -200,7 +200,7 @@ export function OrderDetailPage() {
               ? 'Order not found'
               : 'Order detail unavailable'}
           </h2>
-          <p>{orderMessage(detail.error)}</p>
+          <p>{orderReadMessage(detail.error)}</p>
           <Button variant="secondary" onClick={() => void detail.refetch()}>
             Try again
           </Button>
@@ -426,7 +426,7 @@ export function OrderDetailPage() {
               <CatalogLoading label="Loading lifecycle events" rows={2} />
             ) : timeline.isError ? (
               <div role="alert">
-                <p>Timeline unavailable. {orderMessage(timeline.error)}</p>
+                <p>Timeline unavailable. {orderReadMessage(timeline.error)}</p>
                 <Button
                   variant="secondary"
                   onClick={() => void timeline.refetch()}

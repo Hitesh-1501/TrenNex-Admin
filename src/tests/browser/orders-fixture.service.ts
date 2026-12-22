@@ -5,6 +5,7 @@ export class OrderFailure extends Error {
   }
 }
 export const orderMessage = () => 'Synthetic order request unavailable.';
+export const orderReadMessage = () => 'Synthetic order read unavailable.';
 
 const orderA = {
   id: 'ord_visual_1',

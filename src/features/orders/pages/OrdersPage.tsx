@@ -8,7 +8,7 @@ import { STAGING_PROJECT_ID } from '@/config/environment';
 import { useOrderList } from '../hooks/useOrders';
 import { useOrderListContext } from '../context/order-list-context';
 import { useOrderOperations } from '../context/order-operation-context';
-import { OrderFailure, orderMessage } from '../services/orders.service';
+import { OrderFailure, orderReadMessage } from '../services/orders.service';
 import { orderKey } from '../utils/order-keys';
 import {
   emptyOrderFilters,
@@ -202,7 +202,7 @@ export function OrdersPage() {
           <p>
             {cursorError
               ? 'The page cursor expired or changed. Restart from the first page.'
-              : orderMessage(query.error)}
+              : orderReadMessage(query.error)}
           </p>
           <Button variant="secondary" onClick={() => restart()}>
             Restart from first page

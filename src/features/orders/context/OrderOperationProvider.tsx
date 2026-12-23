@@ -18,6 +18,11 @@ import {
 import { applyOrderRecovery, beginOrderAttempt } from '../utils/order-attempt';
 import { orderKey } from '../utils/order-keys';
 import {
+  orderActionLabel,
+  orderActionStatus,
+  orderHasReached,
+} from '../utils/order-view';
+import {
   ORDER_JOURNAL_LIMIT,
   ORDER_JOURNAL_PREFIX,
   createOrderJournal,
@@ -124,7 +129,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
           refreshed: false,
           phase: 'unconfirmed',
           message:
-            'A previous packing attempt needs a trusted status check. Restored attempts cannot be retried.',
+            'A previous order transition needs a trusted status check. Restored attempts cannot be retried.',
         };
         changed = true;
       }
@@ -177,7 +182,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
               refreshed: false,
               phase: 'unconfirmed',
               message:
-                'Another tab recorded a packing attempt. Check its trusted status before another action.',
+                'Another tab recorded an order transition. Check its trusted status before another action.',
             };
         }
         entriesRef.current = next;
@@ -266,8 +271,8 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
       });
       if (!active(entry, false)) return false;
       if (
-        detail.result.order.status !== 'PACKED' ||
-        detail.result.order.revision !== request.expectedRevision + 1
+        !orderHasReached(detail.result.order.status, request.action) ||
+        detail.result.order.revision < request.expectedRevision + 1
       )
         throw new OrderFailure('invalid-response');
       const storage = browserStorage();
@@ -281,8 +286,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
           ...entry,
           phase: 'committed',
           refreshed: true,
-          message:
-            'Packing confirmed. The latest order detail has been loaded.',
+          message: `${orderActionLabel(request.action)} confirmed. The latest order detail has been loaded.`,
         });
       return true;
     } catch {
@@ -290,8 +294,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
         update(request.orderId, {
           ...entry,
           phase: 'committed-refresh-failed',
-          message:
-            'Packing was confirmed, but the latest order detail could not be loaded. Refresh the order.',
+          message: `${orderActionLabel(request.action)} was confirmed, but the latest order detail could not be loaded. Refresh the order.`,
         });
       return false;
     }
@@ -303,7 +306,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
     update(id, {
       ...entry,
       phase: 'submitting',
-      message: 'Confirming packing…',
+      message: `Confirming ${orderActionLabel(entry.attempt.request.action).toLowerCase()}…`,
     });
     try {
       const response = await transitionOrder(entry.attempt.request);
@@ -311,14 +314,15 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
         response.result.orderId !== entry.attempt.request.orderId ||
         response.result.revision !==
           entry.attempt.request.expectedRevision + 1 ||
-        response.result.status !== 'PACKED'
+        response.result.status !==
+          orderActionStatus[entry.attempt.request.action]
       )
         throw new OrderFailure('invalid-response');
       if (!active(entry, true)) return;
       const committed = {
         ...entry,
         phase: 'committed' as const,
-        message: 'Packing was confirmed. Loading the latest order details…',
+        message: `${orderActionLabel(entry.attempt.request.action)} was confirmed. Loading the latest order details…`,
       };
       update(id, committed);
       await refresh(committed);
@@ -371,7 +375,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
           ...entry,
           phase: 'unconfirmed',
           message:
-            'The packing outcome is unconfirmed. Check trusted status before another action.',
+            'The order transition outcome is unconfirmed. Check trusted status before another action.',
         });
       }
     } finally {
@@ -381,6 +385,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
   const start: OrderOperationValue['start'] = async (
     orderId,
     expectedRevision,
+    action = 'MARK_PACKED',
   ) => {
     const now = current.current.session;
     const retained = Object.fromEntries(
@@ -407,7 +412,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
     }
     const attempt = beginOrderAttempt({
       orderId,
-      action: 'MARK_PACKED',
+      action,
       expectedRevision,
       operationId: crypto.randomUUID(),
     });
@@ -470,7 +475,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
         const committed = {
           ...entry,
           phase: 'committed' as const,
-          message: 'Packing was confirmed. Loading the latest order details…',
+          message: `${orderActionLabel(entry.attempt.request.action)} was confirmed. Loading the latest order details…`,
         };
         update(orderId, committed);
         await refresh(committed);

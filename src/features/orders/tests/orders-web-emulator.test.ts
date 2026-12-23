@@ -152,6 +152,41 @@ describe('real Web SDK and Orders service on guarded demo emulators', () => {
     ).rejects.toMatchObject({
       kind: expect.stringMatching(/^(conflict|restricted)$/),
     });
+    const progression = [
+      ['MARK_SHIPPED', 'SHIPPED'],
+      ['MARK_IN_TRANSIT', 'IN_TRANSIT'],
+      ['MARK_OUT_FOR_DELIVERY', 'OUT_FOR_DELIVERY'],
+      ['MARK_DELIVERED', 'DELIVERED'],
+    ] as const;
+    for (const [index, [action, status]] of progression.entries()) {
+      const current = await getOrder(fixture.v2!);
+      expect(current.result.allowedActions).toEqual([action]);
+      const request = {
+        orderId: fixture.v2!,
+        action,
+        expectedRevision: index + 1,
+        operationId: `web-${status}-${fixture.v2}`,
+      };
+      const changed = await transitionOrder(request);
+      expect(changed.result).toMatchObject({ status, revision: index + 2 });
+      expect((await transitionOrder(request)).result).toEqual(changed.result);
+      expect(
+        (await reconcileOrderOperation(request.operationId)).result,
+      ).toEqual({
+        state: 'COMMITTED',
+        result: changed.result,
+      });
+      const detail = await getOrder(fixture.v2!);
+      expect(detail.result.order.status).toBe(status);
+      expect(detail.result.order.shipment?.simulated).toBe(true);
+      expect(detail.result.order.shipment?.status).toBe(status);
+    }
+    expect((await getOrder(fixture.v2!)).result.allowedActions).toEqual([]);
+    expect(
+      (await listOrderEvents({ orderId: fixture.v2! })).result.events.map(
+        (event) => event.sequence,
+      ),
+    ).toEqual([5, 4, 3, 2, 1]);
     const lost = beginOrderAttempt({
       orderId: fixture.v1!,
       action: 'MARK_PACKED',

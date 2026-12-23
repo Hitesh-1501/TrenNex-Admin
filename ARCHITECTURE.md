@@ -1,5 +1,9 @@
 # TrenNex Admin architecture
 
+## C7.4 Orders feature contract — local implementation
+
+`features/orders` owns strict order and shipment schemas, the callable service, scoped Query hooks, list and detail pages, and the durable operation provider. The shared shell provides authentication and grants; the Orders provider checks current actor and grant while the trusted backend remains authoritative for revision and transition policy. The existing journal v1 stores only actor, project, order, action, revision and operation ID; MARK_PACKED records remain readable after extending its action enum. The detail response may include a validated simulated shipment and customer-safe event summaries. The Web feature does not read order Firestore documents directly. The backend C7.4 report contains the lifecycle matrix and callable payloads. Earlier architecture sections below are historical snapshots.
+
 ## Current C6.5 marketing structure (2026-12-12)
 
 `features/marketing` owns C6.3 banners plus C6.5 campaigns, coupons and Home sections. Feature pages/components compose strict shared marketing schemas, trusted callable services, grant-scoped Query hooks and operation recovery; route composition and protected navigation remain in the app shell. The new bounded promotions-only catalog reference remains a backend callable, never a direct client Firestore read. It admits active out-of-stock campaign products while banner/Home selectors retain stock eligibility. Coupon creation codes exist only in transient dialog memory and never enter Query cache. All privileged writes remain backend-owned. See `ADMIN_C6_MARKETING_C65_IMPLEMENTATION.md`; structures below are historical snapshots.

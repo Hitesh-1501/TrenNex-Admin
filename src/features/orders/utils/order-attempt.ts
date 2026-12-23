@@ -3,6 +3,7 @@ import {
   orderTransitionRequestSchema,
   type OrderTransitionRequest,
 } from '../schemas/orders.schema';
+import { orderActionStatus } from './order-view';
 
 export type OrderAttempt = Readonly<{
   request: Readonly<OrderTransitionRequest>;
@@ -37,7 +38,8 @@ export function applyOrderRecovery(attempt: OrderAttempt, response: unknown) {
   const result = parsed.result.result;
   if (
     result.orderId !== attempt.request.orderId ||
-    result.revision !== attempt.request.expectedRevision + 1
+    result.revision !== attempt.request.expectedRevision + 1 ||
+    result.status !== orderActionStatus[attempt.request.action]
   )
     throw new Error(
       'Trusted recovery did not match the original order attempt.',

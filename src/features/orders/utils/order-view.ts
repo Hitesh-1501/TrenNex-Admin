@@ -1,8 +1,12 @@
-import type { OrderListRequest } from '../schemas/orders.schema';
+import type {
+  OrderAction,
+  OrderListRequest,
+  OrderStatus,
+} from '../schemas/orders.schema';
 import { STAGING_PROJECT_ID } from '@/config/environment';
 
 export type OrderFilters = {
-  status: '' | 'CONFIRMED' | 'PACKED';
+  status: '' | OrderStatus;
   from: string;
   through: string;
 };
@@ -12,6 +16,40 @@ export const emptyOrderFilters: OrderFilters = {
   from: '',
   through: '',
 };
+
+export const orderStatuses: readonly OrderStatus[] = [
+  'CONFIRMED',
+  'PACKED',
+  'SHIPPED',
+  'IN_TRANSIT',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+];
+export const orderActionStatus: Record<OrderAction, OrderStatus> = {
+  MARK_PACKED: 'PACKED',
+  MARK_SHIPPED: 'SHIPPED',
+  MARK_IN_TRANSIT: 'IN_TRANSIT',
+  MARK_OUT_FOR_DELIVERY: 'OUT_FOR_DELIVERY',
+  MARK_DELIVERED: 'DELIVERED',
+};
+export function orderStatusLabel(status: OrderStatus): string {
+  return status
+    .split('_')
+    .map((part) => part[0] + part.slice(1).toLowerCase())
+    .join(' ');
+}
+export function orderActionLabel(action: OrderAction): string {
+  return orderStatusLabel(orderActionStatus[action]);
+}
+export function orderHasReached(
+  status: OrderStatus,
+  action: OrderAction,
+): boolean {
+  return (
+    orderStatuses.indexOf(status) >=
+    orderStatuses.indexOf(orderActionStatus[action])
+  );
+}
 
 const day = 86_400_000;
 const dateTime = new Intl.DateTimeFormat('en-IN', {

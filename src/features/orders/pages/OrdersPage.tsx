@@ -14,6 +14,8 @@ import {
   emptyOrderFilters,
   orderFilterRequest,
   orderMoney,
+  orderStatusLabel,
+  orderStatuses,
   orderTime,
   type OrderFilters,
 } from '../utils/order-view';
@@ -131,8 +133,11 @@ export function OrdersPage() {
               }
             >
               <option value="">All supported statuses</option>
-              <option value="CONFIRMED">Confirmed</option>
-              <option value="PACKED">Packed</option>
+              {orderStatuses.map((status) => (
+                <option key={status} value={status}>
+                  {orderStatusLabel(status)}
+                </option>
+              ))}
             </select>
           </label>
           <label>
@@ -245,9 +250,9 @@ export function OrdersPage() {
                       <td>{orderTime(order.placedAt)}</td>
                       <td>
                         <span
-                          className={`status ${order.status === 'PACKED' ? 'status-success' : 'status-warning'}`}
+                          className={`status ${order.status === 'CONFIRMED' ? 'status-warning' : 'status-success'}`}
                         >
-                          {order.status === 'PACKED' ? 'Packed' : 'Confirmed'}
+                          {orderStatusLabel(order.status)}
                         </span>
                       </td>
                       <td>{orderMoney(order.totalMinor)}</td>

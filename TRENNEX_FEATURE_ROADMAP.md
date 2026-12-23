@@ -1,5 +1,7 @@
 # TrenNex Admin — Milestone C development roadmap
 
+> **C7.4 local implementation:** Orders listing, detail, actions, strict responses and recovery now support simulated shipment through delivery. C7.5–C7.7 functionality and C7.8 consolidated acceptance and release remain open. See the companion backend C7.4 report; historical notes below remain unchanged.
+
 > **Final C7.3.4/C7.3.5 local check:** 355 Web tests passed, 2 emulator-only tests skipped, 0 failed after explicit actor-isolation coverage. Typecheck, lint, format and build passed. Actual Web SDK-to-demo-emulator integration passed previously; manual browser, hosted Node 22 and staging gates remain open. The unresolved-journal capacity policy awaits owner acceptance; C7.4 has not started.
 
 > **C7.3.4/C7.3.5 local checkpoint:** Packing confirmation and a bounded durable operation journal are implemented in Web Admin. Actual Web SDK service/Zod integration passed against guarded `demo-trennex` emulators; restored attempts are reconciliation-only. Automated verification is complete at the local service/component level. Manual browser UI and authenticated browser workflows, hosted Node 22 CI and staging acceptance remain pending. C7.4 has not started; earlier checkpoints below are historical.

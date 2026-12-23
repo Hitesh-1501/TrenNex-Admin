@@ -1,5 +1,13 @@
 # TrenNex Admin development status
 
+## C7.4 shipment and delivery — local implementation
+
+The Orders feature now supports status filters and labels through DELIVERED, strict simulated shipment and event schemas, trusted action confirmations, a read-only timeline and action-aware durable recovery. The existing C7.3 packing journal format remains valid. The backend and Android companion changes are documented in `D:\AndroidStudioProjects\TrenNex\C7_4_SHIPMENT_TRACKING_AND_DELIVERY_IMPLEMENTATION.md`. Manual browser and staging acceptance remain deferred to C7.8. The pre-existing uncommitted staging-readiness note immediately below was preserved.
+
+## C7 staging release preparation — local only
+
+The owner committed the separate Orders read-error correction at `b983b8d` on `codex/trennex-admin-development`; the Web working tree was clean at preflight. The backend C7 source manifest was narrowly corrected for two reviewed C7.3 emulator-only files; its source guard now passes without authorizing deployment. The proposed C7 staging workflow and metric cutover are documented in the backend `C7_STAGING_RELEASE_READINESS_PREPARATION.md`. This batch changed no Web source or deployment workflow. Web `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build` and `git diff --check` exited 0; `npm test -- --no-file-parallelism --reporter=dot` exited 0 with 356 passed, 2 skipped and 0 failed across 54 files. Manual authenticated browser acceptance, hosted Node 22 CI, the staging checkout barrier/operator tooling, release approval and live metric coverage remain pending. No live Firebase access, deployment or Git mutation occurred.
+
 ## C7.3 live UI failure investigation — local correction, staging gate open
 
 Owner screenshots show the normal staging Admin dashboard rejecting a response and report an Orders listing failure. The ignored local `.env.local` selects `VITE_PREVIEW_MODE=staging` and the validated staging project; the normal Functions initializer targets `asia-south1` without emulator wiring. No live Firebase request was made in this investigation. The latest locally documented successful staging deployment remains C6 workflow run `50068296662` from backend master `25f6667a300c6140826557ebf66055a8c1121773`. That source returned dashboard schema v1 and did not export the five C7 Orders callables. The current Web dashboard accepts strict v2/v3 responses, so a still-deployed C6 backend explains the dashboard error and plausibly the Orders failure. The actual live deployment and response payload are unverified; Git merge or local source is not proof of deployment.

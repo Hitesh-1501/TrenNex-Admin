@@ -12,7 +12,7 @@ const journalSchema = z.strictObject({
   actorUid: z.string().min(1).max(128),
   grantVersion: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
   orderId: orderTransitionRequestSchema.shape.orderId,
-  action: z.literal('MARK_PACKED'),
+  action: orderTransitionRequestSchema.shape.action,
   expectedRevision: orderTransitionRequestSchema.shape.expectedRevision,
   operationId: orderTransitionRequestSchema.shape.operationId,
 });
@@ -107,7 +107,7 @@ export function journalForAttempt(
   grantVersion: number,
   request: {
     orderId: string;
-    action: 'MARK_PACKED';
+    action: z.infer<typeof orderTransitionRequestSchema.shape.action>;
     expectedRevision: number;
     operationId: string;
   },

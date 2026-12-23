@@ -13,6 +13,11 @@ import {
   beginOrderAttempt,
   sameOrderAttempt,
 } from '../utils/order-attempt';
+import {
+  orderActionStatus,
+  orderFilterRequest,
+  orderStatusLabel,
+} from '../utils/order-view';
 
 const row = {
   id: 'ord_1',
@@ -119,7 +124,7 @@ describe('C7 order contracts', () => {
   it('rejects malformed values, unknown states and unsupported schemas', () => {
     for (const change of [
       { schemaVersion: 3 },
-      { status: 'DELIVERED' },
+      { status: 'UNKNOWN' },
       { revision: -1 },
       { totalMinor: Number.MAX_SAFE_INTEGER + 1 },
       { placedAt: '2026-02-30T10:00:00Z' },
@@ -229,6 +234,9 @@ describe('C7 order contracts', () => {
       false,
     );
     expect(
+      sameOrderAttempt(attempt, { ...request, action: 'MARK_SHIPPED' }),
+    ).toBe(false);
+    expect(
       applyOrderRecovery(attempt, {
         schemaVersion: 1,
         result: { state: 'UNCONFIRMED', result: null },
@@ -250,6 +258,116 @@ describe('C7 order contracts', () => {
         result: {
           state: 'COMMITTED',
           result: { ...committed.result.result, revision: 2 },
+        },
+      }),
+    ).toThrow();
+  });
+});
+
+describe('C7.4 shipment contracts', () => {
+  it('accepts each lifecycle filter and rejects reserved states', () => {
+    for (const status of [
+      'CONFIRMED',
+      'PACKED',
+      'SHIPPED',
+      'IN_TRANSIT',
+      'OUT_FOR_DELIVERY',
+      'DELIVERED',
+    ] as const) {
+      expect(orderListRequestSchema.safeParse({ status }).success).toBe(true);
+      expect(
+        orderFilterRequest({ status, from: '', through: '' }).request?.status,
+      ).toBe(status);
+      expect(orderStatusLabel(status)).not.toBe('');
+    }
+    expect(
+      orderListRequestSchema.safeParse({ status: 'CANCELLED' }).success,
+    ).toBe(false);
+  });
+  it('validates simulated shipment and matched event summary codes', () => {
+    const shipment = {
+      schemaVersion: 1,
+      simulated: true,
+      reference: 'SIM-1234567890ABCDEF',
+      status: 'SHIPPED',
+      dispatchedAt: '2026-12-20T10:02:00.000Z',
+      deliveredAt: null,
+    };
+    const shipped = {
+      ...detail,
+      result: {
+        ...detail.result,
+        order: {
+          ...detail.result.order,
+          status: 'SHIPPED',
+          revision: 2,
+          shipment,
+        },
+        allowedActions: ['MARK_IN_TRANSIT'],
+      },
+    };
+    expect(orderDetailResponseSchema.safeParse(shipped).success).toBe(true);
+    expect(
+      orderDetailResponseSchema.safeParse({
+        ...shipped,
+        result: {
+          ...shipped.result,
+          order: {
+            ...shipped.result.order,
+            shipment: { ...shipment, simulated: false },
+          },
+        },
+      }).success,
+    ).toBe(false);
+    const event = {
+      schemaVersion: 1,
+      result: {
+        events: [
+          {
+            eventId: `evt_${'a'.repeat(32)}`,
+            orderId: 'ord_1',
+            sequence: 2,
+            type: 'SHIPPED',
+            summaryCode: 'ORDER_SHIPPED',
+            occurredAt: '2026-12-20T10:02:00.000Z',
+          },
+        ],
+        nextCursor: null,
+      },
+    };
+    expect(orderEventsResponseSchema.safeParse(event).success).toBe(true);
+    expect(
+      orderEventsResponseSchema.safeParse({
+        ...event,
+        result: {
+          ...event.result,
+          events: [
+            { ...event.result.events[0], summaryCode: 'ORDER_DELIVERED' },
+          ],
+        },
+      }).success,
+    ).toBe(false);
+  });
+  it('rejects a committed result for the wrong lifecycle action', () => {
+    const request = {
+      orderId: 'ord_1',
+      action: 'MARK_SHIPPED' as const,
+      expectedRevision: 1,
+      operationId: 'op_1234567890',
+    };
+    const attempt = beginOrderAttempt(request);
+    expect(orderActionStatus[request.action]).toBe('SHIPPED');
+    expect(() =>
+      applyOrderRecovery(attempt, {
+        schemaVersion: 1,
+        result: {
+          state: 'COMMITTED',
+          result: {
+            orderId: 'ord_1',
+            revision: 2,
+            status: 'PACKED',
+            eventId: `evt_${'a'.repeat(32)}`,
+          },
         },
       }),
     ).toThrow();

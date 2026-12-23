@@ -670,6 +670,25 @@ describe('C7.3.4 trusted packing and recovery', () => {
     ).not.toBeInTheDocument();
     expect(access.transition).not.toHaveBeenCalled();
   });
+  it('offers only the trusted shipment action and cancels without mutation', async () => {
+    access.detail.mockResolvedValue({
+      ...packedDetail(),
+      result: {
+        ...packedDetail().result,
+        allowedActions: ['MARK_SHIPPED'],
+        readOnlyReason: null,
+      },
+    });
+    renderRoute('/orders/ord_1');
+    await screen.findByText('Historical Saree');
+    expect(
+      screen.queryByRole('button', { name: 'Mark as packed' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as shipped' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Packed → Shipped');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(access.transition).not.toHaveBeenCalled();
+  });
   it('cancels confirmation without mutation and submits one exact request without an optimistic status', async () => {
     let finish!: (value: unknown) => void;
     let journalExistedAtCall = false;

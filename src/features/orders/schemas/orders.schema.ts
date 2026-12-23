@@ -16,10 +16,27 @@ const timestamp = z
 const cursor = z.string().min(3).max(2048);
 const envelope = <T extends z.ZodType>(result: T) =>
   z.strictObject({ schemaVersion: z.literal(1), result });
+export const orderStatusSchema = z.enum([
+  'CONFIRMED',
+  'PACKED',
+  'SHIPPED',
+  'IN_TRANSIT',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+]);
+export const orderActionSchema = z.enum([
+  'MARK_PACKED',
+  'MARK_SHIPPED',
+  'MARK_IN_TRANSIT',
+  'MARK_OUT_FOR_DELIVERY',
+  'MARK_DELIVERED',
+]);
+export type OrderAction = z.infer<typeof orderActionSchema>;
+export type OrderStatus = z.infer<typeof orderStatusSchema>;
 
 export const orderListRequestSchema = z
   .strictObject({
-    status: z.enum(['CONFIRMED', 'PACKED']).optional(),
+    status: orderStatusSchema.optional(),
     placedFrom: timestamp.optional(),
     placedBefore: timestamp.optional(),
     limit: z.number().int().min(1).max(25).optional(),
@@ -46,7 +63,7 @@ export const orderEventsRequestSchema = z.strictObject({
 });
 export const orderTransitionRequestSchema = z.strictObject({
   orderId: id,
-  action: z.literal('MARK_PACKED'),
+  action: orderActionSchema,
   expectedRevision: revision,
   operationId,
 });
@@ -55,7 +72,7 @@ export const orderReconciliationRequestSchema = z.strictObject({ operationId });
 export const orderSummarySchema = z.strictObject({
   id,
   orderNumber: z.string().regex(/^TNX-[A-Z0-9-]{1,96}$/),
-  status: z.enum(['CONFIRMED', 'PACKED']),
+  status: orderStatusSchema,
   schemaVersion: z.union([z.literal(1), z.literal(2)]),
   placedAt: timestamp,
   totalMinor: money.nullable(),
@@ -102,6 +119,14 @@ const recipient = z.strictObject({
     .refine((value) => value.trim().length > 0),
   phone: z.string().max(20).nullable(),
 });
+const shipmentSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  simulated: z.literal(true),
+  reference: z.string().regex(/^SIM-[A-F0-9]{16}$/),
+  status: z.enum(['SHIPPED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED']),
+  dispatchedAt: timestamp,
+  deliveredAt: timestamp.nullable(),
+});
 export const orderDetailSchema = orderSummarySchema.extend({
   userId: id,
   subtotalMinor: money.nullable(),
@@ -114,15 +139,30 @@ export const orderDetailSchema = orderSummarySchema.extend({
   shippingAddress: shippingAddress.nullable(),
   recipient: recipient.nullable(),
   updatedAt: timestamp.nullable(),
+  shipment: shipmentSchema.optional(),
 });
-export const orderEventSchema = z.strictObject({
-  eventId: id,
-  orderId: id,
-  sequence: positive,
-  type: z.literal('PACKED'),
-  summaryCode: z.literal('ORDER_PACKED'),
-  occurredAt: timestamp,
-});
+export const orderEventSchema = z
+  .strictObject({
+    eventId: id,
+    orderId: id,
+    sequence: positive,
+    type: z.enum([
+      'PACKED',
+      'SHIPPED',
+      'IN_TRANSIT',
+      'OUT_FOR_DELIVERY',
+      'DELIVERED',
+    ]),
+    summaryCode: z.enum([
+      'ORDER_PACKED',
+      'ORDER_SHIPPED',
+      'ORDER_IN_TRANSIT',
+      'ORDER_OUT_FOR_DELIVERY',
+      'ORDER_DELIVERED',
+    ]),
+    occurredAt: timestamp,
+  })
+  .refine((value) => value.summaryCode === `ORDER_${value.type}`);
 
 export const orderListResponseSchema = envelope(
   z.strictObject({
@@ -135,7 +175,7 @@ export const orderDetailResponseSchema = envelope(
     .strictObject({
       order: orderDetailSchema,
       items: z.array(purchasedItemSchema).max(50),
-      allowedActions: z.array(z.literal('MARK_PACKED')).max(1),
+      allowedActions: z.array(orderActionSchema).max(1),
       readOnlyReason: z.literal('ORDER_NOT_ELIGIBLE').nullable(),
     })
     .refine(
@@ -152,7 +192,13 @@ export const orderEventsResponseSchema = envelope(
 export const orderTransitionResultSchema = z.strictObject({
   orderId: id,
   revision: positive,
-  status: z.literal('PACKED'),
+  status: z.enum([
+    'PACKED',
+    'SHIPPED',
+    'IN_TRANSIT',
+    'OUT_FOR_DELIVERY',
+    'DELIVERED',
+  ]),
   eventId: z.string().regex(/^evt_[a-f0-9]{32}$/),
 });
 export const orderTransitionResponseSchema = envelope(

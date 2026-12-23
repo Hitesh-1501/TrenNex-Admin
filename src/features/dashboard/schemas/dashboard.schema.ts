@@ -83,6 +83,7 @@ const dashboardResponseV2Schema = z.strictObject({
                 'CONFIRMED',
                 'PACKED',
                 'SHIPPED',
+                'IN_TRANSIT',
                 'OUT_FOR_DELIVERY',
                 'DELIVERY_EXCEPTION',
                 'DELIVERED',

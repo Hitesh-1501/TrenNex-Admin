@@ -8,16 +8,28 @@ import {
   useOrderEvents,
   useOrderSession,
 } from '../hooks/useOrders';
-import { orderDetailRequestSchema } from '../schemas/orders.schema';
+import {
+  orderDetailRequestSchema,
+  type OrderAction,
+  type OrderStatus,
+} from '../schemas/orders.schema';
 import { OrderFailure, orderReadMessage } from '../services/orders.service';
 import { OrderItemImage } from '../components/OrderItemImage';
-import { orderMoney, orderTime } from '../utils/order-view';
+import {
+  orderActionLabel,
+  orderActionStatus,
+  orderHasReached,
+  orderMoney,
+  orderStatusLabel,
+  orderTime,
+} from '../utils/order-view';
 import { useOrderOperations } from '../context/order-operation-context';
 
 type ReviewedOrder = {
   orderNumber: string;
-  status: 'CONFIRMED';
+  status: OrderStatus;
   revision: number;
+  action: OrderAction;
 };
 
 export function OrderDetailPage() {
@@ -34,9 +46,9 @@ export function OrderDetailPage() {
   const confirming = useRef(false);
   const eligible = Boolean(
     session &&
-    order?.status === 'CONFIRMED' &&
+    order &&
     order.revision < Number.MAX_SAFE_INTEGER &&
-    data?.allowedActions.includes('MARK_PACKED') &&
+    data?.allowedActions.length === 1 &&
     !data.readOnlyReason &&
     !operations.journalIssue &&
     !operation,
@@ -47,7 +59,8 @@ export function OrderDetailPage() {
     order &&
     reviewed.orderNumber === order.orderNumber &&
     reviewed.status === order.status &&
-    reviewed.revision === order.revision,
+    reviewed.revision === order.revision &&
+    data?.allowedActions.includes(reviewed.action),
   );
   const events =
     timeline.data?.pages.flatMap((page) => page.result.events) ?? [];
@@ -59,21 +72,23 @@ export function OrderDetailPage() {
     void detail.refetch();
     if (data) void timeline.refetch();
   }
-  function confirmPacking() {
+  function confirmTransition() {
     if (
       confirming.current ||
       !unchanged ||
       !reviewed ||
       !session ||
-      !data?.allowedActions.includes('MARK_PACKED') ||
+      !data?.allowedActions.includes(reviewed.action) ||
       data.readOnlyReason
     )
       return;
     confirming.current = true;
     setReviewed(null);
-    void operations.start(orderId, reviewed.revision).finally(() => {
-      confirming.current = false;
-    });
+    void operations
+      .start(orderId, reviewed.revision, reviewed.action)
+      .finally(() => {
+        confirming.current = false;
+      });
   }
   const operationNotice =
     operation && session && operation.actorUid === session.uid ? (
@@ -85,14 +100,22 @@ export function OrderDetailPage() {
         <strong>
           {operation.phase === 'committed' ||
           operation.phase === 'committed-refresh-failed'
-            ? 'Packing confirmed'
+            ? operation.attempt.request.action === 'MARK_PACKED'
+              ? 'Packing confirmed'
+              : `${orderActionLabel(operation.attempt.request.action)} confirmed`
             : operation.phase === 'rejected'
-              ? 'Packing not completed'
+              ? operation.attempt.request.action === 'MARK_PACKED'
+                ? 'Packing not completed'
+                : 'Order transition not completed'
               : operation.phase === 'submitting'
-                ? 'Packing in progress'
+                ? operation.attempt.request.action === 'MARK_PACKED'
+                  ? 'Packing in progress'
+                  : 'Order transition in progress'
                 : operation.phase === 'reconciling'
                   ? 'Checking operation status'
-                  : 'Packing outcome unconfirmed'}
+                  : operation.attempt.request.action === 'MARK_PACKED'
+                    ? 'Packing outcome unconfirmed'
+                    : 'Order transition outcome unconfirmed'}
         </strong>
         <p>{operation.message}</p>
         {(operation.phase === 'unconfirmed' ||
@@ -127,8 +150,11 @@ export function OrderDetailPage() {
                   !result.isError &&
                   result.data &&
                   (operation.phase === 'rejected' ||
-                    (result.data.result.order.status === 'PACKED' &&
-                      result.data.result.order.revision ===
+                    (orderHasReached(
+                      result.data.result.order.status,
+                      operation.attempt.request.action,
+                    ) &&
+                      result.data.result.order.revision >=
                         operation.attempt.request.expectedRevision + 1))
                 )
                   operations.dismiss(orderId);
@@ -138,11 +164,13 @@ export function OrderDetailPage() {
             Refresh latest order
           </Button>
         )}
-        {operation.phase === 'committed' && order?.status === 'PACKED' && (
-          <Button variant="ghost" onClick={() => operations.dismiss(orderId)}>
-            Dismiss confirmation
-          </Button>
-        )}
+        {operation.phase === 'committed' &&
+          order &&
+          orderHasReached(order.status, operation.attempt.request.action) && (
+            <Button variant="ghost" onClick={() => operations.dismiss(orderId)}>
+              Dismiss confirmation
+            </Button>
+          )}
       </section>
     ) : null;
 
@@ -174,9 +202,9 @@ export function OrderDetailPage() {
         <section className="surface catalog-state" role="alert">
           <h2>Order recovery storage unavailable</h2>
           <p>
-            New packing is paused because the local recovery journal cannot be
-            verified. Existing operations may still be checked by trusted
-            status.
+            New order transitions are paused because the local recovery journal
+            cannot be verified. Existing operations may still be checked by
+            trusted status.
           </p>
         </section>
       )}
@@ -216,24 +244,26 @@ export function OrderDetailPage() {
             <div className="order-section-heading">
               <h2>Order summary</h2>
               <span
-                className={`status ${order.status === 'PACKED' ? 'status-success' : 'status-warning'}`}
+                className={`status ${order.status === 'CONFIRMED' ? 'status-warning' : 'status-success'}`}
               >
-                {order.status === 'PACKED' ? 'Packed' : 'Confirmed'}
+                {orderStatusLabel(order.status)}
               </span>
             </div>
             {eligible && (
               <div className="order-action-area">
-                <p>Purchased items ready for a trusted packing confirmation.</p>
+                <p>Review and confirm the next trusted lifecycle step.</p>
                 <Button
                   onClick={() =>
                     setReviewed({
                       orderNumber: order.orderNumber,
-                      status: 'CONFIRMED',
+                      status: order.status,
                       revision: order.revision,
+                      action: data.allowedActions[0],
                     })
                   }
                 >
-                  Mark as packed
+                  Mark as{' '}
+                  {orderActionLabel(data.allowedActions[0]).toLowerCase()}
                 </Button>
               </div>
             )}
@@ -270,8 +300,12 @@ export function OrderDetailPage() {
             onOpenChange={(open) => {
               if (!open) setReviewed(null);
             }}
-            title="Confirm packing"
-            description="Review the current order and confirm the purchased items have been packed."
+            title={
+              reviewed?.action === 'MARK_PACKED'
+                ? 'Confirm packing'
+                : `Confirm ${reviewed ? orderActionLabel(reviewed.action).toLowerCase() : 'transition'}`
+            }
+            description="Review the current order and confirm the next lifecycle step."
           >
             <div className="order-packing-dialog">
               <p>
@@ -279,28 +313,67 @@ export function OrderDetailPage() {
                 <strong className="order-wrap">{reviewed?.orderNumber}</strong>
               </p>
               <p>
-                Status: <strong>Confirmed → Packed</strong>
+                Status:{' '}
+                <strong>
+                  {reviewed
+                    ? `${orderStatusLabel(reviewed.status)} → ${orderStatusLabel(orderActionStatus[reviewed.action])}`
+                    : ''}
+                </strong>
               </p>
               <p>
-                Packing does not dispatch the order, collect payment or change
-                its original pricing.
+                This simulated lifecycle update does not verify payment
+                collection or change the original price.
               </p>
               {!unchanged && (
                 <p role="alert" className="catalog-error">
                   The order changed while this confirmation was open. Close and
-                  review the latest order before packing.
+                  review the latest order before continuing.
                 </p>
               )}
               <div className="catalog-form-actions">
                 <Button variant="secondary" onClick={() => setReviewed(null)}>
                   Cancel
                 </Button>
-                <Button disabled={!unchanged} onClick={confirmPacking}>
-                  Confirm packing
+                <Button disabled={!unchanged} onClick={confirmTransition}>
+                  Confirm{' '}
+                  {reviewed?.action === 'MARK_PACKED'
+                    ? 'packing'
+                    : reviewed
+                      ? orderActionLabel(reviewed.action).toLowerCase()
+                      : 'transition'}
                 </Button>
               </div>
             </div>
           </CatalogDialog>
+
+          <section
+            className="surface order-panel"
+            aria-label="Simulated shipment"
+          >
+            <h2>Simulated shipment</h2>
+            {order.shipment ? (
+              <dl className="order-facts">
+                <div>
+                  <dt>Reference</dt>
+                  <dd>{order.shipment.reference}</dd>
+                </div>
+                <div>
+                  <dt>Progress</dt>
+                  <dd>{orderStatusLabel(order.shipment.status)}</dd>
+                </div>
+                <div>
+                  <dt>Dispatched</dt>
+                  <dd>{orderTime(order.shipment.dispatchedAt)}</dd>
+                </div>
+                <div>
+                  <dt>Delivered</dt>
+                  <dd>{orderTime(order.shipment.deliveredAt)}</dd>
+                </div>
+              </dl>
+            ) : (
+              <p>No simulated shipment has been recorded for this order.</p>
+            )}
+          </section>
 
           <section className="surface order-panel">
             <h2>Purchased items</h2>
@@ -439,8 +512,13 @@ export function OrderDetailPage() {
                 <ol className="order-timeline">
                   {uniqueEvents.map((event) => (
                     <li key={event.eventId}>
-                      <strong>Packed</strong>
-                      <span>Order packed · {orderTime(event.occurredAt)}</span>
+                      <strong>{orderStatusLabel(event.type)}</strong>
+                      <span>
+                        {event.type === 'PACKED'
+                          ? 'Order packed'
+                          : 'Simulated order progress'}{' '}
+                        · {orderTime(event.occurredAt)}
+                      </span>
                     </li>
                   ))}
                 </ol>

@@ -1,5 +1,9 @@
 # TrenNex Admin plan
 
+## C7.4 local implementation checkpoint
+
+Orders now validates the expanded lifecycle, displays simulated shipment and recorded progress, and offers only trusted allowed actions. The existing operation journal and explicit reconciliation flow cover each action while preserving older packing entries. Backend lifecycle and Android timeline are in the companion repository. See `C7_4_SHIPMENT_TRACKING_AND_DELIVERY_IMPLEMENTATION.md` there for verification and C7.8 gates. Earlier sections below are historical checkpoints.
+
 ## C7.3.4/C7.3.5 local checkpoint — conditional
 
 Final local functional closure check: the actor-isolation regression and restored-UNCONFIRMED notice correction are covered by the 355-pass, 2-skip Web suite; typecheck, lint, format and build pass. Manual browser, hosted Node 22 and staging gates remain pending. The 20-slot unresolved-journal capacity policy awaits owner acceptance. See the C7.3.4/C7.3.5 reports.

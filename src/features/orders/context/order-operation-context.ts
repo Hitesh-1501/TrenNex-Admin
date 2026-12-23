@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { OrderAttempt } from '../utils/order-attempt';
+import type { OrderAction } from '../schemas/orders.schema';
 
 export type OperationPhase =
   | 'submitting'
@@ -24,7 +25,11 @@ export type OrderOperation = Readonly<{
 export type OrderOperationValue = {
   entries: Readonly<Record<string, OrderOperation>>;
   journalIssue: boolean;
-  start: (orderId: string, expectedRevision: number) => Promise<void>;
+  start: (
+    orderId: string,
+    expectedRevision: number,
+    action?: OrderAction,
+  ) => Promise<void>;
   reconcile: (orderId: string) => Promise<void>;
   retry: (orderId: string) => Promise<void>;
   dismiss: (orderId: string) => void;

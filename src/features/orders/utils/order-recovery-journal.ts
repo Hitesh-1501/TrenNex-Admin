@@ -1,12 +1,16 @@
 import { z } from 'zod';
 import { STAGING_PROJECT_ID } from '@/config/environment';
-import { orderTransitionRequestSchema } from '../schemas/orders.schema';
+import {
+  orderTransitionRequestSchema,
+  orderResolutionRequestSchema,
+} from '../schemas/orders.schema';
+import type { OrderRequest } from './order-attempt';
 
 export const ORDER_JOURNAL_PREFIX = 'trennex:order-recovery:v1:';
 export const ORDER_JOURNAL_LIMIT = 20;
 const MAX_STORAGE_KEYS = 1000;
 
-const journalSchema = z.strictObject({
+const shipmentJournalSchema = z.strictObject({
   schemaVersion: z.literal(1),
   projectId: z.literal(STAGING_PROJECT_ID),
   actorUid: z.string().min(1).max(128),
@@ -16,6 +20,36 @@ const journalSchema = z.strictObject({
   expectedRevision: orderTransitionRequestSchema.shape.expectedRevision,
   operationId: orderTransitionRequestSchema.shape.operationId,
 });
+const resolutionJournalSchema = z
+  .strictObject({
+    schemaVersion: z.literal(2),
+    projectId: z.literal(STAGING_PROJECT_ID),
+    actorUid: z.string().min(1).max(128),
+    grantVersion: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+    orderId: orderTransitionRequestSchema.shape.orderId,
+    action: z.enum([
+      'CANCEL_ORDER',
+      'APPROVE_RETURN',
+      'REJECT_RETURN',
+      'CONFIRM_RETURN',
+    ]),
+    expectedRevision: orderTransitionRequestSchema.shape.expectedRevision,
+    operationId: orderTransitionRequestSchema.shape.operationId,
+    reasonCode: z.string().max(40).optional(),
+    disposition: z.enum(['RESTOCKABLE', 'NON_RESTOCKABLE']).optional(),
+  })
+  .refine(
+    (value) =>
+      orderResolutionRequestSchema.safeParse({
+        orderId: value.orderId,
+        action: value.action,
+        expectedRevision: value.expectedRevision,
+        operationId: value.operationId,
+        ...(value.reasonCode ? { reasonCode: value.reasonCode } : {}),
+        ...(value.disposition ? { disposition: value.disposition } : {}),
+      }).success,
+  );
+const journalSchema = z.union([shipmentJournalSchema, resolutionJournalSchema]);
 
 /** Only operation identity, never customer/order snapshots or credentials. */
 export type OrderJournalEntry = z.infer<typeof journalSchema>;
@@ -24,6 +58,7 @@ export type JournalRead = { entries: OrderJournalEntry[]; issue: boolean };
 export function journalKey(operationId: string) {
   return `${ORDER_JOURNAL_PREFIX}${operationId}`;
 }
+const entryOperationId = (entry: OrderJournalEntry) => entry.operationId;
 
 /** Browser storage is untrusted. Any malformed namespaced row blocks new writes. */
 export function readOrderJournal(storage: Storage): JournalRead {
@@ -38,7 +73,7 @@ export function readOrderJournal(storage: Storage): JournalRead {
       if (raw === null || raw.length > 2048)
         return { entries: [], issue: true };
       const parsed = journalSchema.safeParse(JSON.parse(raw));
-      if (!parsed.success || key !== journalKey(parsed.data.operationId))
+      if (!parsed.success || key !== journalKey(entryOperationId(parsed.data)))
         return { entries: [], issue: true };
       const orderKey = `${parsed.data.projectId}:${parsed.data.actorUid}:${parsed.data.orderId}`;
       if (seenOrders.has(orderKey)) return { entries: [], issue: true };
@@ -66,7 +101,7 @@ export function createOrderJournal(storage: Storage, value: OrderJournalEntry) {
     )
   )
     return false;
-  const key = journalKey(parsed.operationId);
+  const key = journalKey(entryOperationId(parsed));
   try {
     if (storage.getItem(key) !== null) return false;
     const serialized = JSON.stringify(parsed);
@@ -82,7 +117,7 @@ export function hasExactOrderJournal(
   value: OrderJournalEntry,
 ) {
   try {
-    const raw = storage.getItem(journalKey(value.operationId));
+    const raw = storage.getItem(journalKey(entryOperationId(value)));
     if (raw === null) return false;
     const parsed = journalSchema.safeParse(JSON.parse(raw));
     return (
@@ -105,18 +140,45 @@ export function removeOrderJournal(storage: Storage, operationId: string) {
 export function journalForAttempt(
   actorUid: string,
   grantVersion: number,
-  request: {
-    orderId: string;
-    action: z.infer<typeof orderTransitionRequestSchema.shape.action>;
-    expectedRevision: number;
-    operationId: string;
-  },
+  request: OrderRequest,
 ): OrderJournalEntry {
-  return journalSchema.parse({
-    schemaVersion: 1,
-    projectId: STAGING_PROJECT_ID,
-    actorUid,
-    grantVersion,
-    ...request,
-  });
+  return journalSchema.parse(
+    [
+      'CANCEL_ORDER',
+      'APPROVE_RETURN',
+      'REJECT_RETURN',
+      'CONFIRM_RETURN',
+    ].includes(request.action)
+      ? {
+          schemaVersion: 2,
+          projectId: STAGING_PROJECT_ID,
+          actorUid,
+          grantVersion,
+          ...request,
+        }
+      : {
+          schemaVersion: 1,
+          projectId: STAGING_PROJECT_ID,
+          actorUid,
+          grantVersion,
+          ...request,
+        },
+  );
+}
+export function requestFromJournal(entry: OrderJournalEntry): OrderRequest {
+  return entry.schemaVersion === 1
+    ? {
+        orderId: entry.orderId,
+        action: entry.action,
+        expectedRevision: entry.expectedRevision,
+        operationId: entry.operationId,
+      }
+    : orderResolutionRequestSchema.parse({
+        orderId: entry.orderId,
+        action: entry.action,
+        expectedRevision: entry.expectedRevision,
+        operationId: entry.operationId,
+        ...(entry.reasonCode ? { reasonCode: entry.reasonCode } : {}),
+        ...(entry.disposition ? { disposition: entry.disposition } : {}),
+      });
 }

@@ -2,11 +2,18 @@ import type {
   OrderAction,
   OrderListRequest,
   OrderStatus,
+  OrderResolutionAction,
 } from '../schemas/orders.schema';
 import { STAGING_PROJECT_ID } from '@/config/environment';
 
 export type OrderFilters = {
-  status: '' | OrderStatus;
+  status:
+    | ''
+    | OrderStatus
+    | 'RETURN_REQUESTED'
+    | 'RETURN_APPROVED'
+    | 'RETURN_REJECTED'
+    | 'RETURN_RECEIVED';
   from: string;
   through: string;
 };
@@ -24,7 +31,18 @@ export const orderStatuses: readonly OrderStatus[] = [
   'IN_TRANSIT',
   'OUT_FOR_DELIVERY',
   'DELIVERED',
+  'CANCELLED',
 ];
+export const orderFilterStatuses: readonly OrderFilters['status'][] = [
+  ...orderStatuses,
+  'RETURN_REQUESTED',
+  'RETURN_APPROVED',
+  'RETURN_REJECTED',
+  'RETURN_RECEIVED',
+];
+const fulfillmentStatuses: readonly OrderStatus[] = orderStatuses.filter(
+  (status) => status !== 'CANCELLED',
+);
 export const orderActionStatus: Record<OrderAction, OrderStatus> = {
   MARK_PACKED: 'PACKED',
   MARK_SHIPPED: 'SHIPPED',
@@ -32,22 +50,30 @@ export const orderActionStatus: Record<OrderAction, OrderStatus> = {
   MARK_OUT_FOR_DELIVERY: 'OUT_FOR_DELIVERY',
   MARK_DELIVERED: 'DELIVERED',
 };
-export function orderStatusLabel(status: OrderStatus): string {
+export function orderStatusLabel(status: string): string {
   return status
     .split('_')
     .map((part) => part[0] + part.slice(1).toLowerCase())
     .join(' ');
 }
 export function orderActionLabel(action: OrderAction): string {
-  return orderStatusLabel(orderActionStatus[action]);
+  return `Mark as ${orderStatusLabel(orderActionStatus[action]).toLowerCase()}`;
+}
+export function resolutionActionLabel(action: OrderResolutionAction): string {
+  return {
+    CANCEL_ORDER: 'Cancel order',
+    APPROVE_RETURN: 'Approve return',
+    REJECT_RETURN: 'Reject return',
+    CONFIRM_RETURN: 'Confirm returned merchandise',
+  }[action];
 }
 export function orderHasReached(
   status: OrderStatus,
   action: OrderAction,
 ): boolean {
   return (
-    orderStatuses.indexOf(status) >=
-    orderStatuses.indexOf(orderActionStatus[action])
+    fulfillmentStatuses.indexOf(status) >=
+    fulfillmentStatuses.indexOf(orderActionStatus[action])
   );
 }
 
@@ -84,7 +110,11 @@ export function orderFilterRequest(filters: OrderFilters): {
   errors: { from?: string; through?: string };
 } {
   const request: Omit<OrderListRequest, 'cursor'> = { limit: 25 };
-  if (filters.status) request.status = filters.status;
+  if (filters.status.startsWith('RETURN_'))
+    request.returnState = filters.status.slice(7) as NonNullable<
+      OrderListRequest['returnState']
+    >;
+  else if (filters.status) request.status = filters.status as OrderStatus;
   if (!filters.from && !filters.through) return { request, errors: {} };
   const errors: { from?: string; through?: string } = {};
   if (!filters.from) errors.from = 'Enter a start date.';

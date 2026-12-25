@@ -23,6 +23,7 @@ export const orderStatusSchema = z.enum([
   'IN_TRANSIT',
   'OUT_FOR_DELIVERY',
   'DELIVERED',
+  'CANCELLED',
 ]);
 export const orderActionSchema = z.enum([
   'MARK_PACKED',
@@ -32,17 +33,33 @@ export const orderActionSchema = z.enum([
   'MARK_DELIVERED',
 ]);
 export type OrderAction = z.infer<typeof orderActionSchema>;
+export const orderResolutionActionSchema = z.enum([
+  'CANCEL_ORDER',
+  'APPROVE_RETURN',
+  'REJECT_RETURN',
+  'CONFIRM_RETURN',
+]);
+export type OrderResolutionAction = z.infer<typeof orderResolutionActionSchema>;
+export const orderAllowedActionSchema = z.union([
+  orderActionSchema,
+  orderResolutionActionSchema,
+]);
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 
 export const orderListRequestSchema = z
   .strictObject({
     status: orderStatusSchema.optional(),
+    returnState: z
+      .enum(['REQUESTED', 'APPROVED', 'REJECTED', 'RECEIVED'])
+      .optional(),
     placedFrom: timestamp.optional(),
     placedBefore: timestamp.optional(),
     limit: z.number().int().min(1).max(25).optional(),
     cursor: cursor.optional(),
   })
   .superRefine((value, ctx) => {
+    if (value.status && value.returnState)
+      ctx.addIssue({ code: 'custom', message: 'Choose one lifecycle filter.' });
     if (Boolean(value.placedFrom) !== Boolean(value.placedBefore)) {
       ctx.addIssue({
         code: 'custom',
@@ -68,6 +85,53 @@ export const orderTransitionRequestSchema = z.strictObject({
   operationId,
 });
 export const orderReconciliationRequestSchema = z.strictObject({ operationId });
+export const orderResolutionRequestSchema = z.discriminatedUnion('action', [
+  z.strictObject({
+    orderId: id,
+    action: z.literal('CANCEL_ORDER'),
+    expectedRevision: revision,
+    operationId,
+    reasonCode: z.enum([
+      'CHANGED_MIND',
+      'ORDER_MISTAKE',
+      'OTHER',
+      'DAMAGED',
+      'WRONG_ITEM',
+      'NOT_AS_DESCRIBED',
+      'UNFULFILLABLE',
+      'INELIGIBLE',
+    ]),
+  }),
+  z.strictObject({
+    orderId: id,
+    action: z.literal('APPROVE_RETURN'),
+    expectedRevision: revision,
+    operationId,
+  }),
+  z.strictObject({
+    orderId: id,
+    action: z.literal('REJECT_RETURN'),
+    expectedRevision: revision,
+    operationId,
+    reasonCode: z.enum([
+      'CHANGED_MIND',
+      'ORDER_MISTAKE',
+      'OTHER',
+      'DAMAGED',
+      'WRONG_ITEM',
+      'NOT_AS_DESCRIBED',
+      'UNFULFILLABLE',
+      'INELIGIBLE',
+    ]),
+  }),
+  z.strictObject({
+    orderId: id,
+    action: z.literal('CONFIRM_RETURN'),
+    expectedRevision: revision,
+    operationId,
+    disposition: z.enum(['RESTOCKABLE', 'NON_RESTOCKABLE']),
+  }),
+]);
 
 export const orderSummarySchema = z.strictObject({
   id,
@@ -140,6 +204,36 @@ export const orderDetailSchema = orderSummarySchema.extend({
   recipient: recipient.nullable(),
   updatedAt: timestamp.nullable(),
   shipment: shipmentSchema.optional(),
+  cancellation: z
+    .strictObject({
+      cancelledAt: timestamp,
+      reasonCode: z.string().max(40).nullable(),
+    })
+    .optional(),
+  returnRequest: z
+    .strictObject({
+      state: z.enum(['REQUESTED', 'APPROVED', 'REJECTED', 'RECEIVED']),
+      requestedAt: timestamp.nullable(),
+      decidedAt: timestamp.nullable(),
+      receivedAt: timestamp.nullable(),
+      reasonCode: z.string().max(40).nullable(),
+      restocked: z.boolean(),
+    })
+    .optional(),
+  simulatedRefund: z
+    .strictObject({
+      schemaVersion: z.literal(1),
+      simulated: z.literal(true),
+      id: z.string().regex(/^sim_[a-f0-9]{32}$/),
+      status: z.enum([
+        'NOT_APPLICABLE_UNPAID_COD',
+        'UNAVAILABLE_COLLECTION_UNVERIFIED',
+      ]),
+      eligibleMinor: money,
+      processedMinor: z.literal(0),
+      currency: z.literal('INR'),
+    })
+    .optional(),
 });
 export const orderEventSchema = z
   .strictObject({
@@ -152,6 +246,11 @@ export const orderEventSchema = z
       'IN_TRANSIT',
       'OUT_FOR_DELIVERY',
       'DELIVERED',
+      'CANCELLED',
+      'RETURN_REQUESTED',
+      'RETURN_APPROVED',
+      'RETURN_REJECTED',
+      'RETURN_RECEIVED',
     ]),
     summaryCode: z.enum([
       'ORDER_PACKED',
@@ -159,6 +258,11 @@ export const orderEventSchema = z
       'ORDER_IN_TRANSIT',
       'ORDER_OUT_FOR_DELIVERY',
       'ORDER_DELIVERED',
+      'ORDER_CANCELLED',
+      'ORDER_RETURN_REQUESTED',
+      'ORDER_RETURN_APPROVED',
+      'ORDER_RETURN_REJECTED',
+      'ORDER_RETURN_RECEIVED',
     ]),
     occurredAt: timestamp,
   })
@@ -175,7 +279,7 @@ export const orderDetailResponseSchema = envelope(
     .strictObject({
       order: orderDetailSchema,
       items: z.array(purchasedItemSchema).max(50),
-      allowedActions: z.array(orderActionSchema).max(1),
+      allowedActions: z.array(orderAllowedActionSchema).max(2),
       readOnlyReason: z.literal('ORDER_NOT_ELIGIBLE').nullable(),
     })
     .refine(
@@ -204,6 +308,27 @@ export const orderTransitionResultSchema = z.strictObject({
 export const orderTransitionResponseSchema = envelope(
   orderTransitionResultSchema,
 );
+export const orderResolutionResultSchema = z.strictObject({
+  orderId: id,
+  revision: positive,
+  status: orderStatusSchema,
+  returnState: z
+    .enum(['REQUESTED', 'APPROVED', 'REJECTED', 'RECEIVED'])
+    .nullable(),
+  eventId: z.string().regex(/^evt_[a-f0-9]{32}$/),
+});
+export const orderResolutionResponseSchema = envelope(
+  orderResolutionResultSchema,
+);
+export const orderResolutionReconciliationSchema = envelope(
+  z.discriminatedUnion('state', [
+    z.strictObject({
+      state: z.literal('COMMITTED'),
+      result: orderResolutionResultSchema,
+    }),
+    z.strictObject({ state: z.literal('UNCONFIRMED'), result: z.null() }),
+  ]),
+);
 export const orderReconciliationResponseSchema = envelope(
   z.discriminatedUnion('state', [
     z.strictObject({
@@ -220,3 +345,6 @@ export type OrderTransitionRequest = z.infer<
   typeof orderTransitionRequestSchema
 >;
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
+export type OrderResolutionRequest = z.infer<
+  typeof orderResolutionRequestSchema
+>;

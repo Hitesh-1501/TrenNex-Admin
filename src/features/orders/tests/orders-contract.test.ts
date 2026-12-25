@@ -7,6 +7,8 @@ import {
   orderReconciliationResponseSchema,
   orderTransitionRequestSchema,
   orderTransitionResponseSchema,
+  orderResolutionRequestSchema,
+  orderResolutionReconciliationSchema,
 } from '../schemas/orders.schema';
 import {
   applyOrderRecovery,
@@ -18,6 +20,10 @@ import {
   orderFilterRequest,
   orderStatusLabel,
 } from '../utils/order-view';
+import {
+  journalForAttempt,
+  requestFromJournal,
+} from '../utils/order-recovery-journal';
 
 const row = {
   id: 'ord_1',
@@ -170,7 +176,7 @@ describe('C7 order contracts', () => {
       }).success,
     ).toBe(true);
     for (const request of [
-      { status: 'CANCELLED' },
+      { status: 'UNKNOWN' },
       { limit: 26 },
       { cursor: 'x' },
       { placedFrom: '2026-01-01T00:00:00Z' },
@@ -282,7 +288,7 @@ describe('C7.4 shipment contracts', () => {
     }
     expect(
       orderListRequestSchema.safeParse({ status: 'CANCELLED' }).success,
-    ).toBe(false);
+    ).toBe(true);
   });
   it('validates simulated shipment and matched event summary codes', () => {
     const shipment = {
@@ -368,6 +374,80 @@ describe('C7.4 shipment contracts', () => {
             status: 'PACKED',
             eventId: `evt_${'a'.repeat(32)}`,
           },
+        },
+      }),
+    ).toThrow();
+  });
+});
+
+describe('C7.5 resolution contracts', () => {
+  const request = {
+    orderId: 'ord_1',
+    action: 'CANCEL_ORDER' as const,
+    expectedRevision: 0,
+    operationId: 'op_1234567890',
+    reasonCode: 'CHANGED_MIND' as const,
+  };
+  const result = {
+    orderId: 'ord_1',
+    revision: 1,
+    status: 'CANCELLED',
+    returnState: null,
+    eventId: `evt_${'a'.repeat(32)}`,
+  };
+  it('validates cancellation filters and strict resolution requests', () => {
+    expect(
+      orderListRequestSchema.safeParse({ status: 'CANCELLED' }).success,
+    ).toBe(true);
+    expect(
+      orderListRequestSchema.safeParse({ returnState: 'REQUESTED' }).success,
+    ).toBe(true);
+    expect(
+      orderListRequestSchema.safeParse({
+        status: 'DELIVERED',
+        returnState: 'REQUESTED',
+      }).success,
+    ).toBe(false);
+    expect(orderResolutionRequestSchema.safeParse(request).success).toBe(true);
+    expect(
+      orderResolutionRequestSchema.safeParse({
+        ...request,
+        reasonCode: 'private free text',
+      }).success,
+    ).toBe(false);
+    expect(
+      orderResolutionRequestSchema.safeParse({ ...request, eligibleMinor: 1 })
+        .success,
+    ).toBe(false);
+  });
+  it('keeps the full exact request in the versioned durable journal', () => {
+    const entry = journalForAttempt('admin_1', 2, request);
+    expect(entry.schemaVersion).toBe(2);
+    expect(requestFromJournal(entry)).toEqual(request);
+    expect(
+      sameOrderAttempt(beginOrderAttempt(request), {
+        ...request,
+        reasonCode: 'OTHER',
+      }),
+    ).toBe(false);
+  });
+  it('accepts matching recovery and rejects a different committed order', () => {
+    const committed = {
+      schemaVersion: 1,
+      result: { state: 'COMMITTED', result },
+    };
+    expect(
+      orderResolutionReconciliationSchema.safeParse(committed).success,
+    ).toBe(true);
+    expect(
+      applyOrderRecovery(beginOrderAttempt(request), committed).state,
+    ).toBe('COMMITTED');
+    expect(() =>
+      applyOrderRecovery(beginOrderAttempt(request), {
+        schemaVersion: 1,
+        result: {
+          state: 'COMMITTED',
+          result: { ...result, orderId: 'ord_other' },
         },
       }),
     ).toThrow();

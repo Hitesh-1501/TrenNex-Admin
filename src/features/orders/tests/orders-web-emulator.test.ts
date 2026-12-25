@@ -17,6 +17,8 @@ import {
   listOrderEvents,
   listOrders,
   reconcileOrderOperation,
+  reconcileOrderResolution,
+  resolveOrder,
   transitionOrder,
 } from '../services/orders.service';
 import { applyOrderRecovery, beginOrderAttempt } from '../utils/order-attempt';
@@ -120,7 +122,10 @@ describe('real Web SDK and Orders service on guarded demo emulators', () => {
     expect(modern.result.order.totalMinor).toBe(800);
     expect(modern.result.items[0]).not.toHaveProperty('discountMinor');
     expect(modern.result.order.recipient?.name).toBe('Synthetic customer');
-    expect(modern.result.allowedActions).toEqual(['MARK_PACKED']);
+    expect(modern.result.allowedActions).toEqual([
+      'MARK_PACKED',
+      'CANCEL_ORDER',
+    ]);
     const normal = {
       orderId: fixture.v2!,
       action: 'MARK_PACKED' as const,
@@ -160,7 +165,9 @@ describe('real Web SDK and Orders service on guarded demo emulators', () => {
     ] as const;
     for (const [index, [action, status]] of progression.entries()) {
       const current = await getOrder(fixture.v2!);
-      expect(current.result.allowedActions).toEqual([action]);
+      expect(current.result.allowedActions).toEqual(
+        index === 0 ? [action, 'CANCEL_ORDER'] : [action],
+      );
       const request = {
         orderId: fixture.v2!,
         action,
@@ -211,6 +218,32 @@ describe('real Web SDK and Orders service on guarded demo emulators', () => {
     expect(
       (await listOrderEvents({ orderId: fixture.v1! })).result.events,
     ).toHaveLength(1);
+    const cancellation = {
+      orderId: fixture.v1Other!,
+      action: 'CANCEL_ORDER' as const,
+      expectedRevision: 0,
+      operationId: `web-cancel-${fixture.v1Other}`,
+      reasonCode: 'UNFULFILLABLE' as const,
+    };
+    const cancelled = await resolveOrder(cancellation);
+    expect(cancelled.result.status).toBe('CANCELLED');
+    expect((await resolveOrder(cancellation)).result).toEqual(cancelled.result);
+    expect(
+      (await reconcileOrderResolution(cancellation.operationId)).result,
+    ).toEqual({
+      state: 'COMMITTED',
+      result: cancelled.result,
+    });
+    const cancelledDetail = await getOrder(fixture.v1Other!);
+    expect(cancelledDetail.result.order.status).toBe('CANCELLED');
+    expect(cancelledDetail.result.order.simulatedRefund?.status).toBe(
+      'NOT_APPLICABLE_UNPAID_COD',
+    );
+    expect(
+      (await listOrders({ status: 'CANCELLED' })).result.items.some(
+        (item) => item.id === fixture.v1Other,
+      ),
+    ).toBe(true);
     await signOut(auth);
     await signInWithEmailAndPassword(
       auth,

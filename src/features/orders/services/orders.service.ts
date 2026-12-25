@@ -11,6 +11,10 @@ import {
   orderReconciliationResponseSchema,
   orderTransitionRequestSchema,
   orderTransitionResponseSchema,
+  orderResolutionRequestSchema,
+  orderResolutionResponseSchema,
+  orderResolutionReconciliationSchema,
+  type OrderResolutionRequest,
   type OrderEventsRequest,
   type OrderListRequest,
   type OrderTransitionRequest,
@@ -174,4 +178,25 @@ export const reconcileOrderOperation = (operationId: string) =>
     { operationId },
     orderReconciliationRequestSchema,
     orderReconciliationResponseSchema,
+  );
+export async function resolveOrder(request: OrderResolutionRequest) {
+  const response = await callOrder(
+    'resolveAdminOrder',
+    request,
+    orderResolutionRequestSchema,
+    orderResolutionResponseSchema,
+  );
+  if (
+    response.result.orderId !== request.orderId ||
+    response.result.revision !== request.expectedRevision + 1
+  )
+    throw new OrderFailure('invalid-response');
+  return response;
+}
+export const reconcileOrderResolution = (operationId: string) =>
+  callOrder(
+    'reconcileAdminOrderResolution',
+    { operationId },
+    orderReconciliationRequestSchema,
+    orderResolutionReconciliationSchema,
   );

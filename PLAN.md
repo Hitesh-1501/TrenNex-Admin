@@ -1,5 +1,9 @@
 # TrenNex Admin plan
 
+## C7.5 local implementation — verification in progress
+
+Orders now presents trusted cancellation and return actions, reason/disposition confirmations, status filters, lifecycle events and simulated refund summaries. The existing project/actor-bound durable recovery flow includes exact C7.5 request identity while retaining older packing and shipment entries. Backend and Android changes are recorded in the companion `C7_5_CANCELLATION_RETURNS_AND_SIMULATED_REFUNDS_IMPLEMENTATION.md`. Manual browser acceptance and staging release remain deferred to C7.8. Earlier checkpoints below are historical.
+
 ## C7.4 local implementation checkpoint
 
 Orders now validates the expanded lifecycle, displays simulated shipment and recorded progress, and offers only trusted allowed actions. The existing operation journal and explicit reconciliation flow cover each action while preserving older packing entries. Backend lifecycle and Android timeline are in the companion repository. See `C7_4_SHIPMENT_TRACKING_AND_DELIVERY_IMPLEMENTATION.md` there for verification and C7.8 gates. Earlier sections below are historical checkpoints.

@@ -1,5 +1,7 @@
 # TrenNex Admin — Milestone C development roadmap
 
+> **C7.5 local implementation:** Orders cancellation, returns, simulated refund presentation and exact operation recovery are implemented locally with strict trusted contracts. See the backend C7.5 report for verification and limitations. C7.6 customer reviews, C7.7 moderation and C7.8 consolidated acceptance/release remain open; earlier checkpoints below are historical.
+
 > **C7.4 local implementation:** Orders listing, detail, actions, strict responses and recovery now support simulated shipment through delivery. C7.5–C7.7 functionality and C7.8 consolidated acceptance and release remain open. See the companion backend C7.4 report; historical notes below remain unchanged.
 
 > **Final C7.3.4/C7.3.5 local check:** 355 Web tests passed, 2 emulator-only tests skipped, 0 failed after explicit actor-isolation coverage. Typecheck, lint, format and build passed. Actual Web SDK-to-demo-emulator integration passed previously; manual browser, hosted Node 22 and staging gates remain open. The unresolved-journal capacity policy awaits owner acceptance; C7.4 has not started.

@@ -1,5 +1,9 @@
 # TrenNex Admin development status
 
+## C7.5 cancellation and return UI — local verification
+
+The Orders feature adds strict resolution DTOs, cancellation/return filters and controls, reason/disposition dialogs, simulated refund display and durable exact-request reconciliation. It preserves older unresolved operation journals and actor/grant isolation. Backend and Android results are recorded in the companion C7.5 implementation report. Actual authenticated browser and device acceptance, hosted Node 22 CI and staging deployment remain pending for C7.8. C7.6 has not started.
+
 ## C7.4 shipment and delivery — local implementation
 
 The Orders feature now supports status filters and labels through DELIVERED, strict simulated shipment and event schemas, trusted action confirmations, a read-only timeline and action-aware durable recovery. The existing C7.3 packing journal format remains valid. The backend and Android companion changes are documented in `D:\AndroidStudioProjects\TrenNex\C7_4_SHIPMENT_TRACKING_AND_DELIVERY_IMPLEMENTATION.md`. Manual browser and staging acceptance remain deferred to C7.8. The pre-existing uncommitted staging-readiness note immediately below was preserved.

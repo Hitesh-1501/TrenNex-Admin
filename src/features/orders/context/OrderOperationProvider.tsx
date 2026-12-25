@@ -14,13 +14,20 @@ import {
   OrderFailure,
   reconcileOrderOperation,
   transitionOrder,
+  resolveOrder,
+  reconcileOrderResolution,
 } from '../services/orders.service';
-import { applyOrderRecovery, beginOrderAttempt } from '../utils/order-attempt';
+import {
+  applyOrderRecovery,
+  beginOrderAttempt,
+  isResolution,
+} from '../utils/order-attempt';
 import { orderKey } from '../utils/order-keys';
 import {
   orderActionLabel,
   orderActionStatus,
   orderHasReached,
+  resolutionActionLabel,
 } from '../utils/order-view';
 import {
   ORDER_JOURNAL_LIMIT,
@@ -30,7 +37,12 @@ import {
   journalForAttempt,
   readOrderJournal,
   removeOrderJournal,
+  requestFromJournal,
 } from '../utils/order-recovery-journal';
+import {
+  orderResolutionRequestSchema,
+  orderTransitionRequestSchema,
+} from '../schemas/orders.schema';
 import {
   OrderOperationContext,
   type OrderOperation,
@@ -38,6 +50,43 @@ import {
 } from './order-operation-context';
 
 const scopesKey = (scopes: readonly string[]) => [...scopes].sort().join(',');
+const actionLabel = (
+  action:
+    | Parameters<typeof resolutionActionLabel>[0]
+    | Parameters<typeof orderActionLabel>[0],
+) =>
+  [
+    'CANCEL_ORDER',
+    'APPROVE_RETURN',
+    'REJECT_RETURN',
+    'CONFIRM_RETURN',
+  ].includes(action)
+    ? resolutionActionLabel(
+        action as Parameters<typeof resolutionActionLabel>[0],
+      )
+    : orderActionLabel(action as Parameters<typeof orderActionLabel>[0]);
+function reached(
+  status: string,
+  returnState: string | undefined,
+  request: ReturnType<typeof requestFromJournal>,
+) {
+  if (!isResolution(request))
+    return orderHasReached(
+      status as Parameters<typeof orderHasReached>[0],
+      request.action,
+    );
+  return request.action === 'CANCEL_ORDER'
+    ? status === 'CANCELLED'
+    : status === 'DELIVERED' &&
+        returnState ===
+          (
+            {
+              APPROVE_RETURN: 'APPROVED',
+              REJECT_RETURN: 'REJECTED',
+              CONFIRM_RETURN: 'RECEIVED',
+            } as const
+          )[request.action];
+}
 function browserStorage(): Storage | null {
   try {
     return window.localStorage;
@@ -107,24 +156,22 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
       let changed = false;
       for (const item of read.entries) {
         if (item.actorUid !== now.uid) continue;
-        const existing = next[item.orderId];
+        const storedRequest = requestFromJournal(item);
+        const existing = next[storedRequest.orderId];
         if (existing) {
-          if (existing.attempt.request.operationId !== item.operationId) {
+          if (
+            existing.attempt.request.operationId !== storedRequest.operationId
+          ) {
             setJournalIssue(true);
             return;
           }
           continue;
         }
-        next[item.orderId] = {
+        next[storedRequest.orderId] = {
           actorUid: item.actorUid,
           grantVersion: item.grantVersion,
           scopes: '',
-          attempt: beginOrderAttempt({
-            orderId: item.orderId,
-            action: item.action,
-            expectedRevision: item.expectedRevision,
-            operationId: item.operationId,
-          }),
+          attempt: beginOrderAttempt(storedRequest),
           restored: true,
           refreshed: false,
           phase: 'unconfirmed',
@@ -159,25 +206,21 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
         const next = { ...entriesRef.current };
         for (const item of read.entries) {
           if (item.actorUid !== now.uid) continue;
-          const existing = next[item.orderId];
+          const storedRequest = requestFromJournal(item);
+          const existing = next[storedRequest.orderId];
           if (
             existing &&
-            existing.attempt.request.operationId !== item.operationId
+            existing.attempt.request.operationId !== storedRequest.operationId
           ) {
             setJournalIssue(true);
             return;
           }
           if (!existing)
-            next[item.orderId] = {
+            next[storedRequest.orderId] = {
               actorUid: item.actorUid,
               grantVersion: item.grantVersion,
               scopes: '',
-              attempt: beginOrderAttempt({
-                orderId: item.orderId,
-                action: item.action,
-                expectedRevision: item.expectedRevision,
-                operationId: item.operationId,
-              }),
+              attempt: beginOrderAttempt(storedRequest),
               restored: true,
               refreshed: false,
               phase: 'unconfirmed',
@@ -271,7 +314,11 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
       });
       if (!active(entry, false)) return false;
       if (
-        !orderHasReached(detail.result.order.status, request.action) ||
+        !reached(
+          detail.result.order.status,
+          detail.result.order.returnRequest?.state,
+          request,
+        ) ||
         detail.result.order.revision < request.expectedRevision + 1
       )
         throw new OrderFailure('invalid-response');
@@ -286,7 +333,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
           ...entry,
           phase: 'committed',
           refreshed: true,
-          message: `${orderActionLabel(request.action)} confirmed. The latest order detail has been loaded.`,
+          message: `${actionLabel(request.action)} confirmed. The latest order detail has been loaded.`,
         });
       return true;
     } catch {
@@ -294,7 +341,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
         update(request.orderId, {
           ...entry,
           phase: 'committed-refresh-failed',
-          message: `${orderActionLabel(request.action)} was confirmed, but the latest order detail could not be loaded. Refresh the order.`,
+          message: `${actionLabel(request.action)} was confirmed, but the latest order detail could not be loaded. Refresh the order.`,
         });
       return false;
     }
@@ -306,23 +353,45 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
     update(id, {
       ...entry,
       phase: 'submitting',
-      message: `Confirming ${orderActionLabel(entry.attempt.request.action).toLowerCase()}…`,
+      message: `Confirming ${actionLabel(entry.attempt.request.action).toLowerCase()}…`,
     });
     try {
-      const response = await transitionOrder(entry.attempt.request);
-      if (
-        response.result.orderId !== entry.attempt.request.orderId ||
-        response.result.revision !==
-          entry.attempt.request.expectedRevision + 1 ||
-        response.result.status !==
-          orderActionStatus[entry.attempt.request.action]
-      )
-        throw new OrderFailure('invalid-response');
+      const request = entry.attempt.request;
+      if (isResolution(request)) {
+        const response = await resolveOrder(request);
+        const expected =
+          request.action === 'CANCEL_ORDER'
+            ? null
+            : (
+                {
+                  APPROVE_RETURN: 'APPROVED',
+                  REJECT_RETURN: 'REJECTED',
+                  CONFIRM_RETURN: 'RECEIVED',
+                } as const
+              )[request.action];
+        if (
+          response.result.orderId !== request.orderId ||
+          response.result.revision !== request.expectedRevision + 1 ||
+          response.result.status !==
+            (request.action === 'CANCEL_ORDER' ? 'CANCELLED' : 'DELIVERED') ||
+          response.result.returnState !== expected
+        )
+          throw new OrderFailure('invalid-response');
+      } else {
+        const shipment = orderTransitionRequestSchema.parse(request);
+        const response = await transitionOrder(shipment);
+        if (
+          response.result.orderId !== request.orderId ||
+          response.result.revision !== request.expectedRevision + 1 ||
+          response.result.status !== orderActionStatus[shipment.action]
+        )
+          throw new OrderFailure('invalid-response');
+      }
       if (!active(entry, true)) return;
       const committed = {
         ...entry,
         phase: 'committed' as const,
-        message: `${orderActionLabel(entry.attempt.request.action)} was confirmed. Loading the latest order details…`,
+        message: `${actionLabel(entry.attempt.request.action)} was confirmed. Loading the latest order details…`,
       };
       update(id, committed);
       await refresh(committed);
@@ -386,6 +455,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
     orderId,
     expectedRevision,
     action = 'MARK_PACKED',
+    details,
   ) => {
     const now = current.current.session;
     const retained = Object.fromEntries(
@@ -410,12 +480,31 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
         setJournalIssue(true);
       return;
     }
-    const attempt = beginOrderAttempt({
+    const base = {
       orderId,
       action,
       expectedRevision,
       operationId: crypto.randomUUID(),
-    });
+    };
+    const request = ['CANCEL_ORDER', 'REJECT_RETURN'].includes(action)
+      ? { ...base, reasonCode: details?.reasonCode }
+      : action === 'CONFIRM_RETURN'
+        ? { ...base, disposition: details?.disposition }
+        : base;
+    const parsed = [
+      'CANCEL_ORDER',
+      'APPROVE_RETURN',
+      'REJECT_RETURN',
+      'CONFIRM_RETURN',
+    ].includes(action)
+      ? orderResolutionRequestSchema.safeParse(request)
+      : null;
+    if (parsed && !parsed.success) return;
+    const attempt = beginOrderAttempt(
+      (parsed?.success ? parsed.data : request) as Parameters<
+        typeof beginOrderAttempt
+      >[0],
+    );
     const entry: OrderOperation = {
       actorUid: now.uid,
       grantVersion: now.grantVersion,
@@ -466,16 +555,16 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
       message: 'Checking trusted operation status…',
     });
     try {
-      const response = await reconcileOrderOperation(
-        entry.attempt.request.operationId,
-      );
+      const response = isResolution(entry.attempt.request)
+        ? await reconcileOrderResolution(entry.attempt.request.operationId)
+        : await reconcileOrderOperation(entry.attempt.request.operationId);
       if (!active(entry, false)) return;
       const result = applyOrderRecovery(entry.attempt, response);
       if (result.state === 'COMMITTED') {
         const committed = {
           ...entry,
           phase: 'committed' as const,
-          message: `${orderActionLabel(entry.attempt.request.action)} was confirmed. Loading the latest order details…`,
+          message: `${actionLabel(entry.attempt.request.action)} was confirmed. Loading the latest order details…`,
         };
         update(orderId, committed);
         await refresh(committed);

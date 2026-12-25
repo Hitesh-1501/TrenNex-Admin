@@ -15,7 +15,7 @@ import {
   orderFilterRequest,
   orderMoney,
   orderStatusLabel,
-  orderStatuses,
+  orderFilterStatuses,
   orderTime,
   type OrderFilters,
 } from '../utils/order-view';
@@ -133,7 +133,7 @@ export function OrdersPage() {
               }
             >
               <option value="">All supported statuses</option>
-              {orderStatuses.map((status) => (
+              {orderFilterStatuses.filter(Boolean).map((status) => (
                 <option key={status} value={status}>
                   {orderStatusLabel(status)}
                 </option>

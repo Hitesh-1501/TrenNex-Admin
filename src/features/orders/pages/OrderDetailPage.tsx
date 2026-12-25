@@ -11,6 +11,7 @@ import {
 import {
   orderDetailRequestSchema,
   type OrderAction,
+  type OrderResolutionAction,
   type OrderStatus,
 } from '../schemas/orders.schema';
 import { OrderFailure, orderReadMessage } from '../services/orders.service';
@@ -22,6 +23,7 @@ import {
   orderMoney,
   orderStatusLabel,
   orderTime,
+  resolutionActionLabel,
 } from '../utils/order-view';
 import { useOrderOperations } from '../context/order-operation-context';
 
@@ -29,8 +31,21 @@ type ReviewedOrder = {
   orderNumber: string;
   status: OrderStatus;
   revision: number;
-  action: OrderAction;
+  action: OrderAction | OrderResolutionAction;
 };
+const isResolution = (
+  action: ReviewedOrder['action'],
+): action is OrderResolutionAction =>
+  [
+    'CANCEL_ORDER',
+    'APPROVE_RETURN',
+    'REJECT_RETURN',
+    'CONFIRM_RETURN',
+  ].includes(action);
+const label = (action: ReviewedOrder['action']) =>
+  isResolution(action)
+    ? resolutionActionLabel(action)
+    : orderActionLabel(action);
 
 export function OrderDetailPage() {
   const { orderId = '' } = useParams();
@@ -43,12 +58,14 @@ export function OrderDetailPage() {
   const operations = useOrderOperations();
   const operation = operations.entries[orderId];
   const [reviewed, setReviewed] = useState<ReviewedOrder | null>(null);
+  const [reasonCode, setReasonCode] = useState('');
+  const [disposition, setDisposition] = useState('');
   const confirming = useRef(false);
   const eligible = Boolean(
     session &&
     order &&
     order.revision < Number.MAX_SAFE_INTEGER &&
-    data?.allowedActions.length === 1 &&
+    Boolean(data?.allowedActions.length) &&
     !data.readOnlyReason &&
     !operations.journalIssue &&
     !operation,
@@ -79,13 +96,19 @@ export function OrderDetailPage() {
       !reviewed ||
       !session ||
       !data?.allowedActions.includes(reviewed.action) ||
-      data.readOnlyReason
+      data.readOnlyReason ||
+      (['CANCEL_ORDER', 'REJECT_RETURN'].includes(reviewed.action) &&
+        !reasonCode) ||
+      (reviewed.action === 'CONFIRM_RETURN' && !disposition)
     )
       return;
     confirming.current = true;
     setReviewed(null);
     void operations
-      .start(orderId, reviewed.revision, reviewed.action)
+      .start(orderId, reviewed.revision, reviewed.action, {
+        reasonCode,
+        disposition: disposition as 'RESTOCKABLE' | 'NON_RESTOCKABLE',
+      })
       .finally(() => {
         confirming.current = false;
       });
@@ -102,7 +125,7 @@ export function OrderDetailPage() {
           operation.phase === 'committed-refresh-failed'
             ? operation.attempt.request.action === 'MARK_PACKED'
               ? 'Packing confirmed'
-              : `${orderActionLabel(operation.attempt.request.action)} confirmed`
+              : `${label(operation.attempt.request.action)} confirmed`
             : operation.phase === 'rejected'
               ? operation.attempt.request.action === 'MARK_PACKED'
                 ? 'Packing not completed'
@@ -150,10 +173,21 @@ export function OrderDetailPage() {
                   !result.isError &&
                   result.data &&
                   (operation.phase === 'rejected' ||
-                    (orderHasReached(
-                      result.data.result.order.status,
-                      operation.attempt.request.action,
-                    ) &&
+                    ((isResolution(operation.attempt.request.action)
+                      ? result.data.result.order.status === 'CANCELLED' ||
+                        result.data.result.order.returnRequest?.state ===
+                          (
+                            {
+                              APPROVE_RETURN: 'APPROVED',
+                              REJECT_RETURN: 'REJECTED',
+                              CONFIRM_RETURN: 'RECEIVED',
+                              CANCEL_ORDER: null,
+                            } as const
+                          )[operation.attempt.request.action]
+                      : orderHasReached(
+                          result.data.result.order.status,
+                          operation.attempt.request.action,
+                        )) &&
                       result.data.result.order.revision >=
                         operation.attempt.request.expectedRevision + 1))
                 )
@@ -166,7 +200,12 @@ export function OrderDetailPage() {
         )}
         {operation.phase === 'committed' &&
           order &&
-          orderHasReached(order.status, operation.attempt.request.action) && (
+          (isResolution(operation.attempt.request.action)
+            ? order.status === 'CANCELLED' || Boolean(order.returnRequest)
+            : orderHasReached(
+                order.status,
+                operation.attempt.request.action,
+              )) && (
             <Button variant="ghost" onClick={() => operations.dismiss(orderId)}>
               Dismiss confirmation
             </Button>
@@ -252,19 +291,28 @@ export function OrderDetailPage() {
             {eligible && (
               <div className="order-action-area">
                 <p>Review and confirm the next trusted lifecycle step.</p>
-                <Button
-                  onClick={() =>
-                    setReviewed({
-                      orderNumber: order.orderNumber,
-                      status: order.status,
-                      revision: order.revision,
-                      action: data.allowedActions[0],
-                    })
-                  }
-                >
-                  Mark as{' '}
-                  {orderActionLabel(data.allowedActions[0]).toLowerCase()}
-                </Button>
+                {data.allowedActions.map((action) => (
+                  <Button
+                    key={action}
+                    variant={
+                      action === 'CANCEL_ORDER' || action === 'REJECT_RETURN'
+                        ? 'secondary'
+                        : 'primary'
+                    }
+                    onClick={() => {
+                      setReasonCode('');
+                      setDisposition('');
+                      setReviewed({
+                        orderNumber: order.orderNumber,
+                        status: order.status,
+                        revision: order.revision,
+                        action,
+                      });
+                    }}
+                  >
+                    {label(action)}
+                  </Button>
+                ))}
               </div>
             )}
             <dl className="order-facts">
@@ -303,7 +351,7 @@ export function OrderDetailPage() {
             title={
               reviewed?.action === 'MARK_PACKED'
                 ? 'Confirm packing'
-                : `Confirm ${reviewed ? orderActionLabel(reviewed.action).toLowerCase() : 'transition'}`
+                : `Confirm ${reviewed ? label(reviewed.action).toLowerCase() : 'transition'}`
             }
             description="Review the current order and confirm the next lifecycle step."
           >
@@ -316,7 +364,13 @@ export function OrderDetailPage() {
                 Status:{' '}
                 <strong>
                   {reviewed
-                    ? `${orderStatusLabel(reviewed.status)} → ${orderStatusLabel(orderActionStatus[reviewed.action])}`
+                    ? `${orderStatusLabel(reviewed.status)} → ${
+                        isResolution(reviewed.action)
+                          ? reviewed.action === 'CANCEL_ORDER'
+                            ? 'Cancelled'
+                            : label(reviewed.action)
+                          : orderStatusLabel(orderActionStatus[reviewed.action])
+                      }`
                     : ''}
                 </strong>
               </p>
@@ -324,6 +378,50 @@ export function OrderDetailPage() {
                 This simulated lifecycle update does not verify payment
                 collection or change the original price.
               </p>
+              {reviewed &&
+                ['CANCEL_ORDER', 'REJECT_RETURN'].includes(reviewed.action) && (
+                  <label>
+                    Reason
+                    <select
+                      className="field"
+                      value={reasonCode}
+                      onChange={(event) => setReasonCode(event.target.value)}
+                    >
+                      <option value="">Select a reason</option>
+                      {(reviewed.action === 'CANCEL_ORDER'
+                        ? [
+                            'CHANGED_MIND',
+                            'ORDER_MISTAKE',
+                            'OTHER',
+                            'UNFULFILLABLE',
+                          ]
+                        : ['INELIGIBLE', 'DAMAGED', 'OTHER']
+                      ).map((code) => (
+                        <option key={code} value={code}>
+                          {orderStatusLabel(code as typeof order.status)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              {reviewed?.action === 'CONFIRM_RETURN' && (
+                <label>
+                  Resale disposition
+                  <select
+                    className="field"
+                    value={disposition}
+                    onChange={(event) => setDisposition(event.target.value)}
+                  >
+                    <option value="">Select disposition</option>
+                    <option value="RESTOCKABLE">
+                      Eligible for resale and restock
+                    </option>
+                    <option value="NON_RESTOCKABLE">
+                      Damaged or not eligible for resale
+                    </option>
+                  </select>
+                </label>
+              )}
               {!unchanged && (
                 <p role="alert" className="catalog-error">
                   The order changed while this confirmation was open. Close and
@@ -334,17 +432,87 @@ export function OrderDetailPage() {
                 <Button variant="secondary" onClick={() => setReviewed(null)}>
                   Cancel
                 </Button>
-                <Button disabled={!unchanged} onClick={confirmTransition}>
+                <Button
+                  disabled={
+                    !unchanged ||
+                    (reviewed &&
+                      ['CANCEL_ORDER', 'REJECT_RETURN'].includes(
+                        reviewed.action,
+                      ) &&
+                      !reasonCode) ||
+                    (reviewed?.action === 'CONFIRM_RETURN' && !disposition)
+                  }
+                  onClick={confirmTransition}
+                >
                   Confirm{' '}
                   {reviewed?.action === 'MARK_PACKED'
                     ? 'packing'
                     : reviewed
-                      ? orderActionLabel(reviewed.action).toLowerCase()
+                      ? label(reviewed.action).toLowerCase()
                       : 'transition'}
                 </Button>
               </div>
             </div>
           </CatalogDialog>
+
+          {(order.cancellation ||
+            order.returnRequest ||
+            order.simulatedRefund) && (
+            <section
+              className="surface order-panel"
+              aria-label="Cancellation and return"
+            >
+              <h2>Cancellation and return</h2>
+              {order.cancellation && (
+                <p>
+                  Cancelled {orderTime(order.cancellation.cancelledAt)}
+                  {order.cancellation.reasonCode
+                    ? ` · ${orderStatusLabel(order.cancellation.reasonCode)}`
+                    : ''}
+                </p>
+              )}
+              {order.returnRequest && (
+                <dl className="order-facts">
+                  <div>
+                    <dt>Return state</dt>
+                    <dd>{orderStatusLabel(order.returnRequest.state)}</dd>
+                  </div>
+                  <div>
+                    <dt>Requested</dt>
+                    <dd>{orderTime(order.returnRequest.requestedAt)}</dd>
+                  </div>
+                  <div>
+                    <dt>Decision</dt>
+                    <dd>{orderTime(order.returnRequest.decidedAt)}</dd>
+                  </div>
+                  <div>
+                    <dt>Received</dt>
+                    <dd>{orderTime(order.returnRequest.receivedAt)}</dd>
+                  </div>
+                  <div>
+                    <dt>Restocked</dt>
+                    <dd>
+                      {order.returnRequest.restocked
+                        ? 'Yes, after receipt'
+                        : 'No'}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+              {order.simulatedRefund && (
+                <div className="catalog-note">
+                  <strong>Simulated refund record</strong>
+                  <p>
+                    {order.simulatedRefund.status ===
+                    'NOT_APPLICABLE_UNPAID_COD'
+                      ? 'No monetary refund applies to this unpaid COD cancellation.'
+                      : `Collection is unverified. A potential amount of ${orderMoney(order.simulatedRefund.eligibleMinor)} is shown for simulation only.`}
+                  </p>
+                  <p>No money has been transferred or verified as collected.</p>
+                </div>
+              )}
+            </section>
+          )}
 
           <section
             className="surface order-panel"
@@ -516,7 +684,10 @@ export function OrderDetailPage() {
                       <span>
                         {event.type === 'PACKED'
                           ? 'Order packed'
-                          : 'Simulated order progress'}{' '}
+                          : event.type === 'CANCELLED' ||
+                              event.type.startsWith('RETURN_')
+                            ? 'Recorded order decision'
+                            : 'Simulated order progress'}{' '}
                         · {orderTime(event.occurredAt)}
                       </span>
                     </li>

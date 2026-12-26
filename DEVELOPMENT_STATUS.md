@@ -2,7 +2,7 @@
 
 ## C7.5 cancellation and return UI — local verification
 
-The Orders feature adds strict resolution DTOs, cancellation/return filters and controls, reason/disposition dialogs, simulated refund display and durable exact-request reconciliation. It preserves older unresolved operation journals and actor/grant isolation. Backend and Android results are recorded in the companion C7.5 implementation report. Actual authenticated browser and device acceptance, hosted Node 22 CI and staging deployment remain pending for C7.8. C7.6 has not started.
+The Orders feature adds strict resolution DTOs, cancellation/return filters and controls, reason/disposition dialogs, simulated refund display and durable exact-request reconciliation. It preserves older unresolved operation journals and actor/grant isolation. The full Web suite passed 363 tests with two emulator-only skips; typecheck, lint, format and build passed. Actual Web SDK Admin cancellation/replay/reconciliation and revoked-grant runs passed against guarded `demo-trennex` emulators. Backend and Android results are recorded in the companion C7.5 implementation report. Authenticated browser and device acceptance, hosted Node 22 CI and staging deployment remain pending for C7.8. C7.6 has not started.
 
 ## C7.4 shipment and delivery — local implementation
 

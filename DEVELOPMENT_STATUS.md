@@ -1,5 +1,9 @@
 # TrenNex Admin development status
 
+## C7.6 reviews compatibility — local checkpoint
+
+No Web runtime source changed. The existing `reviews` grant has no moderation route. The new pending verified review and its purchase evidence are backend private; direct Web Firestore reads remain prohibited. C7.7 must introduce scoped trusted moderation APIs, allowlisted public projections and idempotent aggregate updates. Web `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build` and `git diff --check` exited 0. The final full suite exited 0 with 363 passed, 2 skipped and 0 failed across 54 files; an earlier sandboxed run encountered `EPERM` while reading existing dependencies. The companion backend C7.6 report records implementation and other test evidence. Browser acceptance, hosted Node 22 and staging deployment remain C7.8 gates.
+
 ## C7.5 cancellation and return UI — local verification
 
 The Orders feature adds strict resolution DTOs, cancellation/return filters and controls, reason/disposition dialogs, simulated refund display and durable exact-request reconciliation. It preserves older unresolved operation journals and actor/grant isolation. The full Web suite passed 363 tests with two emulator-only skips; typecheck, lint, format and build passed. Actual Web SDK Admin cancellation/replay/reconciliation and revoked-grant runs passed against guarded `demo-trennex` emulators. Backend and Android results are recorded in the companion C7.5 implementation report. Authenticated browser and device acceptance, hosted Node 22 CI and staging deployment remain pending for C7.8. C7.6 has not started.

@@ -1,5 +1,7 @@
 # TrenNex Admin — Milestone C development roadmap
 
+> **C7.6 compatibility:** The Web Admin retains its `reviews` permission with no review UI or direct private-data reads. C7.7 will implement trusted moderation against the new private PENDING review contract; C7.8 remains the consolidated acceptance and release gate.
+
 > **C7.5 local implementation:** Orders cancellation, returns, simulated refund presentation and exact operation recovery are implemented locally with strict trusted contracts. See the backend C7.5 report for verification and limitations. C7.6 customer reviews, C7.7 moderation and C7.8 consolidated acceptance/release remain open; earlier checkpoints below are historical.
 
 > **C7.4 local implementation:** Orders listing, detail, actions, strict responses and recovery now support simulated shipment through delivery. C7.5–C7.7 functionality and C7.8 consolidated acceptance and release remain open. See the companion backend C7.4 report; historical notes below remain unchanged.

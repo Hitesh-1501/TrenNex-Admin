@@ -1,5 +1,9 @@
 # TrenNex Admin plan
 
+## C7.6 trusted reviews — compatibility checkpoint
+
+The companion backend/Android repository adds private customer review callables and pending moderation records. Web Admin's existing `reviews` permission remains a grant scope only; no direct review reads or moderation UI are added. C7.7 will use trusted scoped moderation APIs and public projections. See the companion `C7_6_TRUSTED_CUSTOMER_REVIEW_IMPLEMENTATION.md`. C7.8 owns consolidated browser acceptance and staging release.
+
 ## C7.5 local implementation — locally verified
 
 Orders now presents trusted cancellation and return actions, reason/disposition confirmations, status filters, lifecycle events and simulated refund summaries. The existing project/actor-bound durable recovery flow includes exact C7.5 request identity while retaining older packing and shipment entries. Backend and Android changes are recorded in the companion `C7_5_CANCELLATION_RETURNS_AND_SIMULATED_REFUNDS_IMPLEMENTATION.md`. Manual browser acceptance and staging release remain deferred to C7.8. Earlier checkpoints below are historical.

@@ -1,5 +1,9 @@
 # TrenNex Admin architecture
 
+## C7.6 review boundary for C7.7
+
+The backend stores customer submissions in `trustedCustomerReviews/{reviewId}` with a deterministic purchase-item identity, private purchase evidence, `PENDING` initial status and revision 1. `customerReviewOperations/{operationId}` holds exact submission recovery evidence. Firestore Rules deny client reads and writes to both collections. Web Admin's existing `reviews` scope does not grant direct access or mutation; C7.7 must expose only reviewed, scoped callable projections and moderation transactions. No C7.6 Web feature files or public review aggregate changes are introduced.
+
 ## C7.4 Orders feature contract — local implementation
 
 `features/orders` owns strict order and shipment schemas, the callable service, scoped Query hooks, list and detail pages, and the durable operation provider. The shared shell provides authentication and grants; the Orders provider checks current actor and grant while the trusted backend remains authoritative for revision and transition policy. The existing journal v1 stores only actor, project, order, action, revision and operation ID; MARK_PACKED records remain readable after extending its action enum. The detail response may include a validated simulated shipment and customer-safe event summaries. The Web feature does not read order Firestore documents directly. The backend C7.4 report contains the lifecycle matrix and callable payloads. Earlier architecture sections below are historical snapshots.

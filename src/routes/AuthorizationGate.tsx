@@ -12,6 +12,7 @@ import { CategoriesPage } from '@/features/categories';
 import { BrandsPage } from '@/features/brands';
 import { ProductsPage, ProductDetailPage } from '@/features/products';
 import { MediaPage } from '@/features/media';
+import { ReviewsPage, ReviewDetailPage } from '@/features/reviews';
 import { InventoryPage } from '@/features/inventory';
 import {
   OrderDetailPage,
@@ -83,6 +84,22 @@ export function AuthorizationGate() {
           element={
             <PermissionGate permission="orders">
               <OrdersPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/reviews"
+          element={
+            <PermissionGate permission="reviews">
+              <ReviewsPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/reviews/:reviewId"
+          element={
+            <PermissionGate permission="reviews">
+              <ReviewDetailPage />
             </PermissionGate>
           }
         />

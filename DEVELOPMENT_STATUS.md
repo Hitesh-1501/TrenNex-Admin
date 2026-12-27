@@ -1,5 +1,9 @@
 # TrenNex Admin development status
 
+## C7.7 review moderation — local checkpoint
+
+Reviews list/detail and confirmation actions use trusted `reviews`-scoped callables. Read errors remain separate from mutation reconciliation; uncertain attempts persist under exact project, actor and grant identity and restored entries only reconcile. The actual Web SDK-to-`demo-trennex` moderation integration passed. Final Web `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build` and `git diff --check` exited 0; the full suite passed 367 tests, skipped three emulator-only tests and failed none across 56 files. The companion backend C7.7 report records the remaining security/performance cases and the 49 Rules, 122 Functions, 38 Android and seven guard test results. Authenticated browser acceptance, hosted Node 22 and staging deployment remain pending for C7.8.
+
 ## C7.6 reviews compatibility — local checkpoint
 
 No Web runtime source changed. The existing `reviews` grant has no moderation route. The new pending verified review and its purchase evidence are backend private; direct Web Firestore reads remain prohibited. C7.7 must introduce scoped trusted moderation APIs, allowlisted public projections and idempotent aggregate updates. Web `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build` and `git diff --check` exited 0. The final full suite exited 0 with 363 passed, 2 skipped and 0 failed across 54 files; an earlier sandboxed run encountered `EPERM` while reading existing dependencies. The companion backend C7.6 report records implementation and other test evidence. Browser acceptance, hosted Node 22 and staging deployment remain C7.8 gates.

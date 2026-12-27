@@ -2,6 +2,7 @@ import {
   Boxes,
   ChartNoAxesCombined,
   ClipboardList,
+  Star,
   FolderOpen,
   GalleryVerticalEnd,
   LayoutDashboard,
@@ -79,6 +80,13 @@ export const navigation: NavigationGroup[] = [
         icon: ClipboardList,
         milestone: 'C7',
         permission: 'orders',
+      },
+      {
+        label: 'Reviews',
+        path: '/reviews',
+        icon: Star,
+        milestone: 'C7',
+        permission: 'reviews',
       },
       {
         label: 'Promotions',

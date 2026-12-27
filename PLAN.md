@@ -1,5 +1,9 @@
 # TrenNex Admin plan
 
+## C7.7 trusted review moderation — local implementation
+
+Protected Reviews routes now use scoped Admin callables, strict DTO validation, bounded list filters and pagination, confirmation reasons and a project/actor/grant-bound durable recovery journal. Backend moderation and Android publication are described in the companion C7.7 report. Manual browser acceptance, hosted Node 22 and reviewed staging release remain C7.8 gates.
+
 ## C7.6 trusted reviews — compatibility checkpoint
 
 The companion backend/Android repository adds private customer review callables and pending moderation records. Web Admin's existing `reviews` permission remains a grant scope only; no direct review reads or moderation UI are added. C7.7 will use trusted scoped moderation APIs and public projections. See the companion `C7_6_TRUSTED_CUSTOMER_REVIEW_IMPLEMENTATION.md`. C7.8 owns consolidated browser acceptance and staging release.

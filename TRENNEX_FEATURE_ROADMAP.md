@@ -1,5 +1,9 @@
 # TrenNex Admin — Milestone C development roadmap
 
+> **C7.8 continuation:** The normal Web Admin has an explicit local demo-emulator mode with browser-observed synthetic sign-in and protected empty routes. Owner order/review workflows and staging remain unaccepted. Backend review reconciliation has local emulator evidence, while the old writer barrier and trusted release evidence remain blockers. C7 and major Milestone C stay open.
+
+> **C7.8 local checkpoint:** Web functional code is unchanged and its full 367-pass suite is green locally. The companion backend/Android adds bounded review eligibility and public paging, while release infrastructure remains blocked. Browser/device acceptance, hosted CI, trusted old-writer barrier, aggregate reconciliation and reviewed staging migration remain open. Do not mark C7 or major Milestone C complete.
+
 > **C7.7 local source:** Protected Admin Reviews list/detail, strict service contracts, trusted moderation confirmation and durable exact-operation recovery are implemented. The companion backend C7.7 report records integration evidence and open cases. C7.8 consolidated browser/device acceptance and approved staging release remain open.
 
 > **C7.6 compatibility:** The Web Admin retains its `reviews` permission with no review UI or direct private-data reads. C7.7 will implement trusted moderation against the new private PENDING review contract; C7.8 remains the consolidated acceptance and release gate.

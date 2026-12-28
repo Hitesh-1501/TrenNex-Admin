@@ -30,11 +30,16 @@ const descriptions: Record<string, string> = {
 };
 
 export default function App() {
-  let mode: 'local-preview' | 'staging-foundation';
+  let mode: 'local-preview' | 'staging-foundation' | 'demo-emulator';
   let setupMessage =
     'The staging Web configuration is invalid. Contact the administrator.';
   try {
     mode = resolveEnvironment(import.meta.env).mode;
+    if (
+      mode === 'demo-emulator' &&
+      !['localhost', '127.0.0.1'].includes(window.location.hostname)
+    )
+      throw new Error('Demo emulator requires a loopback browser origin.');
     resolveAppCheckConfig(import.meta.env, {
       isDev: import.meta.env.DEV,
       origin: window.location.origin,
@@ -50,7 +55,7 @@ export default function App() {
       </div>
     );
   }
-  if (mode === 'staging-foundation') {
+  if (mode === 'staging-foundation' || mode === 'demo-emulator') {
     return (
       <Suspense
         fallback={

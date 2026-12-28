@@ -1,5 +1,13 @@
 # TrenNex Admin development status
 
+## C7.8 normal-app demo emulator mode — local browser verified
+
+The actual Web Admin now supports `npm run dev:emulator` with exact `demo-trennex`, fixed loopback Auth/Functions/Storage connections, existing authentication and scoped grant checks, disabled demo App Check, and visible `LOCAL EMULATOR` identification. The synthetic fixture in the backend creates a local scoped Admin. An in-app browser signed in and loaded protected dashboard v3, Orders and Reviews empty states. The normal Web SDK service integration passed separately. The first full regression found three stale test fixtures that omitted the now-required staging identity; those fixtures were corrected without relaxing runtime validation. Typecheck, lint, format and build passed; final full test result is in the backend C7.8 report. Real order/review browser flows, hosted Node 22 and staging acceptance remain pending. No live Firebase or Git mutation occurred.
+
+## C7.8 local integration checkpoint — no staging acceptance
+
+Web functional source was unchanged. `npm run typecheck`, `npm run lint`, `npm run format` and `npm run build` exited 0. The final full `npm test -- --no-file-parallelism --reporter=dot` run exited 0 with 367 passed, three skipped and zero failed across 56 files. An earlier sandboxed run had one dependency import `EPERM`; rerunning with local dependency access passed. Browser-level authenticated acceptance, hosted Node 22 and staging verification remain pending. The companion backend C7.8 report records the release blockers; C7 and major Milestone C remain open.
+
 ## C7.7 review moderation — local checkpoint
 
 Reviews list/detail and confirmation actions use trusted `reviews`-scoped callables. Read errors remain separate from mutation reconciliation; uncertain attempts persist under exact project, actor and grant identity and restored entries only reconcile. The actual Web SDK-to-`demo-trennex` moderation integration passed. Final Web `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build` and `git diff --check` exited 0; the full suite passed 367 tests, skipped three emulator-only tests and failed none across 56 files. The companion backend C7.7 report records the remaining security/performance cases and the 49 Rules, 122 Functions, 38 Android and seven guard test results. Authenticated browser acceptance, hosted Node 22 and staging deployment remain pending for C7.8.

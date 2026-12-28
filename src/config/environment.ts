@@ -1,6 +1,7 @@
 import type { FirebaseOptions } from 'firebase/app';
 
 export const STAGING_PROJECT_ID = 'trennex-staging-ebbeb';
+export const DEMO_PROJECT_ID = 'demo-trennex';
 
 export type PreviewEnvironment = Readonly<{
   mode: 'local-preview';
@@ -22,7 +23,16 @@ export type StagingEnvironment = Readonly<{
   >;
 }>;
 
-export type WebEnvironment = PreviewEnvironment | StagingEnvironment;
+export type DemoEnvironment = Readonly<{
+  mode: 'demo-emulator';
+  firebaseEnabled: true;
+  privilegedOperationsEnabled: false;
+  authenticated: false;
+  firebase: Readonly<FirebaseOptions>;
+}>;
+
+export type WebEnvironment =
+  PreviewEnvironment | StagingEnvironment | DemoEnvironment;
 
 const previewEnvironment: PreviewEnvironment = Object.freeze({
   mode: 'local-preview',
@@ -41,6 +51,27 @@ export function resolveEnvironment(
 ): WebEnvironment {
   const mode = value(raw, 'VITE_PREVIEW_MODE') || 'local';
   if (mode === 'local') return previewEnvironment;
+  if (mode === 'emulator') {
+    if (
+      raw.DEV !== true ||
+      value(raw, 'VITE_FIREBASE_PROJECT_ID') !== DEMO_PROJECT_ID
+    )
+      throw new Error('Demo emulator configuration is unavailable or invalid.');
+    return Object.freeze({
+      mode: 'demo-emulator',
+      firebaseEnabled: true,
+      privilegedOperationsEnabled: false,
+      authenticated: false,
+      firebase: Object.freeze({
+        projectId: DEMO_PROJECT_ID,
+        apiKey: 'demo-local-only',
+        authDomain: `${DEMO_PROJECT_ID}.firebaseapp.com`,
+        appId: '1:123456789:web:demo123456789',
+        messagingSenderId: '123456789',
+        storageBucket: `${DEMO_PROJECT_ID}.firebasestorage.app`,
+      }),
+    });
+  }
   if (mode !== 'staging')
     throw new Error('Unsupported TrenNex Admin environment.');
 

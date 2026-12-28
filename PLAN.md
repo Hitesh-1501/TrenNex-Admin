@@ -1,5 +1,13 @@
 # TrenNex Admin plan
 
+## C7.8 normal app local testing available
+
+Run `npm run dev:emulator` against the guarded `demo-trennex` Auth/Firestore/Functions/Storage emulators and synthetic grant fixture. The real protected dashboard, Orders and Reviews routes loaded with synthetic admin sign-in. This enables owner-assisted local workflows; substantive browser acceptance and staging release remain open. The companion C7.8 report records review reconciliation and unresolved release barriers.
+
+## C7.8 local integration checkpoint — release blocked
+
+The Web Admin functional source is unchanged. Its C7.7 Orders, Reviews and dashboard contracts remain locally testable; the companion backend/Android repository adds batch customer review eligibility and Android public review paging. The C7.8 report documents the unresolved old-writer barrier, trusted attestation and live evidence collector, rating reconciliation and owner acceptance gates. The C7 staging workflows remain disabled.
+
 ## C7.7 trusted review moderation — local implementation
 
 Protected Reviews routes now use scoped Admin callables, strict DTO validation, bounded list filters and pagination, confirmation reasons and a project/actor/grant-bound durable recovery journal. Backend moderation and Android publication are described in the companion C7.7 report. Manual browser acceptance, hosted Node 22 and reviewed staging release remain C7.8 gates.

@@ -4,6 +4,15 @@ import { getStagingFirebaseApp } from '@/lib/firebase/app';
 import { initializeStagingAppCheck } from '@/lib/firebase/app-check';
 import { createStagingAuthClient } from '@/features/auth/services/auth.service';
 
+const staging = {
+  VITE_PREVIEW_MODE: 'staging',
+  VITE_FIREBASE_PROJECT_ID: 'trennex-staging-ebbeb',
+  VITE_FIREBASE_API_KEY: 'AIza' + 'x'.repeat(25),
+  VITE_FIREBASE_AUTH_DOMAIN: 'trennex-staging-ebbeb.firebaseapp.com',
+  VITE_FIREBASE_APP_ID: '1:123456:web:abcdef1234',
+  VITE_FIREBASE_MESSAGING_SENDER_ID: '123456',
+};
+
 vi.mock('@/lib/firebase/app', () => ({ getStagingFirebaseApp: vi.fn() }));
 vi.mock('@/lib/firebase/app-check', () => ({
   initializeStagingAppCheck: vi.fn(async () => null),
@@ -39,9 +48,7 @@ describe('Firebase Auth service initialization', () => {
     vi.mocked(getStagingFirebaseApp).mockResolvedValueOnce({
       name: 'trennex-admin-staging',
     } as FirebaseApp);
-    const client = await createStagingAuthClient({
-      VITE_PREVIEW_MODE: 'staging',
-    });
+    const client = await createStagingAuthClient(staging);
     const sdk = await import('firebase/auth');
     expect(sdk.initializeAuth).toHaveBeenCalledWith(expect.anything(), {
       persistence: sdk.browserSessionPersistence,

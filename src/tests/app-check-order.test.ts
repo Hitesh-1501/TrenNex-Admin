@@ -6,6 +6,14 @@ import { getStagingFirebaseAuth } from '@/lib/firebase/auth';
 import { getStagingFirebaseFunctions } from '@/lib/firebase/functions';
 
 const order: string[] = [];
+const staging = {
+  VITE_PREVIEW_MODE: 'staging',
+  VITE_FIREBASE_PROJECT_ID: 'trennex-staging-ebbeb',
+  VITE_FIREBASE_API_KEY: 'AIza' + 'x'.repeat(25),
+  VITE_FIREBASE_AUTH_DOMAIN: 'trennex-staging-ebbeb.firebaseapp.com',
+  VITE_FIREBASE_APP_ID: '1:123456:web:abcdef1234',
+  VITE_FIREBASE_MESSAGING_SENDER_ID: '123456',
+};
 vi.mock('@/lib/firebase/app', () => ({ getStagingFirebaseApp: vi.fn() }));
 vi.mock('@/lib/firebase/app-check', () => ({
   initializeStagingAppCheck: vi.fn(),
@@ -39,12 +47,12 @@ beforeEach(() => {
 
 describe('Firebase service ordering', () => {
   it('initializes App Check before Auth SDK access', async () => {
-    await getStagingFirebaseAuth({ VITE_PREVIEW_MODE: 'staging' });
+    await getStagingFirebaseAuth(staging);
     expect(order).toEqual(['app-check', 'app', 'auth']);
   });
 
   it('initializes App Check before Functions SDK access', async () => {
-    await getStagingFirebaseFunctions({ VITE_PREVIEW_MODE: 'staging' });
+    await getStagingFirebaseFunctions(staging);
     expect(order).toEqual(['app-check', 'app', 'functions']);
   });
 });

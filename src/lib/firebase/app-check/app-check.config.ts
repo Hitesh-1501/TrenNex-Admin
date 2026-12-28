@@ -37,6 +37,21 @@ export function resolveAppCheckConfig(
       debug: false,
     };
 
+  if (environment.mode === 'demo-emulator') {
+    if (
+      flag(raw, 'VITE_FIREBASE_APP_CHECK_ENABLED') ||
+      flag(raw, 'VITE_FIREBASE_APP_CHECK_DEBUG') ||
+      'VITE_FIREBASE_APP_CHECK_DEBUG_TOKEN' in raw
+    )
+      throw new AppCheckSetupError();
+    return {
+      enabled: false,
+      provider: 'recaptcha-enterprise',
+      siteKey: '',
+      debug: false,
+    };
+  }
+
   if ('VITE_FIREBASE_APP_CHECK_DEBUG_TOKEN' in raw)
     throw new AppCheckSetupError();
   const enabled = flag(raw, 'VITE_FIREBASE_APP_CHECK_ENABLED');

@@ -1,7 +1,6 @@
 import type { FirebaseApp, FirebaseOptions } from 'firebase/app';
 import { resolveEnvironment } from '@/config/environment';
 
-const APP_NAME = 'trennex-admin-staging';
 type FirebaseAppModule = Pick<
   typeof import('firebase/app'),
   'getApps' | 'initializeApp'
@@ -17,7 +16,8 @@ function sameConfig(
     existing.apiKey === expected.apiKey &&
     existing.authDomain === expected.authDomain &&
     existing.appId === expected.appId &&
-    existing.messagingSenderId === expected.messagingSenderId
+    existing.messagingSenderId === expected.messagingSenderId &&
+    existing.storageBucket === expected.storageBucket
   );
 }
 
@@ -28,12 +28,16 @@ export async function getStagingFirebaseApp(
 ): Promise<FirebaseApp | null> {
   const environment = resolveEnvironment(raw);
   if (environment.mode === 'local-preview') return null;
+  const appName =
+    environment.mode === 'demo-emulator'
+      ? 'trennex-admin-demo'
+      : 'trennex-admin-staging';
 
   if (!pendingInitialization) {
     pendingInitialization = (async () => {
       const sdk = await loadSdk();
-      const existing = sdk.getApps().find((app) => app.name === APP_NAME);
-      return existing ?? sdk.initializeApp(environment.firebase, APP_NAME);
+      const existing = sdk.getApps().find((app) => app.name === appName);
+      return existing ?? sdk.initializeApp(environment.firebase, appName);
     })();
   }
 

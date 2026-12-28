@@ -32,6 +32,26 @@ function sdkFixture(existing: FirebaseApp[] = []) {
 }
 
 describe('Firebase Web configuration', () => {
+  it('accepts only an explicit development demo project for local emulator mode', () => {
+    const demo = {
+      DEV: true,
+      VITE_PREVIEW_MODE: 'emulator',
+      VITE_FIREBASE_PROJECT_ID: 'demo-trennex',
+    };
+    const environment = resolveEnvironment(demo);
+    expect(environment.mode).toBe('demo-emulator');
+    if (environment.mode !== 'demo-emulator')
+      throw new Error('Missing demo mode');
+    expect(environment.firebase.projectId).toBe('demo-trennex');
+    expect(environment.firebase.apiKey).toBe('demo-local-only');
+    for (const invalid of [
+      { ...demo, DEV: false },
+      { ...demo, VITE_FIREBASE_PROJECT_ID: 'trennex-staging-ebbeb' },
+      { ...demo, VITE_FIREBASE_PROJECT_ID: 'trennex-ebbeb' },
+      { ...demo, VITE_FIREBASE_PROJECT_ID: 'demo-trennex-other' },
+    ])
+      expect(() => resolveEnvironment(invalid)).toThrow();
+  });
   it('defaults to a disconnected preview without a Firebase identity', () => {
     expect(resolveEnvironment({})).toEqual(environment);
     expect(resolveEnvironment({ VITE_PREVIEW_MODE: 'local' })).toEqual(

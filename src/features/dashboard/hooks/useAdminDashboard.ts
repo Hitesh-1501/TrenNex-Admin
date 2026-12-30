@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
 import { fetchAdminDashboard } from '../services/dashboard.service';
@@ -20,7 +20,7 @@ export function useAdminDashboard(options: DashboardOptions) {
   const hasMetrics = session ? permittedSections(session).length > 0 : false;
   const query = useQuery({
     queryKey: session
-      ? dashboardIdentity(session, STAGING_PROJECT_ID, options)
+      ? dashboardIdentity(session, ACTIVE_PROJECT_ID, options)
       : ['adminDashboard', 'inactive'],
     enabled: Boolean(session && hasMetrics),
     queryFn: ({ signal }) => {

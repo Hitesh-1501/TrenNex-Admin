@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
 import { CatalogFailure, catalogOwner } from '@/lib/catalog/catalog';
@@ -36,7 +36,7 @@ export function useBanners(filters: BannerFilters) {
     queryKey: session
       ? [
           'adminMarketing',
-          STAGING_PROJECT_ID,
+          ACTIVE_PROJECT_ID,
           catalogOwner(session),
           'banners',
           filters,
@@ -56,7 +56,7 @@ export function useBanner(bannerId: string | null) {
     queryKey: session
       ? [
           'adminMarketing',
-          STAGING_PROJECT_ID,
+          ACTIVE_PROJECT_ID,
           catalogOwner(session),
           'banner',
           bannerId,
@@ -78,7 +78,7 @@ export function useBannerDestinations(
     queryKey: session
       ? [
           'adminMarketing',
-          STAGING_PROJECT_ID,
+          ACTIVE_PROJECT_ID,
           catalogOwner(session),
           'destinations',
           type,

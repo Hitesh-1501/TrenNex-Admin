@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuthorization } from '@/features/authorization';
 import { catalogKey, CatalogFailure } from '@/lib/catalog/catalog';
 import { useProductSession } from '../../hooks/useProducts';
@@ -21,7 +21,7 @@ export function useVariants(
   const { failClosed } = useAuthorization();
   const query = useQuery({
     queryKey: session
-      ? catalogKey(session, STAGING_PROJECT_ID, 'products', [
+      ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [
           'variants',
           productId,
           active,
@@ -62,7 +62,7 @@ export function useVariants(
       await Promise.all([
         client.invalidateQueries({
           queryKey: session
-            ? catalogKey(session, STAGING_PROJECT_ID, 'products', [])
+            ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [])
             : ['adminCatalog'],
         }),
         client.invalidateQueries({ queryKey: ['adminDashboard'] }),
@@ -88,7 +88,7 @@ export function useVariant(productId: string, variantId: string | null) {
   const { failClosed } = useAuthorization();
   const query = useQuery({
     queryKey: session
-      ? catalogKey(session, STAGING_PROJECT_ID, 'products', [
+      ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [
           'variant',
           productId,
           variantId,

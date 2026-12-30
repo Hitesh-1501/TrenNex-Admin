@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
 import {
@@ -35,7 +35,7 @@ export function useOrderList(filters: Omit<OrderListRequest, 'cursor'>) {
   const session = useOrderSession();
   const query = useInfiniteQuery({
     queryKey: session
-      ? orderKey(session, STAGING_PROJECT_ID, 'list', filters)
+      ? orderKey(session, ACTIVE_PROJECT_ID, 'list', filters)
       : ['adminOrders', 'inactive', 'list'],
     enabled: Boolean(session),
     initialPageParam: '' as string,
@@ -58,7 +58,7 @@ export function useOrderDetail(orderId: string | null) {
   const query = useQuery({
     queryKey:
       session && orderId
-        ? orderKey(session, STAGING_PROJECT_ID, 'detail', orderId)
+        ? orderKey(session, ACTIVE_PROJECT_ID, 'detail', orderId)
         : ['adminOrders', 'inactive', 'detail'],
     enabled: Boolean(session && orderId),
     queryFn: ({ signal }) => getOrder(orderId!, signal),
@@ -74,7 +74,7 @@ export function useOrderEvents(orderId: string | null) {
   const query = useInfiniteQuery({
     queryKey:
       session && orderId
-        ? orderKey(session, STAGING_PROJECT_ID, 'events', orderId)
+        ? orderKey(session, ACTIVE_PROJECT_ID, 'events', orderId)
         : ['adminOrders', 'inactive', 'events'],
     enabled: Boolean(session && orderId),
     initialPageParam: '' as string,

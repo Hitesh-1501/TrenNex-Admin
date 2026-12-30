@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuthorization } from '@/features/authorization';
 import { catalogKey, CatalogFailure } from '@/lib/catalog/catalog';
 import { getCatalogReferences } from '../services/products.service';
@@ -16,7 +16,7 @@ export function useProductReferences(
   const brands = [...new Set(brandIds)].sort().slice(0, 25);
   const query = useQuery({
     queryKey: session
-      ? catalogKey(session, STAGING_PROJECT_ID, 'products', [
+      ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [
           'references',
           categories,
           brands,

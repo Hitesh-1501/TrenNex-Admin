@@ -31,7 +31,9 @@ export async function getStagingFirebaseApp(
   const appName =
     environment.mode === 'demo-emulator'
       ? 'trennex-admin-demo'
-      : 'trennex-admin-staging';
+      : environment.mode === 'c7-staging'
+        ? 'trennex-admin-c7-staging'
+        : 'trennex-admin-staging';
 
   if (!pendingInitialization) {
     pendingInitialization = (async () => {

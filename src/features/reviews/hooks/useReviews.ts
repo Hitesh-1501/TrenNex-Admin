@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
 import {
@@ -37,7 +37,7 @@ export function reviewKey(
 ) {
   return [
     'adminReviews',
-    STAGING_PROJECT_ID,
+    ACTIVE_PROJECT_ID,
     uid,
     version,
     kind,

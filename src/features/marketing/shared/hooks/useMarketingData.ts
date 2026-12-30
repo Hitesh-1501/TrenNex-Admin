@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
 import { CatalogFailure, catalogOwner } from '@/lib/catalog/catalog';
@@ -49,7 +49,7 @@ export function useMarketingList(entity: Entity, filters: ListFilters) {
     queryKey: session
       ? [
           'adminMarketing',
-          STAGING_PROJECT_ID,
+          ACTIVE_PROJECT_ID,
           catalogOwner(session),
           entity,
           'list',
@@ -73,13 +73,7 @@ export function useMarketingDetail(entity: Entity, id: string | null) {
   const session = useMarketingSession();
   const query = useQuery<DetailResponse>({
     queryKey: session
-      ? [
-          'adminMarketing',
-          STAGING_PROJECT_ID,
-          catalogOwner(session),
-          entity,
-          id,
-        ]
+      ? ['adminMarketing', ACTIVE_PROJECT_ID, catalogOwner(session), entity, id]
       : ['adminMarketing', 'inactive', entity],
     enabled: Boolean(session && id),
     queryFn: async ({ signal }): Promise<DetailResponse> =>
@@ -103,7 +97,7 @@ export function useMarketingTargets(
     queryKey: session
       ? [
           'adminMarketing',
-          STAGING_PROJECT_ID,
+          ACTIVE_PROJECT_ID,
           catalogOwner(session),
           'targets',
           type,

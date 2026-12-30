@@ -1,18 +1,23 @@
 import { z } from 'zod';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID, STAGING_PROJECT_ID } from '@/config/environment';
 import {
   orderTransitionRequestSchema,
   orderResolutionRequestSchema,
 } from '../schemas/orders.schema';
 import type { OrderRequest } from './order-attempt';
 
-export const ORDER_JOURNAL_PREFIX = 'trennex:order-recovery:v1:';
+// Retain the existing C6 key for unresolved C6 operations. Fresh C7 uses a
+// distinct namespace, so opening it cannot read or erase a C6 attempt.
+export const ORDER_JOURNAL_PREFIX =
+  ACTIVE_PROJECT_ID === STAGING_PROJECT_ID
+    ? 'trennex:order-recovery:v1:'
+    : `trennex:order-recovery:v1:${ACTIVE_PROJECT_ID}:`;
 export const ORDER_JOURNAL_LIMIT = 20;
 const MAX_STORAGE_KEYS = 1000;
 
 const shipmentJournalSchema = z.strictObject({
   schemaVersion: z.literal(1),
-  projectId: z.literal(STAGING_PROJECT_ID),
+  projectId: z.literal(ACTIVE_PROJECT_ID),
   actorUid: z.string().min(1).max(128),
   grantVersion: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
   orderId: orderTransitionRequestSchema.shape.orderId,
@@ -23,7 +28,7 @@ const shipmentJournalSchema = z.strictObject({
 const resolutionJournalSchema = z
   .strictObject({
     schemaVersion: z.literal(2),
-    projectId: z.literal(STAGING_PROJECT_ID),
+    projectId: z.literal(ACTIVE_PROJECT_ID),
     actorUid: z.string().min(1).max(128),
     grantVersion: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
     orderId: orderTransitionRequestSchema.shape.orderId,
@@ -151,14 +156,14 @@ export function journalForAttempt(
     ].includes(request.action)
       ? {
           schemaVersion: 2,
-          projectId: STAGING_PROJECT_ID,
+          projectId: ACTIVE_PROJECT_ID,
           actorUid,
           grantVersion,
           ...request,
         }
       : {
           schemaVersion: 1,
-          projectId: STAGING_PROJECT_ID,
+          projectId: ACTIVE_PROJECT_ID,
           actorUid,
           grantVersion,
           ...request,

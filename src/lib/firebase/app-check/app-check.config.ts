@@ -1,4 +1,8 @@
-import { resolveEnvironment, STAGING_PROJECT_ID } from '@/config/environment';
+import {
+  resolveEnvironment,
+  STAGING_PROJECT_ID,
+  FRESH_C7_PROJECT_ID,
+} from '@/config/environment';
 import type { AppCheckConfig } from './app-check.types';
 
 export const STAGING_WEB_APP_ID = '1:1022979690987:web:75d0db08dca9e46ebd49ae';
@@ -63,8 +67,10 @@ export function resolveAppCheckConfig(
     throw new AppCheckSetupError();
   if (
     enabled &&
-    (environment.firebase.projectId !== STAGING_PROJECT_ID ||
-      environment.firebase.appId !== STAGING_WEB_APP_ID ||
+    ((environment.firebase.projectId !== STAGING_PROJECT_ID &&
+      environment.firebase.projectId !== FRESH_C7_PROJECT_ID) ||
+      (environment.mode === 'staging-foundation' &&
+        environment.firebase.appId !== STAGING_WEB_APP_ID) ||
       !/^[A-Za-z0-9_-]{20,256}$/.test(siteKey))
   )
     throw new AppCheckSetupError();

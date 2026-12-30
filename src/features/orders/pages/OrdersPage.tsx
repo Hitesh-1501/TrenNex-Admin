@@ -4,7 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { CatalogLoading } from '@/components/catalog/CatalogStates';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useOrderList } from '../hooks/useOrders';
 import { useOrderListContext } from '../context/order-list-context';
 import { useOrderOperations } from '../context/order-operation-context';
@@ -47,7 +47,7 @@ export function OrdersPage() {
       void client.resetQueries({
         queryKey: orderKey(
           session,
-          STAGING_PROJECT_ID,
+          ACTIVE_PROJECT_ID,
           'list',
           orderFilterRequest(filters).request ?? { limit: 25 },
         ),

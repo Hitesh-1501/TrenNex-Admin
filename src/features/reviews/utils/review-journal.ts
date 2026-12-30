@@ -1,4 +1,4 @@
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import {
   reviewMutationRequestSchema,
   type ReviewMutationRequest,
@@ -12,7 +12,7 @@ export type ReviewAttempt = {
 };
 const LIMIT = 20;
 const key = (uid: string, grantVersion: number) =>
-  `trennex:admin-review-operations:v1:${STAGING_PROJECT_ID}:${uid}:${grantVersion}`;
+  `trennex:admin-review-operations:v1:${ACTIVE_PROJECT_ID}:${uid}:${grantVersion}`;
 export function readReviewJournal(
   uid: string,
   grantVersion: number,
@@ -44,7 +44,7 @@ export function readReviewJournal(
       if (
         value.actorUid !== uid ||
         value.grantVersion !== grantVersion ||
-        value.projectId !== STAGING_PROJECT_ID
+        value.projectId !== ACTIVE_PROJECT_ID
       )
         throw Error();
       if (operations.has(request.operationId) || reviews.has(request.reviewId))
@@ -54,7 +54,7 @@ export function readReviewJournal(
       return {
         actorUid: uid,
         grantVersion,
-        projectId: STAGING_PROJECT_ID,
+        projectId: ACTIVE_PROJECT_ID,
         request,
       };
     });
@@ -82,7 +82,7 @@ export function addReviewAttempt(
     {
       actorUid: uid,
       grantVersion: version,
-      projectId: STAGING_PROJECT_ID,
+      projectId: ACTIVE_PROJECT_ID,
       request,
     },
   ]);

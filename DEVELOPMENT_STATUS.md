@@ -1,5 +1,9 @@
 # TrenNex Admin development status
 
+## C7.8A local environment checkpoint
+
+The `c7-staging` mode validates the exact reviewed project and Web app identity. Firebase app, Storage, project-bound query keys and Orders/Reviews recovery journals use the selected project. No real fresh Web credentials were added. Local `npm run typecheck`, `npm run lint`, `npm run format` and `npm run build` exited 0; the full `npm test -- --no-file-parallelism --reporter=dot` exited 0 with 371 passed, four skipped and zero failed. The first full run found one test fixture assuming C6 staging; its mode mock was corrected and the complete suite reran successfully. The build has an existing large-chunk warning. `git diff --check` exited 0. Live browser and staging acceptance remain pending. The backend release workflow remains disabled.
+
 ## C7.8 normal-app demo emulator mode — local browser verified
 
 The actual Web Admin now supports `npm run dev:emulator` with exact `demo-trennex`, fixed loopback Auth/Functions/Storage connections, existing authentication and scoped grant checks, disabled demo App Check, and visible `LOCAL EMULATOR` identification. The synthetic fixture in the backend creates a local scoped Admin. An in-app browser signed in and loaded protected dashboard v3, Orders and Reviews empty states. The normal Web SDK service integration passed separately. The first full regression found three stale test fixtures that omitted the now-required staging identity; those fixtures were corrected without relaxing runtime validation. Typecheck, lint, format and build passed; final full test result is in the backend C7.8 report. Real order/review browser flows, hosted Node 22 and staging acceptance remain pending. No live Firebase or Git mutation occurred.

@@ -10,7 +10,7 @@ import {
   CatalogStatus,
 } from '@/components/catalog/CatalogStates';
 import { CatalogLifecycleDialog } from '@/features/catalog-view';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import {
   CatalogFailure,
   catalogKey,
@@ -53,7 +53,7 @@ export function CategoriesPage() {
   const blocked = Boolean(saveAttempt || activeAttempt);
   const roots = useInfiniteQuery({
     queryKey: catalog.session
-      ? catalogKey(catalog.session, STAGING_PROJECT_ID, 'categories', [
+      ? catalogKey(catalog.session, ACTIVE_PROJECT_ID, 'categories', [
           'root-filter',
         ])
       : ['adminCatalog', 'inactive', 'root-filter'],

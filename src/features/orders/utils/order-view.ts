@@ -4,7 +4,7 @@ import type {
   OrderStatus,
   OrderResolutionAction,
 } from '../schemas/orders.schema';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 
 export type OrderFilters = {
   status:
@@ -145,8 +145,8 @@ export function orderImageUrl(value: string | null): string | null {
   if (!value) return null;
   try {
     const url = new URL(value);
-    const bucket = `${STAGING_PROJECT_ID}.firebasestorage.app`;
-    const legacyBucket = `${STAGING_PROJECT_ID}.appspot.com`;
+    const bucket = `${ACTIVE_PROJECT_ID}.firebasestorage.app`;
+    const legacyBucket = `${ACTIVE_PROJECT_ID}.appspot.com`;
     const allowed = [bucket, legacyBucket];
     const match =
       url.hostname === 'firebasestorage.googleapis.com'

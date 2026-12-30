@@ -8,7 +8,7 @@ import {
   CatalogLoading,
 } from '@/components/catalog/CatalogStates';
 import { CatalogRecoveryNotice } from '@/components/catalog/CatalogRecoveryNotice';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { listCategories } from '@/features/categories';
 import { listBrands } from '@/features/brands';
 import { useCatalogView } from '@/features/catalog-view';
@@ -76,7 +76,7 @@ export function ProductsPage() {
   );
   const categories = useInfiniteQuery({
     queryKey: products.session
-      ? catalogKey(products.session, STAGING_PROJECT_ID, 'categories', [
+      ? catalogKey(products.session, ACTIVE_PROJECT_ID, 'categories', [
           'product-filter',
         ])
       : ['adminCatalog', 'inactive', 'product-categories'],
@@ -97,7 +97,7 @@ export function ProductsPage() {
   });
   const brands = useInfiniteQuery({
     queryKey: products.session
-      ? catalogKey(products.session, STAGING_PROJECT_ID, 'brands', [
+      ? catalogKey(products.session, ACTIVE_PROJECT_ID, 'brands', [
           'product-filter',
         ])
       : ['adminCatalog', 'inactive', 'product-brands'],

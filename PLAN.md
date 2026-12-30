@@ -1,5 +1,9 @@
 # TrenNex Admin plan
 
+## C7.8A fresh staging environment
+
+A separate provisional `trennex-c7-staging` mode is prepared locally. It requires genuine Firebase app configuration after separate owner-approved project creation. Existing C6 staging and demo modes remain available. The backend fresh bootstrap, release evidence and deployed acceptance remain pending; this Web configuration does not authorize deployment.
+
 ## C7.8 normal app local testing available
 
 Run `npm run dev:emulator` against the guarded `demo-trennex` Auth/Firestore/Functions/Storage emulators and synthetic grant fixture. The real protected dashboard, Orders and Reviews routes loaded with synthetic admin sign-in. This enables owner-assisted local workflows; substantive browser acceptance and staging release remain open. The companion C7.8 report records review reconciliation and unresolved release barriers.

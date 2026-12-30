@@ -8,7 +8,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import {
   getOrder,
   OrderFailure,
@@ -290,7 +290,7 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
     const request = entry.attempt.request;
     const prefix = [
       'adminOrders',
-      STAGING_PROJECT_ID,
+      ACTIVE_PROJECT_ID,
       now.uid,
       now.grantVersion,
     ];
@@ -303,11 +303,11 @@ export function OrderOperationProvider({ children }: { children: ReactNode }) {
     });
     try {
       await client.invalidateQueries({
-        queryKey: orderKey(now, STAGING_PROJECT_ID, 'events', request.orderId),
+        queryKey: orderKey(now, ACTIVE_PROJECT_ID, 'events', request.orderId),
         exact: true,
       });
       const detail = await client.fetchQuery({
-        queryKey: orderKey(now, STAGING_PROJECT_ID, 'detail', request.orderId),
+        queryKey: orderKey(now, ACTIVE_PROJECT_ID, 'detail', request.orderId),
         queryFn: ({ signal }) => getOrder(request.orderId, signal),
         staleTime: 0,
         retry: false,

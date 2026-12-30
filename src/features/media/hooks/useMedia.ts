@@ -4,7 +4,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
 import { CatalogFailure, catalogOwner } from '@/lib/catalog/catalog';
@@ -43,7 +43,7 @@ export function useMedia(filters: Omit<MediaFilters, 'cursor'>) {
   const client = useQueryClient();
   const query = useInfiniteQuery({
     queryKey: session
-      ? ['adminMedia', STAGING_PROJECT_ID, catalogOwner(session), filters]
+      ? ['adminMedia', ACTIVE_PROJECT_ID, catalogOwner(session), filters]
       : ['adminMedia', 'inactive'],
     enabled: Boolean(session),
     initialPageParam: '' as string,
@@ -89,7 +89,7 @@ export function useMedia(filters: Omit<MediaFilters, 'cursor'>) {
         ? client.invalidateQueries({
             queryKey: [
               'adminMedia',
-              STAGING_PROJECT_ID,
+              ACTIVE_PROJECT_ID,
               catalogOwner(session),
               'pending',
             ],
@@ -107,7 +107,7 @@ export function useApprovedMediaAssets(
     queryKey: session
       ? [
           scope === 'catalog' ? 'adminCatalog' : 'adminMarketing',
-          STAGING_PROJECT_ID,
+          ACTIVE_PROJECT_ID,
           catalogOwner(session),
           'approved-media-assets',
           search,
@@ -140,7 +140,7 @@ export function usePendingMedia() {
   const session = useMediaSession('media');
   const query = useInfiniteQuery({
     queryKey: session
-      ? ['adminMedia', STAGING_PROJECT_ID, catalogOwner(session), 'pending']
+      ? ['adminMedia', ACTIVE_PROJECT_ID, catalogOwner(session), 'pending']
       : ['adminMedia', 'inactive', 'pending'],
     enabled: Boolean(session),
     initialPageParam: '' as string,

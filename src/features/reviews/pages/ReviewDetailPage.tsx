@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { CatalogDialog } from '@/components/catalog/CatalogDialog';
 import { CatalogLoading } from '@/components/catalog/CatalogStates';
 import { useAuthorization } from '@/features/authorization';
@@ -177,7 +177,7 @@ export function ReviewDetailPage() {
       const saved: ReviewAttempt = {
         actorUid: session.uid,
         grantVersion: session.grantVersion,
-        projectId: STAGING_PROJECT_ID,
+        projectId: ACTIVE_PROJECT_ID,
         request,
       };
       submitting.current = request.operationId;

@@ -5,6 +5,7 @@ coverage/
 .env.*
 !.env.example
 !.env.emulator
+!.env.c7-staging.example
 *.log
 *.tsbuildinfo
 .cache/

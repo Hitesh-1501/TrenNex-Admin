@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
 import { CatalogFailure, catalogOwner } from '@/lib/catalog/catalog';
@@ -43,7 +43,7 @@ function key(
 ) {
   return [
     'adminInventory',
-    STAGING_PROJECT_ID,
+    ACTIVE_PROJECT_ID,
     catalogOwner(session),
     ...parts,
   ] as const;

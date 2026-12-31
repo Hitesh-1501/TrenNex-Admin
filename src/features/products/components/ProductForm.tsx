@@ -4,7 +4,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/forms/fields';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { listCategories } from '@/features/categories';
 import { listBrands } from '@/features/brands';
 import { useCatalogView } from '@/features/catalog-view';
@@ -109,7 +109,7 @@ export function ProductForm({
     useWatch({ control, name: 'approvedMediaAssetIds' }) ?? [];
   const productType = useWatch({ control, name: 'productType' });
   const categories = useInfiniteQuery({
-    queryKey: catalogKey(session, STAGING_PROJECT_ID, 'categories', [
+    queryKey: catalogKey(session, ACTIVE_PROJECT_ID, 'categories', [
       'product-selector',
     ]),
     initialPageParam: '' as string,
@@ -123,7 +123,7 @@ export function ProductForm({
     refetchOnMount: false,
   });
   const brands = useInfiniteQuery({
-    queryKey: catalogKey(session, STAGING_PROJECT_ID, 'brands', [
+    queryKey: catalogKey(session, ACTIVE_PROJECT_ID, 'brands', [
       'product-selector',
     ]),
     initialPageParam: '' as string,

@@ -5,6 +5,7 @@ import { AppProviders } from '@/app/providers/AppProviders';
 import { DashboardQueryProvider } from '@/app/providers/DashboardQueryProvider';
 import { DashboardFiltersProvider } from '@/features/dashboard';
 import { CatalogViewProvider } from '@/features/catalog-view';
+import { OrderOperationProvider } from '@/features/orders';
 import { ForgotPasswordPage, LoginPage, useAuth } from '@/features/auth';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { AuthorizationGate } from './AuthorizationGate';
@@ -52,9 +53,11 @@ export function StagingAuthRoutes() {
     return (
       <DashboardFiltersProvider>
         <DashboardQueryProvider>
-          <CatalogWithQueryCache>
-            <AuthorizationGate />
-          </CatalogWithQueryCache>
+          <OrderOperationProvider>
+            <CatalogWithQueryCache>
+              <AuthorizationGate />
+            </CatalogWithQueryCache>
+          </OrderOperationProvider>
         </DashboardQueryProvider>
       </DashboardFiltersProvider>
     );

@@ -1,5 +1,47 @@
 # TrenNex Admin plan
 
+## C7.8A fresh staging environment
+
+A separate provisional `trennex-c7-staging` mode is prepared locally. It requires genuine Firebase app configuration after separate owner-approved project creation. Existing C6 staging and demo modes remain available. The backend fresh bootstrap, release evidence and deployed acceptance remain pending; this Web configuration does not authorize deployment.
+
+## C7.8 normal app local testing available
+
+Run `npm run dev:emulator` against the guarded `demo-trennex` Auth/Firestore/Functions/Storage emulators and synthetic grant fixture. The real protected dashboard, Orders and Reviews routes loaded with synthetic admin sign-in. This enables owner-assisted local workflows; substantive browser acceptance and staging release remain open. The companion C7.8 report records review reconciliation and unresolved release barriers.
+
+## C7.8 local integration checkpoint — release blocked
+
+The Web Admin functional source is unchanged. Its C7.7 Orders, Reviews and dashboard contracts remain locally testable; the companion backend/Android repository adds batch customer review eligibility and Android public review paging. The C7.8 report documents the unresolved old-writer barrier, trusted attestation and live evidence collector, rating reconciliation and owner acceptance gates. The C7 staging workflows remain disabled.
+
+## C7.7 trusted review moderation — local implementation
+
+Protected Reviews routes now use scoped Admin callables, strict DTO validation, bounded list filters and pagination, confirmation reasons and a project/actor/grant-bound durable recovery journal. Backend moderation and Android publication are described in the companion C7.7 report. Manual browser acceptance, hosted Node 22 and reviewed staging release remain C7.8 gates.
+
+## C7.6 trusted reviews — compatibility checkpoint
+
+The companion backend/Android repository adds private customer review callables and pending moderation records. Web Admin's existing `reviews` permission remains a grant scope only; no direct review reads or moderation UI are added. C7.7 will use trusted scoped moderation APIs and public projections. See the companion `C7_6_TRUSTED_CUSTOMER_REVIEW_IMPLEMENTATION.md`. C7.8 owns consolidated browser acceptance and staging release.
+
+## C7.5 local implementation — locally verified
+
+Orders now presents trusted cancellation and return actions, reason/disposition confirmations, status filters, lifecycle events and simulated refund summaries. The existing project/actor-bound durable recovery flow includes exact C7.5 request identity while retaining older packing and shipment entries. Backend and Android changes are recorded in the companion `C7_5_CANCELLATION_RETURNS_AND_SIMULATED_REFUNDS_IMPLEMENTATION.md`. Manual browser acceptance and staging release remain deferred to C7.8. Earlier checkpoints below are historical.
+
+## C7.4 local implementation checkpoint
+
+Orders now validates the expanded lifecycle, displays simulated shipment and recorded progress, and offers only trusted allowed actions. The existing operation journal and explicit reconciliation flow cover each action while preserving older packing entries. Backend lifecycle and Android timeline are in the companion repository. See `C7_4_SHIPMENT_TRACKING_AND_DELIVERY_IMPLEMENTATION.md` there for verification and C7.8 gates. Earlier sections below are historical checkpoints.
+
+## C7.3.4/C7.3.5 local checkpoint — conditional
+
+Final local functional closure check: the actor-isolation regression and restored-UNCONFIRMED notice correction are covered by the 355-pass, 2-skip Web suite; typecheck, lint, format and build pass. Manual browser, hosted Node 22 and staging gates remain pending. The 20-slot unresolved-journal capacity policy awaits owner acceptance. See the C7.3.4/C7.3.5 reports.
+
+The Orders detail page has guarded MARK_PACKED confirmation and a bounded, minimal localStorage recovery journal. Reloaded operations are reconciliation-only; a failed journal write blocks mutation. Actual Web SDK service and Zod contracts passed against guarded `demo-trennex` emulators. Manual browser UI and authenticated browser workflows, hosted Node 22 CI and staging acceptance remain pending. No C7.4 work is implied. See `ADMIN_C7_3_4_PACKING_AND_OPERATION_RECOVERY.md` and `ADMIN_C7_3_5_CONSOLIDATED_ORDERS_VERIFICATION.md`; previous checkpoints below are historical.
+
+## Current C7.3 position — Orders listing and detail
+
+C7.3.2 and C7.3.3 now provide protected staging Orders listing, detail and recorded PACKED timeline pages using the existing C7.3.1 read contracts. C7.3.4 packing/recovery controls and C7.3.5 consolidated verification remain open. This is local Web implementation, not staging acceptance; no backend or Android functional source changed. See `ADMIN_C7_3_2_ORDERS_LISTING_PAGE.md` and `ADMIN_C7_3_3_ORDER_DETAILS_AND_TIMELINE.md`. Earlier checkpoints below remain historical.
+
+## Current C7.3 position — API foundation
+
+C7.3.1 adds strict Web Admin order callable contracts, service wrappers, scoped read hooks and a pure operation-recovery foundation without replacing the `/orders` placeholder. C7.3.2 listing, C7.3.3 detail/timeline, C7.3.4 packing/recovery UI and C7.3.5 consolidated verification remain separate owner-review steps. No C7 staging deployment or C7.3 completion is implied. See `ADMIN_C7_3_1_ORDER_API_FOUNDATION.md`.
+
 ## Latest local position — C7.2.5 verification
 
 Dashboard v2 remains explicitly unverified and v3 renders distinct current, as-of, pending, initializing, reconciliation, invalid and unavailable states. The presentation matrix and targeted backend recovery checks pass locally; C7.2 local technical closure is recommended pending owner approval. Staging release and environmental gates remain separate. `/orders` is still a protected placeholder, C7.3 has not started, and no staging action is authorized.

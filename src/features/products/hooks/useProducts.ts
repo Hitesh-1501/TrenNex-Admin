@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
 import { CatalogFailure, catalogKey } from '@/lib/catalog/catalog';
@@ -38,7 +38,7 @@ export function useProducts(filters: ProductFilters) {
   const session = useProductSession();
   const query = useQuery({
     queryKey: session
-      ? catalogKey(session, STAGING_PROJECT_ID, 'products', [filters])
+      ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [filters])
       : ['adminCatalog', 'inactive', 'products'],
     enabled: Boolean(session),
     queryFn: ({ signal }) => listProducts({ ...filters, limit: 25 }, signal),
@@ -60,7 +60,7 @@ export function useProduct(productId: string | null) {
   const { failClosed } = useAuthorization();
   const query = useQuery({
     queryKey: session
-      ? catalogKey(session, STAGING_PROJECT_ID, 'products', [
+      ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [
           'detail',
           productId,
         ])
@@ -85,7 +85,7 @@ export function useProduct(productId: string | null) {
       await Promise.all([
         client.invalidateQueries({
           queryKey: session
-            ? catalogKey(session, STAGING_PROJECT_ID, 'products', [])
+            ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [])
             : ['adminCatalog'],
         }),
         client.invalidateQueries({ queryKey: ['adminDashboard'] }),
@@ -104,7 +104,7 @@ export function useProduct(productId: string | null) {
       await Promise.all([
         client.invalidateQueries({
           queryKey: session
-            ? catalogKey(session, STAGING_PROJECT_ID, 'products', [])
+            ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [])
             : ['adminCatalog'],
         }),
         client.invalidateQueries({ queryKey: ['adminDashboard'] }),

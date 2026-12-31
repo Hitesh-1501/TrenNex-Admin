@@ -26,7 +26,12 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <Brand />
           <div className="login-form-preview">{children}</div>
           <span className="login-footnote">
-            Staging environment · Restricted access
+            {import.meta.env.DEV &&
+            import.meta.env.VITE_PREVIEW_MODE === 'emulator'
+              ? 'LOCAL EMULATOR · Synthetic accounts only'
+              : import.meta.env.VITE_PREVIEW_MODE === 'c7-staging'
+                ? 'C7 staging · Restricted access'
+                : 'Staging environment · Restricted access'}
           </span>
         </div>
       </div>

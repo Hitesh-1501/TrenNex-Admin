@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "dev:emulator": "vite --mode emulator --host 127.0.0.1",
+    "dev:c7-staging": "vite --mode c7-staging --host 127.0.0.1",
+    "build:c7-staging": "tsc -b && vite build --mode c7-staging",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "eslint .",

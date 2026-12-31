@@ -12,7 +12,13 @@ import { CategoriesPage } from '@/features/categories';
 import { BrandsPage } from '@/features/brands';
 import { ProductsPage, ProductDetailPage } from '@/features/products';
 import { MediaPage } from '@/features/media';
+import { ReviewsPage, ReviewDetailPage } from '@/features/reviews';
 import { InventoryPage } from '@/features/inventory';
+import {
+  OrderDetailPage,
+  OrderListProvider,
+  OrdersPage,
+} from '@/features/orders';
 import {
   BannersPage,
   BannerDetailPage,
@@ -57,20 +63,54 @@ export function AuthorizationGate() {
               key={sessionKey}
               session={state.session}
             >
-              <AdminLayout
-                key={sessionKey}
-                groups={groups}
-                staging
-                identityLabel={identity.user?.email ?? state.session.uid}
-                onSignOut={() => {
-                  void signOut();
-                }}
-              />
+              <OrderListProvider key={sessionKey}>
+                <AdminLayout
+                  key={sessionKey}
+                  groups={groups}
+                  staging
+                  identityLabel={identity.user?.email ?? state.session.uid}
+                  onSignOut={() => {
+                    void signOut();
+                  }}
+                />
+              </OrderListProvider>
             </MarketingOperationProvider>
           </BannerOperationProvider>
         }
       >
         <Route index element={<DashboardPage />} />
+        <Route
+          path="/orders"
+          element={
+            <PermissionGate permission="orders">
+              <OrdersPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/reviews"
+          element={
+            <PermissionGate permission="reviews">
+              <ReviewsPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/reviews/:reviewId"
+          element={
+            <PermissionGate permission="reviews">
+              <ReviewDetailPage />
+            </PermissionGate>
+          }
+        />
+        <Route
+          path="/orders/:orderId"
+          element={
+            <PermissionGate permission="orders">
+              <OrderDetailPage />
+            </PermissionGate>
+          }
+        />
         <Route
           path="/products"
           element={
@@ -195,7 +235,8 @@ export function AuthorizationGate() {
               item.path !== '/banners' &&
               item.path !== '/promotions' &&
               item.path !== '/coupons' &&
-              item.path !== '/home-sections',
+              item.path !== '/home-sections' &&
+              item.path !== '/orders',
           )
           .map((item) => (
             <Route

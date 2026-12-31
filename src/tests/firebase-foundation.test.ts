@@ -32,6 +32,50 @@ function sdkFixture(existing: FirebaseApp[] = []) {
 }
 
 describe('Firebase Web configuration', () => {
+  it('requires an exact fresh C7 project and cannot fall back to C6 or preview', () => {
+    const fresh = {
+      ...staging,
+      MODE: 'c7-staging',
+      VITE_PREVIEW_MODE: 'c7-staging',
+      VITE_FIREBASE_PROJECT_ID: 'trennex-c7-staging',
+      VITE_FIREBASE_AUTH_DOMAIN: 'trennex-c7-staging.firebaseapp.com',
+    };
+    const selected = resolveEnvironment(fresh);
+    expect(selected.mode).toBe('c7-staging');
+    if (selected.mode !== 'c7-staging') throw Error('Fresh mode missing');
+    expect(selected.firebase.projectId).toBe('trennex-c7-staging');
+    for (const invalid of [
+      { ...fresh, VITE_FIREBASE_PROJECT_ID: 'trennex-staging-ebbeb' },
+      { ...fresh, VITE_FIREBASE_PROJECT_ID: 'trennex-ebbeb' },
+      {
+        ...fresh,
+        VITE_FIREBASE_AUTH_DOMAIN: 'trennex-staging-ebbeb.firebaseapp.com',
+      },
+      { ...fresh, VITE_PREVIEW_MODE: 'local' },
+      { ...fresh, VITE_FIREBASE_API_KEY: '' },
+    ])
+      expect(() => resolveEnvironment(invalid)).toThrow();
+  });
+  it('accepts only an explicit development demo project for local emulator mode', () => {
+    const demo = {
+      DEV: true,
+      VITE_PREVIEW_MODE: 'emulator',
+      VITE_FIREBASE_PROJECT_ID: 'demo-trennex',
+    };
+    const environment = resolveEnvironment(demo);
+    expect(environment.mode).toBe('demo-emulator');
+    if (environment.mode !== 'demo-emulator')
+      throw new Error('Missing demo mode');
+    expect(environment.firebase.projectId).toBe('demo-trennex');
+    expect(environment.firebase.apiKey).toBe('demo-local-only');
+    for (const invalid of [
+      { ...demo, DEV: false },
+      { ...demo, VITE_FIREBASE_PROJECT_ID: 'trennex-staging-ebbeb' },
+      { ...demo, VITE_FIREBASE_PROJECT_ID: 'trennex-ebbeb' },
+      { ...demo, VITE_FIREBASE_PROJECT_ID: 'demo-trennex-other' },
+    ])
+      expect(() => resolveEnvironment(invalid)).toThrow();
+  });
   it('defaults to a disconnected preview without a Firebase identity', () => {
     expect(resolveEnvironment({})).toEqual(environment);
     expect(resolveEnvironment({ VITE_PREVIEW_MODE: 'local' })).toEqual(

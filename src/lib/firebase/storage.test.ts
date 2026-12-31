@@ -11,6 +11,12 @@ vi.mock('./app', () => ({
   getStagingFirebaseApp: vi.fn(async () => mocks.app),
 }));
 vi.mock('firebase/storage', () => ({ getStorage: mocks.getStorage }));
+vi.mock('@/config/environment', () => ({
+  resolveEnvironment: () => ({
+    mode: 'staging-foundation',
+    firebase: { projectId: 'trennex-staging-ebbeb' },
+  }),
+}));
 
 describe('staging Storage initialization', () => {
   it('uses the exact staging bucket even though Web app config has no default bucket', async () => {

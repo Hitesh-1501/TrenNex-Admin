@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuth } from '@/features/auth';
 import { useAuthorization } from '@/features/authorization';
 import { CatalogFailure, catalogKey } from '@/lib/catalog/catalog';
@@ -22,7 +22,7 @@ export function useCategories(filters: CategoryFilters) {
       ? state.session
       : null;
   const key = session
-    ? catalogKey(session, STAGING_PROJECT_ID, 'categories', [
+    ? catalogKey(session, ACTIVE_PROJECT_ID, 'categories', [
         filters.active ?? 'all',
         filters.parentId === undefined
           ? 'all'

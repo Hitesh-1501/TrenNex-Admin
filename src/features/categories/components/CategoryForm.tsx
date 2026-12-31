@@ -4,7 +4,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/forms/fields';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuthorization, type AdminSession } from '@/features/authorization';
 import {
   catalogKey,
@@ -66,7 +66,7 @@ export function CategoryForm({
     savedRequest?.patch.description === '' && Boolean(record),
   );
   const roots = useInfiniteQuery({
-    queryKey: catalogKey(session, STAGING_PROJECT_ID, 'categories', [
+    queryKey: catalogKey(session, ACTIVE_PROJECT_ID, 'categories', [
       'root-picker',
     ]),
     initialPageParam: '' as string,
@@ -84,7 +84,7 @@ export function CategoryForm({
     refetchOnMount: false,
   });
   const icons = useInfiniteQuery({
-    queryKey: catalogKey(session, STAGING_PROJECT_ID, 'categories', [
+    queryKey: catalogKey(session, ACTIVE_PROJECT_ID, 'categories', [
       'icon-picker',
     ]),
     initialPageParam: '' as string,

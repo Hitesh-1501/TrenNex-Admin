@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { STAGING_PROJECT_ID } from '@/config/environment';
+import { ACTIVE_PROJECT_ID } from '@/config/environment';
 import { useAuthorization } from '@/features/authorization';
 import { catalogKey, CatalogFailure } from '@/lib/catalog/catalog';
 import { listProducts } from '../services/products.service';
@@ -12,7 +12,7 @@ export function useApprovedMedia(search: string, productId: string | null) {
   const { failClosed } = useAuthorization();
   const products = useInfiniteQuery({
     queryKey: session
-      ? catalogKey(session, STAGING_PROJECT_ID, 'products', [
+      ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [
           'approved-media',
           search,
         ])
@@ -35,7 +35,7 @@ export function useApprovedMedia(search: string, productId: string | null) {
   });
   const variants = useQuery({
     queryKey: session
-      ? catalogKey(session, STAGING_PROJECT_ID, 'products', [
+      ? catalogKey(session, ACTIVE_PROJECT_ID, 'products', [
           'approved-media-variants',
           productId,
         ])

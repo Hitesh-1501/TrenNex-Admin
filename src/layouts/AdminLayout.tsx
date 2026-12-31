@@ -17,6 +17,7 @@ import {
   type NavigationGroup,
 } from '@/config/navigation';
 import { cn } from '@/utils/cn';
+import { ACTIVE_PROJECT_ID, FRESH_C7_PROJECT_ID } from '@/config/environment';
 
 function SidebarContent({
   collapsed,
@@ -31,6 +32,11 @@ function SidebarContent({
   staging: boolean;
   onSignOut?: () => void;
 }) {
+  const demo =
+    staging &&
+    import.meta.env.DEV &&
+    import.meta.env.VITE_PREVIEW_MODE === 'emulator';
+  const freshC7 = staging && ACTIVE_PROJECT_ID === FRESH_C7_PROJECT_ID;
   return (
     <>
       <div className="sidebar-brand">
@@ -103,7 +109,13 @@ function SidebarContent({
         <span className="sidebar-footer-dot" />
         {!collapsed && (
           <span>
-            {staging ? 'STAGING · VERIFIED SESSION' : 'LOCAL · C1 PREVIEW'}
+            {demo
+              ? 'LOCAL EMULATOR · VERIFIED SESSION'
+              : freshC7
+                ? 'C7 STAGING · VERIFIED SESSION'
+                : staging
+                  ? 'STAGING · VERIFIED SESSION'
+                  : 'LOCAL · C1 PREVIEW'}
           </span>
         )}
         {staging && onSignOut && (
@@ -127,6 +139,10 @@ export default function AdminLayout({
   identityLabel?: string;
   onSignOut?: () => void;
 }) {
+  const demo =
+    staging &&
+    import.meta.env.DEV &&
+    import.meta.env.VITE_PREVIEW_MODE === 'emulator';
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -265,7 +281,13 @@ export default function AdminLayout({
           <div className="topbar-right">
             <span className="env-pill">
               <span />
-              {staging ? 'STAGING' : 'LOCAL PREVIEW'}
+              {demo
+                ? 'LOCAL EMULATOR'
+                : staging
+                  ? ACTIVE_PROJECT_ID === FRESH_C7_PROJECT_ID
+                    ? 'C7 STAGING'
+                    : 'STAGING'
+                  : 'LOCAL PREVIEW'}
             </span>
             <span className="preview-identity">
               {staging ? 'Signed in' : 'Preview identity'}{' '}
@@ -284,7 +306,11 @@ export default function AdminLayout({
         <footer className="page-footer">
           <span>
             TrenNex Admin Studio ·{' '}
-            {staging ? 'Staging administrator workspace' : 'Milestone C1'}
+            {demo
+              ? 'Demo emulator administrator workspace'
+              : staging
+                ? 'Staging administrator workspace'
+                : 'Milestone C1'}
           </span>
           {!staging && (
             <Link to="/components">

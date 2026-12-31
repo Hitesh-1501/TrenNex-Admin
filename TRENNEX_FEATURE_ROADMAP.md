@@ -1,5 +1,29 @@
 # TrenNex Admin — Milestone C development roadmap
 
+## C7.8A fresh staging path
+
+Web C7 project isolation is prepared locally. The old C6 migration is deferred. Fresh-project provisioning, deployed backend evidence, synthetic acceptance and owner-approved checkout opening remain future gates; C7 is not complete.
+
+> **C7.8 continuation:** The normal Web Admin has an explicit local demo-emulator mode with browser-observed synthetic sign-in and protected empty routes. Owner order/review workflows and staging remain unaccepted. Backend review reconciliation has local emulator evidence, while the old writer barrier and trusted release evidence remain blockers. C7 and major Milestone C stay open.
+
+> **C7.8 local checkpoint:** Web functional code is unchanged and its full 367-pass suite is green locally. The companion backend/Android adds bounded review eligibility and public paging, while release infrastructure remains blocked. Browser/device acceptance, hosted CI, trusted old-writer barrier, aggregate reconciliation and reviewed staging migration remain open. Do not mark C7 or major Milestone C complete.
+
+> **C7.7 local source:** Protected Admin Reviews list/detail, strict service contracts, trusted moderation confirmation and durable exact-operation recovery are implemented. The companion backend C7.7 report records integration evidence and open cases. C7.8 consolidated browser/device acceptance and approved staging release remain open.
+
+> **C7.6 compatibility:** The Web Admin retains its `reviews` permission with no review UI or direct private-data reads. C7.7 will implement trusted moderation against the new private PENDING review contract; C7.8 remains the consolidated acceptance and release gate.
+
+> **C7.5 local implementation:** Orders cancellation, returns, simulated refund presentation and exact operation recovery are implemented locally with strict trusted contracts. See the backend C7.5 report for verification and limitations. C7.6 customer reviews, C7.7 moderation and C7.8 consolidated acceptance/release remain open; earlier checkpoints below are historical.
+
+> **C7.4 local implementation:** Orders listing, detail, actions, strict responses and recovery now support simulated shipment through delivery. C7.5–C7.7 functionality and C7.8 consolidated acceptance and release remain open. See the companion backend C7.4 report; historical notes below remain unchanged.
+
+> **Final C7.3.4/C7.3.5 local check:** 355 Web tests passed, 2 emulator-only tests skipped, 0 failed after explicit actor-isolation coverage. Typecheck, lint, format and build passed. Actual Web SDK-to-demo-emulator integration passed previously; manual browser, hosted Node 22 and staging gates remain open. The unresolved-journal capacity policy awaits owner acceptance; C7.4 has not started.
+
+> **C7.3.4/C7.3.5 local checkpoint:** Packing confirmation and a bounded durable operation journal are implemented in Web Admin. Actual Web SDK service/Zod integration passed against guarded `demo-trennex` emulators; restored attempts are reconciliation-only. Automated verification is complete at the local service/component level. Manual browser UI and authenticated browser workflows, hosted Node 22 CI and staging acceptance remain pending. C7.4 has not started; earlier checkpoints below are historical.
+
+> **C7.3.2/C7.3.3 local checkpoint:** Protected Orders listing, read-only details and PACKED timeline are implemented in Web Admin. Local Web verification passed 332/332 tests. The guarded five-callable `demo-trennex` backend emulator run passed with process-only JBR 21 and no Secret Manager lookup; actual Web-to-emulator and authenticated browser review remain open. C7.3.4 packing/recovery, C7.3.5, staging acceptance, C7 and Milestone C remain open. Earlier checkpoints below are historical.
+
+> **C7.3.1 local checkpoint:** The order API foundation is implemented in Web Admin with strict C7.2 contracts and grant-scoped cache isolation. `/orders` is still a protected placeholder. C7.3.2–C7.3.5 and staging acceptance remain open; C7 and Milestone C are not complete.
+
 **Latest local checkpoint:** C7.2.5 Web dashboard v2/v3 compatibility and targeted backend recovery checks pass locally. C7.2 local technical closure is recommended pending owner approval; staging and environmental gates remain separate. No C7.3 order UI or staging deployment has begun; C7.2/C7/Milestone C remain open.
 
 **Current local checkpoint:** C7.2.1/C7.2.2 are owner-approved local backend implementations. C7.2.3 dashboard v2 Web compatibility and backend security/index changes are local; C7.2.4 verification found a dashboard integrity blocker. Exact historical monetary integrity, hosted CI, staging readiness and owner acceptance remain open. `/orders` remains a placeholder; C7.3, C7 and Milestone C are open, with C5/C6 and A+B deferrals preserved.

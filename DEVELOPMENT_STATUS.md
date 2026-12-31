@@ -1,5 +1,9 @@
 # TrenNex Admin development status
 
+## C7 final CI dependency audit maintenance
+
+The Web Admin lockfile alone was refreshed with non-forced npm audit remediation. Lint-tree `@isaacs/nonrecursive-glob-match` moved from 1.1.0 to 1.1.14 and minimatch from 11.0.10 to 11.0.31; `package.json`, application source, UI and audit policy were unchanged. The local baseline audit had two moderate findings; after `npm ci`, `npm audit --audit-level=low` exited 0 with zero findings. Typecheck, lint, format and build exited 0. The full test suite exited 0 with 371 passed, four skipped and zero failed. `git diff --check` exited 0. Local Node was 24.15.0; hosted Node 22 PR validation remains pending. The C7 fresh release gates are unchanged.
+
 ## C7.8A local environment checkpoint
 
 The `c7-staging` mode validates the exact reviewed project and Web app identity. Firebase app, Storage, project-bound query keys and Orders/Reviews recovery journals use the selected project. No real fresh Web credentials were added. Local `npm run typecheck`, `npm run lint`, `npm run format` and `npm run build` exited 0; the full `npm test -- --no-file-parallelism --reporter=dot` exited 0 with 371 passed, four skipped and zero failed. The first full run found one test fixture assuming C6 staging; its mode mock was corrected and the complete suite reran successfully. The build has an existing large-chunk warning. `git diff --check` exited 0. Live browser and staging acceptance remain pending. The backend release workflow remains disabled.
